@@ -1,0 +1,159 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'lorem-ipsum-generator')!;
+const steps = [
+  'Choose Paragraphs, Sentences or Words.',
+  'Enter how many units you want (1 to 100).',
+  'Click Generate to update the placeholder text.',
+  'Copy the text or download it as a .txt file.'
+];
+
+const faqs = [
+  {
+    question: 'What is Lorem Ipsum used for in design?',
+    answer: 'Lorem Ipsum is standard Latin-derived placeholder text used in wireframes, page mockups and print layouts so reviewers judge typography, spacing and visual hierarchy without getting distracted by readable English copy.'
+  },
+  {
+    question: 'How many paragraphs or words can I generate at once?',
+    answer: 'You can generate between 1 and 100 paragraphs, sentences or individual words per click. Each paragraph contains four varied sentences so block heights look realistic in cards and columns.'
+  },
+  {
+    question: 'Can I download the generated placeholder text?',
+    answer: 'Yes. Click Download .txt to save the generated placeholder copy directly to your device, or click Copy text to paste it straight into Figma, HTML or a document.'
+  },
+  {
+    question: 'Does Lorem Ipsum Generator work offline?',
+    answer: 'Yes. The vocabulary array and sentence builder run inside your browser tab with zero external requests.'
+  },
+  {
+    question: 'Should I keep Lorem Ipsum on a published webpage?',
+    answer: 'No. Always replace placeholder copy with real headings, answers and product text before publishing so visitors and search engines see accurate information.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Lorem Ipsum Generator"
+  promise="Generate placeholder text by paragraphs, sentences or words, ready to copy or download as .txt."
+  howToHeading="How to generate Lorem Ipsum"
+  steps={steps}
+  limitsHeading="What Lorem Ipsum Generator leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="nb-well two-col">
+      <div>
+        <label for="li-unit" class="field-label">Unit</label>
+        <select id="li-unit">
+          <option value="paragraphs" selected>Paragraphs</option>
+          <option value="sentences">Sentences</option>
+          <option value="words">Words</option>
+        </select>
+      </div>
+      <div>
+        <label for="li-count" class="field-label">Count (1 to 100)</label>
+        <input id="li-count" type="number" min="1" max="100" value="3" />
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="li-gen">Generate</button>
+      <button type="button" class="btn btn-secondary" id="li-copy">Copy text</button>
+      <button type="button" class="btn btn-secondary" id="li-dl">Download .txt</button>
+    </div>
+
+    <div class="result-band" aria-live="polite">
+      <pre id="li-out" class="li-out"></pre>
+    </div>
+  </div>
+
+  <p slot="answer">
+    Lorem Ipsum Generator creates clean placeholder copy in paragraphs, sentences or exact word counts for UI mockups, print layouts and CMS templates. Pick your unit and count between 1 and 100, then copy the generated text or download a .txt file directly in your browser.
+  </p>
+
+  <div slot="example">
+    <p><strong>Input:</strong> 1 paragraph (4 sentences).</p>
+    <p style="margin-bottom: 0;"><strong>Output:</strong> <code>Lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod. Tempor incididunt ut labore et dolore magna aliqua enim ad minim veniam...</code></p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is Lorem Ipsum?</h2>
+    <p>
+      Lorem Ipsum is standard Latin-based placeholder copy used by designers and developers since the 1500s typesetters. Because the words look like natural English sentence lengths without carrying readable meaning, reviewers focus on typography, line height and card wrapping rather than editing draft copy.
+    </p>
+
+    <h2>Why use QuickTools' Lorem Ipsum Generator?</h2>
+    <p>
+      This generator lets you pick exact paragraph, sentence or word counts up to 100, generates clean plain text without HTML tag clutter, and offers both one-click clipboard copy and <code>.txt</code> download offline in your browser.
+    </p>
+
+    <h2>Practical use cases</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>UI card stress-testing:</strong> Generate 3 to 5 sentences to test how product cards handle multi-line descriptions.</li>
+      <li><strong>Print &amp; newsletter mockups:</strong> Export 5 paragraphs as a <code>.txt</code> file to drop into layout templates.</li>
+    </ul>
+  </div>
+
+  <div slot="formula">
+    <h2>How text length is shaped</h2>
+    <p style="margin-bottom: 0;">
+      Sentences range between 10 and 14 Latin words drawn from the classical Cicero-derived word list, and each paragraph groups four sentences separated by blank lines.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      Lorem Ipsum uses standard Latin characters without accents or CJK glyphs, so test multilingual layouts with real target-language copy as well.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Shipping placeholder text to production:</strong> Search for "Lorem ipsum" across your repo before deploying.</li>
+      <li><strong>Testing only short strings:</strong> Generate at least 3 paragraphs to check how cards wrap when real copy runs long.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { generateLoremIpsum, type LoremUnit } from '../tools/lorem-ipsum-generator/tool';
+
+  const unitEl = document.getElementById('li-unit') as HTMLSelectElement;
+  const countEl = document.getElementById('li-count') as HTMLInputElement;
+  const outEl = document.getElementById('li-out')!;
+
+  function run() {
+    outEl.textContent = generateLoremIpsum(unitEl.value as LoremUnit, Number(countEl.value));
+  }
+
+  run();
+  document.getElementById('li-gen')!.addEventListener('click', run);
+  unitEl.addEventListener('change', run);
+  countEl.addEventListener('input', run);
+
+  document.getElementById('li-copy')!.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(outEl.textContent || '');
+  });
+
+  document.getElementById('li-dl')!.addEventListener('click', () => {
+    const blob = new Blob([outEl.textContent || ''], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'lorem-ipsum.txt';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+  .two-col { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+  @media (min-width: 640px) { .two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .li-out { margin: 0; white-space: pre-wrap; font-family: var(--font-body); }
+</style>

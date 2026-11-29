@@ -1,0 +1,190 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+import { INGREDIENTS } from '../tools/cooking-converter/tool';
+
+const tool = tools.find((t) => t.slug === 'cooking-converter')!;
+const steps = [
+  'Select the baking or cooking ingredient (flour, sugar, butter, oats, honey, etc.).',
+  'Enter the amount in US cups or in grams.',
+  'Read the density-adjusted conversion in the opposite box.',
+  'Check the ingredient weight reference table below.'
+];
+
+const faqs = [
+  {
+    question: 'Why does 1 cup of flour weigh less than 1 cup of sugar?',
+    answer: 'A cup measures volume, not weight, and dry ingredients have very different densities. All-purpose flour weighs about 120 g per US cup, whereas granulated white sugar packs much more densely at 200 g per cup.'
+  },
+  {
+    question: 'Does this Cooking Converter use US cups or metric cups?',
+    answer: 'It uses standard US customary baking cups (236.6 mL), which is the standard used in most US recipe books and King Arthur Baking ingredient weight charts.'
+  },
+  {
+    question: 'Why can scooped flour vary by 20% to 30%?',
+    answer: 'Scooping directly from a bag compacts flour into the measuring cup up to 150 g instead of 120 g. Fluffing, spooning into the cup and levelling with a knife matches the 120 g standard.'
+  },
+  {
+    question: 'Can I convert grams back to cups?',
+    answer: 'Yes. Type a gram weight into the Grams box and the equivalent number of US cups updates immediately for the chosen ingredient.'
+  },
+  {
+    question: 'Does Cooking Converter work offline?',
+    answer: 'Yes. All ingredient densities are stored in the page and run in your browser tab.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Cooking Measurement Converter"
+  promise="Convert cups to grams and grams to cups using real ingredient densities instead of generic water weight."
+  howToHeading="How to convert cups to grams"
+  steps={steps}
+  limitsHeading="What Cooking Converter leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="nb-well tool-stack">
+      <div>
+        <label for="ck-ing" class="field-label">Ingredient</label>
+        <select id="ck-ing">
+          {INGREDIENTS.map((i) => (
+            <option value={i.id}>{i.label} ({i.gramsPerCup} g / cup)</option>
+          ))}
+        </select>
+      </div>
+      <div class="two-col">
+        <div>
+          <label for="ck-cups" class="field-label">Cups (US)</label>
+          <input id="ck-cups" type="number" min="0" step="0.25" value="2" />
+        </div>
+        <div>
+          <label for="ck-grams" class="field-label">Grams (g)</label>
+          <input id="ck-grams" type="number" min="0" step="1" value="240" />
+        </div>
+      </div>
+    </div>
+
+    <div class="result-band" aria-live="polite">
+      <div class="muted" id="ck-note">All-purpose flour (120 g per US cup)</div>
+      <div class="result-number" id="ck-out">2 cups = 240 g</div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="ck-copy">Copy result</button>
+    </div>
+  </div>
+
+  <p slot="answer">
+    Cooking Measurement Converter translates US cups to grams and grams to cups using ingredient-specific density values. Because a cup of all-purpose flour (120 g) weighs far less than a cup of granulated sugar (200 g) or honey (340 g), a generic volume converter gets baking weights wrong.
+  </p>
+
+  <div slot="example">
+    <p><strong>Flour:</strong> <code>2 cups</code> all-purpose flour = <code>240 g</code>.</p>
+    <p style="margin-bottom: 0;"><strong>Sugar:</strong> <code>2 cups</code> granulated sugar = <code>400 g</code>.</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is an ingredient-based cooking converter?</h2>
+    <p>
+      In baking, 1 cup of sifted flour weighs 120 g while 1 cup of honey weighs 340 g. An ingredient-based converter applies each ingredient's specific density so you can convert US volume recipes into accurate kitchen-scale gram weights.
+    </p>
+
+    <h2>Why use QuickTools' Cooking Converter?</h2>
+    <p>
+      Generic unit converters assume water density (237 g per cup) for everything, ruining pastry hydration ratios. QuickTools pairs both-direction conversion with 10 common baking densities right in the dropdown.
+    </p>
+
+    <h2>Ingredient weight per US cup</h2>
+    <table style="width:100%; border-collapse:collapse; font-size:0.95rem;">
+      <thead>
+        <tr>
+          <th style="text-align:left; padding:0.45rem; border-bottom:2px solid var(--ink);">Ingredient</th>
+          <th style="text-align:left; padding:0.45rem; border-bottom:2px solid var(--ink);">Grams per 1 US cup</th>
+        </tr>
+      </thead>
+      <tbody>
+        {INGREDIENTS.map((ing) => (
+          <tr>
+            <td style="padding:0.4rem 0.45rem; border-bottom:1px solid var(--ink);">{ing.label}</td>
+            <td style="padding:0.4rem 0.45rem; border-bottom:1px solid var(--ink);">{ing.gramsPerCup} g</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <div slot="formula">
+    <h2>Ingredient density math</h2>
+    <p style="margin-bottom: 0;">
+      <code>Grams = Cups * gramsPerCup(ingredient)</code>. Reference weights follow standard spooned-and-levelled baking tables from <a href="https://www.kingarthurbaking.com/learn/ingredient-weight-chart" rel="noopener noreferrer">King Arthur Baking</a>.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      Scooping flour directly out of the bag packs more weight per cup than spooning and levelling; for consistent pastry results, weigh dry ingredients on a kitchen scale.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Using 1 cup = 240 g for dry goods:</strong> 240 g applies to water and milk, not flour, oats or cocoa powder.</li>
+      <li><strong>Confusing packed vs unpacked brown sugar:</strong> The 213 g figure assumes firmly packed brown sugar.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { INGREDIENTS, cupsToGrams, gramsToCups } from '../tools/cooking-converter/tool';
+
+  const ingIn = document.getElementById('ck-ing') as HTMLSelectElement;
+  const cupsIn = document.getElementById('ck-cups') as HTMLInputElement;
+  const gramsIn = document.getElementById('ck-grams') as HTMLInputElement;
+  const noteEl = document.getElementById('ck-note')!;
+  const outEl = document.getElementById('ck-out')!;
+
+  function updateNote() {
+    const ing = INGREDIENTS.find((i) => i.id === ingIn.value)!;
+    noteEl.textContent = `${ing.label} (${ing.gramsPerCup} g per US cup)`;
+  }
+
+  function fromCups() {
+    updateNote();
+    const g = cupsToGrams(Number(cupsIn.value), ingIn.value);
+    if (g === null || cupsIn.value === '') {
+      gramsIn.value = '';
+      outEl.textContent = 'Enter a positive amount';
+      return;
+    }
+    gramsIn.value = String(g);
+    outEl.textContent = `${cupsIn.value} cups = ${g} g`;
+  }
+
+  function fromGrams() {
+    updateNote();
+    const c = gramsToCups(Number(gramsIn.value), ingIn.value);
+    if (c === null || gramsIn.value === '') {
+      cupsIn.value = '';
+      outEl.textContent = 'Enter a positive amount';
+      return;
+    }
+    cupsIn.value = String(c);
+    outEl.textContent = `${gramsIn.value} g = ${c} cups`;
+  }
+
+  ingIn.addEventListener('change', fromCups);
+  cupsIn.addEventListener('input', fromCups);
+  gramsIn.addEventListener('input', fromGrams);
+  document.getElementById('ck-copy')!.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(outEl.textContent || '');
+  });
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+  .two-col { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+  @media (min-width: 640px) { .two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

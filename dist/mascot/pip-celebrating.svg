@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <!-- Pip: celebrating pose (result success state) -->
+  <path d="M38 71 V82 L31 85" fill="none" stroke="#171412" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M58 71 V82 L65 85" fill="none" stroke="#171412" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M37 16 L41 28 H55 L59 16 A24 24 0 1 1 37 16 Z" fill="#FFC93C" stroke="#171412" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- Both arms up -->
+  <path d="M26 44 Q16 34 18 23" fill="none" stroke="#171412" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="18" cy="21" r="4.5" fill="#FFFFFF" stroke="#171412" stroke-width="2.5"/>
+  <path d="M70 44 Q80 34 78 23" fill="none" stroke="#171412" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="78" cy="21" r="4.5" fill="#FFFFFF" stroke="#171412" stroke-width="2.5"/>
+  <!-- Happy eyes + grin -->
+  <path d="M38 46 Q41 42 44 46" fill="none" stroke="#171412" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M52 46 Q55 42 58 46" fill="none" stroke="#171412" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M41 53 Q48 61 55 53 Z" fill="#FF6B4A" stroke="#171412" stroke-width="2.5" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,71 @@
+---
+import Base from '../layouts/Base.astro';
+import MascotSpot from '../components/MascotSpot.astro';
+import ToolCard from '../components/ToolCard.astro';
+import tools from '../data/tools.json';
+
+const popular = tools.filter((t) => t.wave1Core).slice(0, 6);
+---
+
+<Base
+  title="Page Not Found (404) — QuickTools"
+  description="The page you requested could not be found. Search QuickTools or jump to one of our popular browser tools."
+  canonicalPath="/404.html"
+  noindex={true}
+>
+  <section class="container not-found">
+    <div class="nb-panel nf-hero">
+      <MascotSpot pose="sleeping" size={112} />
+      <div>
+        <span class="chip cat-coral" style="margin-bottom: 0.75rem;">404</span>
+        <h1>This page is not here</h1>
+        <p>
+          The URL may have changed, or this tool is scheduled for an upcoming build wave. Search from the homepage or pick a tool below.
+        </p>
+        <div class="nf-actions">
+          <a href="/" class="btn btn-primary">Go to homepage</a>
+          <a href="/all-tools/" class="btn btn-secondary">Browse all 63 tools</a>
+        </div>
+      </div>
+    </div>
+
+    <h2 style="margin-top: 2.5rem;">Popular tools</h2>
+    <div class="grid-cards">
+      {popular.map((tool) => (
+        <ToolCard
+          slug={tool.slug}
+          name={tool.name}
+          category={tool.category}
+          description={tool.meta}
+          wave={tool.wave}
+        />
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .not-found {
+    padding-top: 2rem;
+  }
+
+  .nf-hero {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    align-items: flex-start;
+  }
+
+  @media (min-width: 640px) {
+    .nf-hero {
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+
+  .nf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+</style>

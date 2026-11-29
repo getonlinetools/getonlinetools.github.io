@@ -1,0 +1,50 @@
+---
+interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+interface Props {
+  heading?: string;
+  items: FaqItem[];
+}
+
+const { heading = 'Frequently asked questions', items } = Astro.props;
+---
+
+<section class="faq-section">
+  <h2>{heading}</h2>
+  <div class="faq-list">
+    {items.map((item) => (
+      <details class="faq-item nb-panel">
+        <summary class="faq-question">{item.question}</summary>
+        <p class="faq-answer">{item.answer}</p>
+      </details>
+    ))}
+  </div>
+</section>
+
+<style>
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .faq-item {
+    padding: 1rem 1.25rem;
+  }
+
+  .faq-question {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.125rem;
+    cursor: pointer;
+    list-style-position: outside;
+  }
+
+  .faq-answer {
+    margin-top: 0.65rem;
+    margin-bottom: 0;
+  }
+</style>

@@ -1,0 +1,204 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'dice-roller')!;
+const steps = [
+  'Choose Dice Roller or Coin Flip at the top of the panel.',
+  'In Dice mode, pick a die type (d4, d6, d8, d10, d12, d20 or d100) and how many dice to roll.',
+  'Click Roll dice (or Flip coin) to get cryptographic random results.',
+  'Read each individual roll and the combined total.'
+];
+
+const faqs = [
+  {
+    question: 'Are the dice rolls and coin flips truly fair?',
+    answer: 'Yes. Every roll and coin flip uses crypto.getRandomValues with rejection sampling rather than Math.random(), so each face of a d6 or d20 and each side of a coin has an equal mathematical probability.'
+  },
+  {
+    question: 'Which polyhedral dice are supported?',
+    answer: 'You can roll d4, d6, d8, d10, d12, d20 and d100 dice, and roll between 1 and 50 dice at once with the individual rolls and total sum displayed.'
+  },
+  {
+    question: 'Can I flip multiple coins at once?',
+    answer: 'Yes. Switch to the Coin Flip tab and set the number of coins from 1 to 50 to see each Heads or Tails result plus the count of each.'
+  },
+  {
+    question: 'Does Dice Roller save my roll history?',
+    answer: 'Rolls stay in memory only while the tab is open and nothing is sent to any server.'
+  },
+  {
+    question: 'Does Dice Roller work offline?',
+    answer: 'Yes. Once loaded, rolling dice and flipping coins run locally in your browser.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Dice Roller & Coin Flip"
+  promise="Roll d4, d6, d8, d10, d12, d20 or d100 dice with totals, or flip fair coins using browser cryptography."
+  howToHeading="How to roll dice or flip a coin"
+  steps={steps}
+  limitsHeading="What Dice Roller & Coin Flip leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="tab-row">
+      <button type="button" class="btn btn-primary btn-sm" id="dr-tab-dice">Dice roller</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="dr-tab-coin">Coin flip</button>
+    </div>
+
+    <div id="dr-dice-panel" class="tool-stack">
+      <div class="nb-well two-col">
+        <div>
+          <label for="dr-sides" class="field-label">Die type</label>
+          <select id="dr-sides">
+            <option value="4">d4 (4-sided)</option>
+            <option value="6" selected>d6 (6-sided)</option>
+            <option value="8">d8 (8-sided)</option>
+            <option value="10">d10 (10-sided)</option>
+            <option value="12">d12 (12-sided)</option>
+            <option value="20">d20 (20-sided)</option>
+            <option value="100">d100 (100-sided)</option>
+          </select>
+        </div>
+        <div>
+          <label for="dr-count" class="field-label">Number of dice (1 to 50)</label>
+          <input id="dr-count" type="number" min="1" max="50" value="2" />
+        </div>
+      </div>
+
+      <div class="result-band" aria-live="polite">
+        <div class="muted" id="dr-rolls">Rolls: -</div>
+        <div class="result-number" id="dr-total">Total: -</div>
+      </div>
+
+      <div class="tab-row">
+        <button type="button" class="btn btn-primary" id="dr-roll-btn">Roll dice</button>
+      </div>
+    </div>
+
+    <div id="dr-coin-panel" class="tool-stack" hidden>
+      <div class="nb-well">
+        <label for="cf-count" class="field-label">Number of coins (1 to 50)</label>
+        <input id="cf-count" type="number" min="1" max="50" value="1" />
+      </div>
+
+      <div class="result-band" aria-live="polite">
+        <div class="muted" id="cf-summary">Ready</div>
+        <div class="result-number" id="cf-out">-</div>
+      </div>
+
+      <div class="tab-row">
+        <button type="button" class="btn btn-primary" id="cf-flip-btn">Flip coin</button>
+      </div>
+    </div>
+  </div>
+
+  <p slot="answer">
+    Dice Roller &amp; Coin Flip rolls d4 through d100 polyhedral dice and flips virtual coins inside your browser using <code>crypto.getRandomValues</code> with rejection sampling. Roll up to 50 dice at once to see every individual roll and the total, or switch tabs for instant Heads or Tails flips.
+  </p>
+
+  <div slot="example">
+    <p><strong>Dice:</strong> Rolling <code>3d6</code> returns individual faces <code>4, 6, 2</code> and total <code>12</code>.</p>
+    <p style="margin-bottom: 0;"><strong>Coin:</strong> Flipping 1 coin returns <code>Heads</code> or <code>Tails</code> with an exact 50/50 split.</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is a virtual dice roller &amp; coin flipper?</h2>
+    <p>
+      A virtual dice roller simulates polyhedral dice (d4, d6, d8, d10, d12, d20 and d100) and fair coin tosses in your browser when physical dice are missing or you need to roll 20 dice at once with an instant sum.
+    </p>
+
+    <h2>Why use QuickTools' Dice Roller?</h2>
+    <p>
+      QuickTools puts multi-dice rolling and coin flipping on one page and backs every roll with rejection-sampled <code>crypto.getRandomValues</code> rather than biased <code>Math.random()</code> calls.
+    </p>
+
+    <h2>Practical use cases</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Tabletop RPGs:</strong> Roll 8d6 fireball damage or a quick d20 check with zero clutter.</li>
+      <li><strong>Tie-breakers:</strong> Switch to Coin flip for an instant 50/50 Heads or Tails call.</li>
+    </ul>
+  </div>
+
+  <div slot="formula">
+    <h2>Unbiased die rolling</h2>
+    <p style="margin-bottom: 0;">
+      Each die roll draws a 32-bit cryptographic integer via <code>crypto.getRandomValues</code>, applies rejection sampling to eliminate modulo bias, and adds 1 to map cleanly to <code>1..sides</code>.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      This tool does not parse complex RPG expressions like <code>2d6+4</code> with modifiers or drop-lowest rules; roll the dice and add modifiers manually.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Rolling d100 as two d10s without checking 00:</strong> Here d100 directly returns integers from 1 to 100.</li>
+      <li><strong>Expecting alternating coin flips:</strong> Fair 50/50 flips naturally produce streaks of three or four Heads in a row.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { rollDice, flipCoins } from '../tools/dice-roller/tool';
+
+  const tabDice = document.getElementById('dr-tab-dice')!;
+  const tabCoin = document.getElementById('dr-tab-coin')!;
+  const panelDice = document.getElementById('dr-dice-panel')!;
+  const panelCoin = document.getElementById('dr-coin-panel')!;
+
+  const sidesIn = document.getElementById('dr-sides') as HTMLSelectElement;
+  const countIn = document.getElementById('dr-count') as HTMLInputElement;
+  const rollsEl = document.getElementById('dr-rolls')!;
+  const totalEl = document.getElementById('dr-total')!;
+
+  const cfCountIn = document.getElementById('cf-count') as HTMLInputElement;
+  const cfSummaryEl = document.getElementById('cf-summary')!;
+  const cfOutEl = document.getElementById('cf-out')!;
+
+  function doRoll() {
+    const res = rollDice(Number(sidesIn.value), Number(countIn.value));
+    rollsEl.textContent = `Rolls (${countIn.value}d${sidesIn.value}): ${res.rolls.join(', ')}`;
+    totalEl.textContent = `Total: ${res.total}`;
+  }
+
+  function doFlip() {
+    const flips = flipCoins(Number(cfCountIn.value));
+    const heads = flips.filter((f) => f === 'Heads').length;
+    const tails = flips.length - heads;
+    cfSummaryEl.textContent = `Heads: ${heads} | Tails: ${tails}`;
+    cfOutEl.textContent = flips.join(', ');
+  }
+
+  doRoll();
+  document.getElementById('dr-roll-btn')!.addEventListener('click', doRoll);
+  document.getElementById('cf-flip-btn')!.addEventListener('click', doFlip);
+
+  tabDice.addEventListener('click', () => {
+    panelDice.hidden = false;
+    panelCoin.hidden = true;
+    tabDice.classList.replace('btn-secondary', 'btn-primary');
+    tabCoin.classList.replace('btn-primary', 'btn-secondary');
+  });
+
+  tabCoin.addEventListener('click', () => {
+    panelDice.hidden = true;
+    panelCoin.hidden = false;
+    tabCoin.classList.replace('btn-secondary', 'btn-primary');
+    tabDice.classList.replace('btn-primary', 'btn-secondary');
+    if (cfOutEl.textContent === '-') doFlip();
+  });
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+  .tab-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .two-col { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+  @media (min-width: 640px) { .two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

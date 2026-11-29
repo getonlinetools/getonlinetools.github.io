@@ -1,0 +1,197 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'due-date-calculator')!;
+const steps = [
+  'Choose Last menstrual period (LMP) or Conception date.',
+  'Enter the date and your average cycle length (default 28 days for LMP).',
+  'Read your estimated due date, current gestational age and trimester.',
+  'Review the end-of-trimester milestone dates.'
+];
+
+const faqs = [
+  {
+    question: 'How accurate is Naegele\'s rule for predicting a due date?',
+    answer: 'Only about 4% to 5% of babies arrive on the exact estimated due date, while roughly 80% arrive within two weeks before or after it. First-trimester ultrasound measurements are more accurate than LMP dates when cycles vary.'
+  },
+  {
+    question: 'How does cycle length affect the due date estimate?',
+    answer: 'Naegele\'s rule assumes a 28-day cycle with ovulation on day 14. If your cycle averages 32 days, ovulation typically happens 4 days later, so the calculator adds 4 days to the 280-day estimate.'
+  },
+  {
+    question: 'What is the difference between LMP and conception date?',
+    answer: 'Obstetric gestational age counts from the first day of the last menstrual period (280 days / 40 weeks), which is roughly 14 days earlier than conception (266 days / 38 weeks).'
+  },
+  {
+    question: 'Does this replace prenatal medical dating?',
+    answer: 'No. Always confirm your estimated due date with your obstetrician or midwife, who can date the pregnancy with an early ultrasound scan.'
+  },
+  {
+    question: 'Are my dates saved anywhere?',
+    answer: 'No. Everything runs locally inside your browser tab.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Pregnancy Due Date Calculator"
+  promise="Estimate a pregnancy due date from the first day of your last period or conception date, using Naegele's rule."
+  ymylGap="Only about 4% to 5% of births occur on the exact estimated date; confirm dating with your clinician or ultrasound."
+  howToHeading="How to estimate a pregnancy due date"
+  steps={steps}
+  limitsHeading="What Due Date Calculator leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="tab-row">
+      <button type="button" class="btn btn-primary btn-sm" id="dd-mode-lmp">Last period (LMP)</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="dd-mode-con">Conception date</button>
+    </div>
+
+    <div class="nb-well two-col">
+      <div>
+        <label for="due-date" class="field-label" id="due-date-label">First day of last period</label>
+        <input id="due-date" type="date" value="2026-04-01" />
+      </div>
+      <div id="due-cycle-wrap">
+        <label for="due-cycle" class="field-label">Average cycle length (days)</label>
+        <input id="due-cycle" type="number" min="21" max="45" value="28" />
+      </div>
+    </div>
+
+    <div class="result-band" id="due-band" aria-live="polite">
+      <div class="muted" id="due-gest">Estimated due date</div>
+      <div class="result-number" id="due-out">-</div>
+      <div class="muted" id="due-milestones"></div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="due-copy">Copy estimate</button>
+    </div>
+  </div>
+
+  <p slot="answer">
+    Pregnancy Due Date Calculator estimates your baby's due date, current gestational weeks and trimester milestones from either the first day of your last menstrual period (adjusted for cycle length) or a known conception date. It implements standard Naegele's 280-day rule locally in your browser without storing personal dates.
+  </p>
+
+  <div slot="example">
+    <p><strong>Input:</strong> Last period started <code>2026-01-01</code> with a <code>28</code>-day cycle.</p>
+    <p><strong>Step 1 (Add 280 days):</strong> Estimated due date is <code>2026-10-08</code>.</p>
+    <p style="margin-bottom: 0;"><strong>Milestones:</strong> End of 1st trimester (Week 13) <code>2026-04-02</code>; end of 2nd trimester (Week 27) <code>2026-07-09</code>.</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is an estimated due date (EDD)?</h2>
+    <p>
+      An estimated due date marks 40 weeks (280 days) from the first day of your last menstrual period. Clinicians use it as a reference point to schedule prenatal screening windows, growth scans and full-term checks between 37 and 42 weeks.
+    </p>
+
+    <h2>Why use QuickTools' Due Date Calculator?</h2>
+    <p>
+      Many pregnancy calculators assume a 28-day cycle and ask you to sign up for weekly newsletter emails. QuickTools adjusts automatically for cycle lengths from 21 to 45 days, supports both LMP and conception-date entry, and keeps personal health dates inside your browser tab.
+    </p>
+
+    <h2>Pregnancy trimester milestones</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>First trimester (Weeks 1 to 13):</strong> Early organ development and initial dating ultrasound window.</li>
+      <li><strong>Second trimester (Weeks 14 to 27):</strong> Anatomy scan window (around Weeks 18 to 22).</li>
+      <li><strong>Third trimester (Weeks 28 to 40+):</strong> Final growth phase; full term begins at 39 weeks.</li>
+    </ul>
+  </div>
+
+  <div slot="formula">
+    <h2>Naegele's rule</h2>
+    <p style="margin-bottom: 0;">
+      <code>Due Date = LMP + 280 days + (cycleLength - 28) days</code>, or <code>Conception + 266 days</code>, matching standard clinical dating guidelines from <a href="https://www.acog.org/clinical/clinical-guidance/committee-opinion/articles/2017/05/methods-for-estimating-the-due-date" rel="noopener noreferrer">ACOG Committee Opinion 700</a>.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      LMP dating is less accurate when menstrual cycles are irregular, ovulation occurred late, or hormonal contraception was stopped recently.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Entering the end date of the last period:</strong> Always enter the <em>first</em> day bleeding started.</li>
+      <li><strong>Counting 40 weeks from conception:</strong> Pregnancy is 40 weeks from LMP, which is 38 weeks from conception.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { calculateDueDateFromLmp, calculateDueDateFromConception } from '../tools/due-date-calculator/tool';
+
+  let mode: 'lmp' | 'conception' = 'lmp';
+  const lmpBtn = document.getElementById('dd-mode-lmp')!;
+  const conBtn = document.getElementById('dd-mode-con')!;
+  const dateIn = document.getElementById('due-date') as HTMLInputElement;
+  const dateLabel = document.getElementById('due-date-label')!;
+  const cycleWrap = document.getElementById('due-cycle-wrap')!;
+  const cycleIn = document.getElementById('due-cycle') as HTMLInputElement;
+
+  const band = document.getElementById('due-band')!;
+  const gestEl = document.getElementById('due-gest')!;
+  const outEl = document.getElementById('due-out')!;
+  const mileEl = document.getElementById('due-milestones')!;
+  const todayIso = new Date().toISOString().slice(0, 10);
+  let lastCopy = '';
+
+  function update() {
+    const res =
+      mode === 'lmp'
+        ? calculateDueDateFromLmp(dateIn.value, Number(cycleIn.value), todayIso)
+        : calculateDueDateFromConception(dateIn.value, todayIso);
+
+    if (!res.ok) {
+      band.classList.add('is-error');
+      gestEl.textContent = 'Check input';
+      outEl.textContent = res.error;
+      mileEl.textContent = '';
+      lastCopy = res.error;
+      return;
+    }
+
+    band.classList.remove('is-error');
+    gestEl.textContent = `Estimated due date (Trimester ${res.trimester} — ${res.gestationalWeeks}w ${res.gestationalDays}d)`;
+    outEl.textContent = res.dueDateIso;
+    mileEl.textContent = `End of 1st trimester: ${res.endFirstTrimesterIso} | End of 2nd trimester: ${res.endSecondTrimesterIso}`;
+    lastCopy = `Estimated due date: ${res.dueDateIso} (${res.gestationalWeeks}w ${res.gestationalDays}d)`;
+  }
+
+  update();
+  [dateIn, cycleIn].forEach((el) => el.addEventListener('input', update));
+
+  lmpBtn.addEventListener('click', () => {
+    mode = 'lmp';
+    dateLabel.textContent = 'First day of last period';
+    cycleWrap.hidden = false;
+    lmpBtn.classList.replace('btn-secondary', 'btn-primary');
+    conBtn.classList.replace('btn-primary', 'btn-secondary');
+    update();
+  });
+
+  conBtn.addEventListener('click', () => {
+    mode = 'conception';
+    dateLabel.textContent = 'Estimated conception date';
+    cycleWrap.hidden = true;
+    conBtn.classList.replace('btn-secondary', 'btn-primary');
+    lmpBtn.classList.replace('btn-primary', 'btn-secondary');
+    update();
+  });
+
+  document.getElementById('due-copy')!.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(lastCopy);
+  });
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+  .tab-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .two-col { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+  @media (min-width: 640px) { .two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

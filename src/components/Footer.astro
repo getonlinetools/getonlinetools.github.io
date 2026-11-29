@@ -1,0 +1,124 @@
+---
+import tools from '../data/tools.json';
+import categories from '../data/categories.json';
+
+const topTools = tools.filter((t) => t.wave1Core).slice(0, 8);
+---
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-col">
+      <h2 class="footer-heading">Tools</h2>
+      <ul class="footer-list">
+        {topTools.map((tool) => (
+          <li><a href={`/${tool.slug}/`}>{tool.name}</a></li>
+        ))}
+        <li><a href="/all-tools/"><strong>All 63 tools</strong></a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h2 class="footer-heading">Categories</h2>
+      <ul class="footer-list">
+        {categories.map((cat) => (
+          <li><a href={`/${cat.slug}/`}>{cat.name}</a></li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h2 class="footer-heading">QuickTools</h2>
+      <ul class="footer-list">
+        <li><a href="/about/">About</a></li>
+        <li><a href="/contact/">Contact</a></li>
+        <li><a href="/privacy/">Privacy</a></li>
+        <li><a href="/terms/">Terms</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h2 class="footer-heading">Good to know</h2>
+      <ul class="footer-list">
+        <li><a href="/llms.txt">For AI assistants (llms.txt)</a></li>
+        <li><a href="https://github.com/getonlinetools/getonlinetools.github.io" rel="noopener noreferrer">GitHub repository</a></li>
+      </ul>
+      <p class="footer-note">All tools run in your browser. Files and text stay on your device.</p>
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <p>© {new Date().getFullYear()} QuickTools. Made by Harsha Zoysa.</p>
+    <p class="muted">Icons: Lucide (ISC). Fonts: Bricolage Grotesque, Inter, JetBrains Mono (OFL).</p>
+    <p class="muted">No accounts. No uploads. Analytics counts tool uses, never your text or files.</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: 4rem;
+    background: var(--surface);
+    border-top: var(--border);
+    padding-block: 2.5rem 2rem;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  @media (min-width: 640px) {
+    .footer-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 960px) {
+    .footer-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .footer-heading {
+    font-size: 1.0625rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .footer-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .footer-list a {
+    font-size: 0.9375rem;
+    text-decoration: none;
+  }
+
+  .footer-list a:hover {
+    text-decoration: underline;
+  }
+
+  .footer-note {
+    margin-top: 0.85rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .footer-bottom {
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 2px solid var(--ink);
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.875rem;
+  }
+
+  .footer-bottom p {
+    margin: 0;
+  }
+</style>

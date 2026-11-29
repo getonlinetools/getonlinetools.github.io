@@ -1,0 +1,172 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'json-formatter')!;
+const steps = [
+  'Paste raw or minified JSON into the input box.',
+  'Click Format (2 spaces) or Minify to reformat valid JSON.',
+  'Read the status band to confirm valid syntax or locate the line number of any error.',
+  'Copy or download the cleaned JSON output.'
+];
+
+const faqs = [
+  {
+    question: 'Does JSON Formatter send my JSON data to a server?',
+    answer: 'No. Parsing, formatting and validation happen inside your browser tab using native JSON.parse and JSON.stringify. API keys, payloads and config files never leave your device.'
+  },
+  {
+    question: 'Why does JSON Formatter reject trailing commas or single quotes?',
+    answer: 'The JSON specification (RFC 8259) requires double quotes around keys and strings and forbids trailing commas after the last item in an object or array. JavaScript object literals allow them, but strict JSON parsers reject them.'
+  },
+  {
+    question: 'What is the difference between formatting and minifying JSON?',
+    answer: 'Formatting adds indentation and line breaks so humans can read nested objects easily. Minifying strips all unnecessary whitespace to shrink payload size for network transfer or storage.'
+  },
+  {
+    question: 'How does error line reporting work?',
+    answer: 'When JSON.parse throws a syntax error, the validator reads the line or character position from the error message and calculates the line number in your input so you can jump straight to the missing brace or comma.'
+  },
+  {
+    question: 'How large a JSON file can I paste here?',
+    answer: 'Modern desktop browsers format JSON payloads up to roughly 10 MB smoothly. Very large logs over 20 MB may pause the browser tab briefly while rendering the formatted text.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="JSON Formatter & Validator"
+  promise="Format, minify and validate JSON in your browser with error line numbers. Your payload never leaves this tab."
+  howToHeading="How to format and validate JSON"
+  steps={steps}
+  limitsHeading="What JSON Formatter leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="nb-well">
+      <label for="json-in" class="field-label">Paste JSON input</label>
+      <textarea id="json-in" rows="8" class="mono" placeholder='{"name":"QuickTools","free":true,"tools":[1,2,3]}'></textarea>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="json-format">Format (2 spaces)</button>
+      <button type="button" class="btn btn-secondary" id="json-minify">Minify</button>
+      <button type="button" class="btn btn-secondary" id="json-copy">Copy output</button>
+      <button type="button" class="btn btn-secondary" id="json-clear">Clear</button>
+    </div>
+
+    <div class="result-band" id="json-band" aria-live="polite">
+      <div id="json-status" style="font-weight: 700; margin-bottom: 0.4rem;">Ready to validate</div>
+      <pre id="json-out" class="json-out"></pre>
+    </div>
+  </div>
+
+  <p slot="answer">
+    JSON Formatter &amp; Validator parses raw JSON inside your browser to pretty-print it with 2-space indentation, minify it into a single line, or flag syntax errors with the failing line number. Because everything runs locally via native JSON methods, sensitive API payloads never leave your tab.
+  </p>
+
+  <div slot="example">
+    <p><strong>Input:</strong> <code>{`{"tool":"json","ok":true,"wave":1}`}</code></p>
+    <p style="margin-bottom: 0;"><strong>Formatted output:</strong></p>
+    <pre class="mono" style="margin: 0.35rem 0 0;">{`{\n  "tool": "json",\n  "ok": true,\n  "wave": 1\n}`}</pre>
+  </div>
+
+  <div slot="guide">
+    <h2>What is a JSON formatter &amp; validator?</h2>
+    <p>
+      JSON (JavaScript Object Notation) is the standard text format for APIs, webhooks and configuration files. API responses often arrive minified on a single line, making nested objects hard to read and missing commas hard to spot. A formatter indents valid JSON cleanly and flags syntax errors by line number.
+    </p>
+
+    <h2>Why use QuickTools' JSON Formatter?</h2>
+    <p>
+      Many web formatters log pasted payloads or send them to a backend API. QuickTools parses and formats JSON strictly in your browser tab via native <code>JSON.parse()</code>, so API keys, customer records and internal configs never leave your machine.
+    </p>
+
+    <h2>Practical use cases</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Debugging webhook payloads:</strong> Paste a minified webhook body to inspect nested arrays and spot syntax errors.</li>
+      <li><strong>Preparing config files:</strong> Minify formatted JSON before pasting it into an environment variable.</li>
+    </ul>
+  </div>
+
+  <div slot="formula">
+    <h2>Validation standard</h2>
+    <p style="margin-bottom: 0;">
+      Validation follows <a href="https://datatracker.ietf.org/doc/html/rfc8259" rel="noopener noreferrer">RFC 8259</a> via the browser's built-in <code>JSON.parse()</code> engine. Comments, trailing commas and unquoted keys are flagged as syntax errors.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      Strict JSON does not support JSON5 or JSONC comments. Numbers larger than <code>Number.MAX_SAFE_INTEGER</code> (9,007,199,254,740,991) may lose precision when parsed into JavaScript numbers.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Trailing comma after the last property:</strong> Remove the comma before <code>}</code> or <code>]</code>.</li>
+      <li><strong>Single quotes around keys:</strong> Replace <code>'key'</code> with double quotes <code>"key"</code>.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { processJson } from '../tools/json-formatter/tool';
+
+  const input = document.getElementById('json-in') as HTMLTextAreaElement;
+  const band = document.getElementById('json-band')!;
+  const statusEl = document.getElementById('json-status')!;
+  const outEl = document.getElementById('json-out')!;
+
+  function run(mode: 'format' | 'minify') {
+    const res = processJson(input.value, 2);
+    if (!res.ok) {
+      band.classList.add('is-error');
+      statusEl.textContent = res.error;
+      outEl.textContent = '';
+      return;
+    }
+
+    band.classList.remove('is-error');
+    statusEl.textContent = mode === 'format' ? 'Valid JSON (formatted)' : 'Valid JSON (minified)';
+    outEl.textContent = mode === 'format' ? res.formatted : res.minified;
+  }
+
+  document.getElementById('json-format')!.addEventListener('click', () => run('format'));
+  document.getElementById('json-minify')!.addEventListener('click', () => run('minify'));
+  document.getElementById('json-copy')!.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(outEl.textContent || '');
+  });
+  document.getElementById('json-clear')!.addEventListener('click', () => {
+    input.value = '';
+    band.classList.remove('is-error');
+    statusEl.textContent = 'Ready to validate';
+    outEl.textContent = '';
+    input.focus();
+  });
+</script>
+
+<style>
+  .tool-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .json-out {
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-family: var(--font-mono);
+    max-height: 360px;
+    overflow: auto;
+  }
+</style>

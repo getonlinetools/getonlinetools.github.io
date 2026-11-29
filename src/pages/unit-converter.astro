@@ -1,0 +1,249 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'unit-converter')!;
+const steps = [
+  'Select a measurement category such as Length, Weight, Temperature, Volume, Area, Speed or Data.',
+  'Choose your From unit and To unit.',
+  'Type a number in either box to convert in both directions as you type.',
+  'Click Copy result to copy the converted value.'
+];
+
+const faqs = [
+  {
+    question: 'Which unit systems does Unit Converter support?',
+    answer: 'Unit Converter supports metric (SI), US customary and imperial units across seven categories: length, weight, temperature, volume, area, speed and digital data. You can convert in either direction by typing in either input field.'
+  },
+  {
+    question: 'Why are MB and MiB both listed under Data?',
+    answer: 'Storage manufacturers define a megabyte (MB) as 1,000,000 bytes (base 10), while operating systems often report mebibytes (MiB) as 1,048,576 bytes (base 2). Listing both prevents size mismatches when checking drive capacity.'
+  },
+  {
+    question: 'How accurate are the conversion factors?',
+    answer: 'Conversions use exact international definitions, including 1 inch = 0.0254 metres, 1 pound = 0.45359237 kilograms, and 1 mile = 1,609.344 metres. Results format up to eight significant digits.'
+  },
+  {
+    question: 'Can I convert negative temperatures?',
+    answer: 'Yes. Celsius and Fahrenheit support negative temperatures, including -40°C which equals -40°F, and Kelvin converts down to absolute zero (-273.15°C).'
+  },
+  {
+    question: 'Does Unit Converter work offline?',
+    answer: 'Yes. All conversion tables and formulas are bundled inside the page so conversions run locally in your browser tab without network requests.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Universal Unit Converter"
+  promise="Convert length, weight, temperature, volume, area, speed and data units in both directions as you type."
+  howToHeading="How to convert units"
+  steps={steps}
+  limitsHeading="What Unit Converter leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="cat-tabs" id="uc-cats" role="tablist" aria-label="Unit categories">
+      <button type="button" class="btn btn-primary btn-sm" data-cat="length">Length</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-cat="weight">Weight</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-cat="temperature">Temperature</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-cat="volume">Volume</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-cat="area">Area</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-cat="speed">Speed</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-cat="data">Data</button>
+    </div>
+
+    <div class="nb-well uc-grid">
+      <div>
+        <label for="uc-from-val" class="field-label">From value</label>
+        <input id="uc-from-val" type="number" step="any" value="1" />
+        <label for="uc-from-unit" class="field-label" style="margin-top: 0.65rem;">From unit</label>
+        <select id="uc-from-unit"></select>
+      </div>
+      <div>
+        <label for="uc-to-val" class="field-label">To value</label>
+        <input id="uc-to-val" type="number" step="any" />
+        <label for="uc-to-unit" class="field-label" style="margin-top: 0.65rem;">To unit</label>
+        <select id="uc-to-unit"></select>
+      </div>
+    </div>
+
+    <div class="result-band" aria-live="polite">
+      <div class="muted" id="uc-summary-label">Conversion</div>
+      <div class="result-number" id="uc-summary">1 mi = 1.609344 km</div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="uc-copy">Copy result</button>
+      <button type="button" class="btn btn-secondary" id="uc-swap">Swap units</button>
+    </div>
+  </div>
+
+  <p slot="answer">
+    Universal Unit Converter translates measurements across length, weight, temperature, volume, area, speed and digital data in both directions as you type. It uses exact international conversion constants such as 1.609344 km per mile and distinguishes decimal storage units from binary units in your browser.
+  </p>
+
+  <div slot="example">
+    <p><strong>Length:</strong> <code>5 mi</code> = <code>8.04672 km</code>.</p>
+    <p><strong>Temperature:</strong> <code>100 °C</code> = <code>212 °F</code> = <code>373.15 K</code>.</p>
+    <p style="margin-bottom: 0;"><strong>Data:</strong> <code>1 GiB</code> = <code>1,024 MiB</code> = <code>1.0737418 GB</code>.</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is a universal unit converter?</h2>
+    <p>
+      A universal unit converter translates measurements between metric (SI), US customary and imperial units across length, weight, temperature, volume, area, speed and digital data without opening seven separate pages.
+    </p>
+
+    <h2>Why use QuickTools' Unit Converter?</h2>
+    <p>
+      Both input boxes convert in either direction as you type, exact international constants are used (such as 1 mile = 1,609.344 metres), and digital storage separates decimal MB/GB from binary MiB/GiB so file-size math stays accurate.
+    </p>
+
+    <h2>Key exact conversion constants</h2>
+    <table style="width:100%; border-collapse:collapse; font-size:0.95rem;">
+      <thead>
+        <tr>
+          <th style="text-align:left; padding:0.45rem; border-bottom:2px solid var(--ink);">Unit pair</th>
+          <th style="text-align:left; padding:0.45rem; border-bottom:2px solid var(--ink);">Exact factor</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">1 inch → cm</td><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">2.54 cm</td></tr>
+        <tr><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">1 mile → km</td><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">1.609344 km</td></tr>
+        <tr><td style="padding:0.45rem;">1 pound → kg</td><td style="padding:0.45rem;">0.45359237 kg</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div slot="formula">
+    <h2>How unit conversion works</h2>
+    <p style="margin-bottom: 0;">
+      Linear units convert through an SI base unit (metres, kilograms, litres, square metres, metres per second, or bytes): <code>result = value * fromFactor / toFactor</code>. Temperature uses offset equations between Celsius, Fahrenheit and Kelvin.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      Volume conversions use US customary cups, gallons and fluid ounces rather than UK imperial fluid measures, and cooking ingredients that depend on density (such as flour vs sugar) should use a dedicated cooking converter.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Mixing MB and MiB:</strong> Check whether a file size or drive spec uses base-1000 (MB) or base-1024 (MiB).</li>
+      <li><strong>Using liquid volume for dry baking weights:</strong> A cup of water weighs 237 g, while a cup of flour weighs roughly 120 g.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { UNIT_CATEGORIES, convertUnit, formatConverted, type UnitCategory } from '../tools/unit-converter/tool';
+
+  let activeCat: UnitCategory = 'length';
+  const catBtns = document.querySelectorAll<HTMLButtonElement>('[data-cat]');
+  const fromVal = document.getElementById('uc-from-val') as HTMLInputElement;
+  const toVal = document.getElementById('uc-to-val') as HTMLInputElement;
+  const fromUnit = document.getElementById('uc-from-unit') as HTMLSelectElement;
+  const toUnit = document.getElementById('uc-to-unit') as HTMLSelectElement;
+  const summaryEl = document.getElementById('uc-summary')!;
+
+  function populateUnits(cat: UnitCategory) {
+    const units = UNIT_CATEGORIES[cat].units;
+    fromUnit.innerHTML = units.map((u) => `<option value="${u.id}">${u.label}</option>`).join('');
+    toUnit.innerHTML = units.map((u) => `<option value="${u.id}">${u.label}</option>`).join('');
+    if (cat === 'length') {
+      fromUnit.value = 'mi';
+      toUnit.value = 'km';
+    } else if (units.length > 1) {
+      fromUnit.selectedIndex = 0;
+      toUnit.selectedIndex = 1;
+    }
+  }
+
+  function computeForward() {
+    const val = Number(fromVal.value);
+    const out = convertUnit(activeCat, val, fromUnit.value, toUnit.value);
+    if (out === null) {
+      toVal.value = '';
+      summaryEl.textContent = 'Enter a valid number';
+      return;
+    }
+    const formatted = formatConverted(out);
+    toVal.value = formatted;
+    summaryEl.textContent = `${fromVal.value || 0} ${fromUnit.value} = ${formatted} ${toUnit.value}`;
+  }
+
+  function computeReverse() {
+    const val = Number(toVal.value);
+    const out = convertUnit(activeCat, val, toUnit.value, fromUnit.value);
+    if (out === null) {
+      fromVal.value = '';
+      summaryEl.textContent = 'Enter a valid number';
+      return;
+    }
+    const formatted = formatConverted(out);
+    fromVal.value = formatted;
+    summaryEl.textContent = `${formatted} ${fromUnit.value} = ${toVal.value || 0} ${toUnit.value}`;
+  }
+
+  populateUnits(activeCat);
+  computeForward();
+
+  catBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeCat = btn.dataset.cat as UnitCategory;
+      catBtns.forEach((b) => {
+        b.classList.toggle('btn-primary', b === btn);
+        b.classList.toggle('btn-secondary', b !== btn);
+      });
+      populateUnits(activeCat);
+      computeForward();
+    });
+  });
+
+  fromVal.addEventListener('input', computeForward);
+  fromUnit.addEventListener('change', computeForward);
+  toUnit.addEventListener('change', computeForward);
+  toVal.addEventListener('input', computeReverse);
+
+  document.getElementById('uc-swap')!.addEventListener('click', () => {
+    const tmp = fromUnit.value;
+    fromUnit.value = toUnit.value;
+    toUnit.value = tmp;
+    computeForward();
+  });
+
+  document.getElementById('uc-copy')!.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(toVal.value);
+  });
+</script>
+
+<style>
+  .tool-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .cat-tabs,
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .uc-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .uc-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

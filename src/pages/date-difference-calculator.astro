@@ -1,0 +1,170 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'date-difference-calculator')!;
+const steps = [
+  'Pick a start date and an end date.',
+  'Toggle Include end date if both boundary days count (common in rentals and leave requests).',
+  'Read total days, weeks plus remainder days, and the years-months-days breakdown.',
+  'Click Copy result to save the span.'
+];
+
+const faqs = [
+  {
+    question: 'When should I check Include end date?',
+    answer: 'Check Include end date when counting inclusive calendar days such as paid leave, event duration or hotel stays where both the start day and end day are counted. Leave it unchecked for elapsed nights or contract notice periods.'
+  },
+  {
+    question: 'What happens if I put the later date first?',
+    answer: 'The calculator swaps the dates internally and returns the positive distance between them so you never get a negative day count by mistake.'
+  },
+  {
+    question: 'Does Date Difference Calculator include leap days?',
+    answer: 'Yes. UTC calendar arithmetic counts February 29 in leap years such as 2024 and 2028 automatically.'
+  },
+  {
+    question: 'Why does the years-months-days line differ from dividing total days by 30?',
+    answer: 'Calendar months have 28, 29, 30 or 31 days, so calendar-month subtraction matches real calendar dates while total days counts exact 24-hour UTC days.'
+  },
+  {
+    question: 'Are my dates saved or sent anywhere?',
+    answer: 'No. Everything runs locally inside your browser tab.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Date Difference Calculator"
+  promise="Count exact days, weeks and calendar months between any two dates, with an inclusive end-date toggle."
+  howToHeading="How to count days between two dates"
+  steps={steps}
+  limitsHeading="What Date Difference Calculator leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="nb-well two-col">
+      <div>
+        <label for="dd-start" class="field-label">Start date</label>
+        <input id="dd-start" type="date" value="2026-01-01" />
+      </div>
+      <div>
+        <label for="dd-end" class="field-label">End date</label>
+        <input id="dd-end" type="date" value="2026-11-29" />
+      </div>
+    </div>
+
+    <label class="chk"><input type="checkbox" id="dd-incl" /> <span>Include end date (+1 day)</span></label>
+
+    <div class="result-band" id="dd-band" aria-live="polite">
+      <div class="three-col">
+        <div><span class="muted">Total days</span><div class="result-number" id="dd-days">332</div></div>
+        <div><span class="muted">Weeks + days</span><div class="result-number" id="dd-weeks">47w 3d</div></div>
+        <div><span class="muted">Calendar span</span><div class="result-number" id="dd-cal">10m 28d</div></div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="dd-copy">Copy result</button>
+    </div>
+  </div>
+
+  <p slot="answer">
+    Date Difference Calculator measures the exact span between two calendar dates in total days, weeks with remaining days, and years, months and days. An optional Include end date toggle lets you count either elapsed nights or inclusive days for contracts, trips and project deadlines in your browser.
+  </p>
+
+  <div slot="example">
+    <p><strong>Input:</strong> From <code>2026-01-01</code> to <code>2026-11-29</code> (end date excluded).</p>
+    <p style="margin-bottom: 0;"><strong>Output:</strong> <code>332 days</code> (47 weeks and 3 days, or 10 months and 28 days).</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is a date difference calculator?</h2>
+    <p>
+      A date difference calculator measures the exact calendar span between any two dates in total days, weeks with remainder days, and calendar years, months and days, taking leap years and 28/30/31-day month lengths into account.
+    </p>
+
+    <h2>Why use QuickTools' Date Difference Calculator?</h2>
+    <p>
+      QuickTools computes differences in UTC calendar days so Daylight Saving Time transitions never shift your count by a day, and includes an explicit Include end date toggle for inclusive leave or rental spans.
+    </p>
+
+    <h2>Practical use cases</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Contract &amp; notice periods:</strong> Verify exact 30-, 60- or 90-day calendar spans between signing and termination dates.</li>
+      <li><strong>Leave &amp; travel planning:</strong> Check inclusive days between departure and return dates.</li>
+    </ul>
+  </div>
+
+  <div slot="formula">
+    <h2>UTC day calculation</h2>
+    <p style="margin-bottom: 0;">
+      Total days uses <code>(UTC(end) - UTC(start)) / 86,400,000</code>, which prevents daylight saving time shifts from creating 23-hour or 25-hour rounding errors.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      This tool counts all calendar days including weekends and public holidays; it does not filter out business days.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Off-by-one errors on leave dates:</strong> Check Include end date if Monday through Friday should count as 5 days instead of 4.</li>
+      <li><strong>Counting months as 30 days:</strong> Use total days for interest or billing calculations where exact day counts matter.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { calculateDateDifference } from '../tools/date-difference-calculator/tool';
+
+  const startIn = document.getElementById('dd-start') as HTMLInputElement;
+  const endIn = document.getElementById('dd-end') as HTMLInputElement;
+  const inclIn = document.getElementById('dd-incl') as HTMLInputElement;
+  const band = document.getElementById('dd-band')!;
+  const daysEl = document.getElementById('dd-days')!;
+  const weeksEl = document.getElementById('dd-weeks')!;
+  const calEl = document.getElementById('dd-cal')!;
+  let lastCopy = '';
+
+  function update() {
+    const res = calculateDateDifference(startIn.value, endIn.value, inclIn.checked);
+    if (!res.ok) {
+      band.classList.add('is-error');
+      daysEl.textContent = res.error;
+      weeksEl.textContent = '-';
+      calEl.textContent = '-';
+      lastCopy = res.error;
+      return;
+    }
+    band.classList.remove('is-error');
+    daysEl.textContent = res.totalDays.toLocaleString();
+    weeksEl.textContent = `${res.weeks}w ${res.remainingDays}d`;
+    calEl.textContent = res.years > 0 ? `${res.years}y ${res.months}m ${res.days}d` : `${res.months}m ${res.days}d`;
+    lastCopy = `${res.totalDays} days (${weeksEl.textContent}, ${calEl.textContent})`;
+  }
+
+  update();
+  [startIn, endIn, inclIn].forEach((el) => {
+    el.addEventListener('input', update);
+    el.addEventListener('change', update);
+  });
+  document.getElementById('dd-copy')!.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(lastCopy);
+  });
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+  .two-col, .three-col { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+  @media (min-width: 640px) {
+    .two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .three-col { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  .chk { display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 600; min-height: 44px; }
+  .chk input { width: 20px; height: 20px; }
+</style>

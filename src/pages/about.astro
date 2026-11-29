@@ -1,0 +1,126 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import MascotSpot from '../components/MascotSpot.astro';
+
+const schemaGraph = [
+  {
+    '@type': 'Person',
+    '@id': 'https://getonlinetools.github.io/about/#author',
+    name: 'Harsha Zoysa',
+    jobTitle: 'Founder and editor, QuickTools',
+    url: 'https://getonlinetools.github.io/about/',
+    sameAs: [
+      'https://github.com/getonlinetools',
+      'https://www.linkedin.com/in/harshazoysa/'
+    ]
+  }
+];
+---
+
+<Base
+  title="About QuickTools — Local-First Free Online Tools"
+  description="How QuickTools works, how to verify that your files and text stay in your browser, and who builds and checks the tools."
+  canonicalPath="/about/"
+  schemaGraph={schemaGraph}
+>
+  <div class="container static-page">
+    <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'About' }]} />
+
+    <article class="nb-panel stack">
+      <h1>About QuickTools</h1>
+      <p>
+        QuickTools is a collection of 63 focused browser utilities for everyday tasks: counting words, calculating loan payments, converting units, formatting JSON and working with PDFs and images. Each page puts the working tool at the top and follows it with a worked example, the formula used, and the limits of the calculation.
+      </p>
+      <p>
+        There are no user accounts, no sign-up walls and no server-side storage for what you type or upload.
+      </p>
+
+      <h2>How to verify the local-first claim</h2>
+      <p>
+        Open your browser developer tools, switch to the Network tab, and clear the log. Then paste text into a tool or pick a file. You will see zero outgoing requests carrying your text, numbers or files. For the few tools that load a file-processing library on demand, the browser fetches only the static script file when you pick a file.
+      </p>
+
+      <h2>How tools are checked</h2>
+      <p>
+        Every tool keeps its calculation logic separate from the page interface so unit tests can check edge cases such as leap years, daylight saving changes and rounding rules. Money and health pages link to the primary standard or published equation they implement.
+      </p>
+
+      <section id="author" class="author-box nb-well">
+        <div class="author-photo-slot" aria-label="Author photo placeholder">
+          <span>HZ</span>
+        </div>
+        <div>
+          <h2>Harsha Zoysa</h2>
+          <p class="muted" style="margin-bottom: 0.4rem;">Founder and editor, QuickTools</p>
+          <p style="margin-bottom: 0.5rem;">
+            Builds and maintains QuickTools, writing the tool logic, tests and reference copy.
+          </p>
+          <p style="margin-bottom: 0; display: flex; flex-wrap: wrap; gap: 1rem;">
+            <a href="https://www.linkedin.com/in/harshazoysa/" rel="noopener noreferrer">LinkedIn profile</a>
+            <a href="https://github.com/getonlinetools" rel="noopener noreferrer">GitHub profile</a>
+          </p>
+        </div>
+      </section>
+
+      <section class="pip-about nb-well">
+        <MascotSpot
+          pose="front"
+          size={76}
+          alt="Pip, the QuickTools mascot: a round yellow wrench character with short legs and white gloves"
+        />
+        <div>
+          <h2>Meet Pip</h2>
+          <p style="margin-bottom: 0;">
+            Pip is the round yellow wrench mascot who appears in the site header, worked examples and empty states.
+          </p>
+        </div>
+      </section>
+
+      <h2>Corrections</h2>
+      <p style="margin-bottom: 0;">
+        If you spot a calculation bug, a broken edge case or an unclear limit on any page, report it via the <a href="/contact/">Contact page</a>.
+      </p>
+    </article>
+  </div>
+</Base>
+
+<style>
+  .static-page {
+    padding-top: 1.5rem;
+  }
+
+  .stack > :last-child {
+    margin-bottom: 0;
+  }
+
+  .author-box,
+  .pip-about {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-block: 1.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .author-box,
+    .pip-about {
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+
+  .author-photo-slot {
+    width: 76px;
+    height: 76px;
+    border: var(--border);
+    border-radius: 50%;
+    background: var(--yellow);
+    display: grid;
+    place-items: center;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+  }
+</style>

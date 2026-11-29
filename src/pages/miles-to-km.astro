@@ -1,0 +1,177 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+import { RACE_DISTANCES } from '../tools/miles-to-km/tool';
+
+const tool = tools.find((t) => t.slug === 'miles-to-km')!;
+const steps = [
+  'Enter a distance in either Miles (mi) or Kilometres (km).',
+  'Read the converted distance immediately in the opposite box.',
+  'Use the race distance table below for 5K, 10K, half-marathon and marathon equivalents.',
+  'Click Copy result to save the distance.'
+];
+
+const faqs = [
+  {
+    question: 'How many kilometres are in 1 mile?',
+    answer: 'One international mile equals exactly 1.609344 kilometres. To convert miles to kilometres, multiply by 1.609344.'
+  },
+  {
+    question: 'How many miles is a 5K or 10K race?',
+    answer: 'A 5K race equals 3.107 miles, and a 10K race equals 6.214 miles. A half marathon (21.0975 km) is 13.109 miles, and a full marathon (42.195 km) is 26.219 miles.'
+  },
+  {
+    question: 'How do I convert kilometres back to miles?',
+    answer: 'Divide kilometres by 1.609344 (or multiply by 0.621371). For example, 10 km divided by 1.609344 is 6.214 miles.'
+  },
+  {
+    question: 'Does this use statute miles or nautical miles?',
+    answer: 'This converter uses standard international land (statute) miles used on road signs and running tracks. For nautical miles, use a marine distance converter.'
+  },
+  {
+    question: 'Does Miles to Km Converter work offline?',
+    answer: 'Yes. All conversions run locally inside your browser tab.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Miles to Km Converter"
+  promise="Convert miles to kilometres and back as you type, with a quick table of 5K, 10K, half-marathon and marathon distances."
+  howToHeading="How to convert miles and kilometres"
+  steps={steps}
+  limitsHeading="What Miles to Km Converter leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="nb-well two-col">
+      <div>
+        <label for="mk-mi" class="field-label">Miles (mi)</label>
+        <input id="mk-mi" type="number" step="any" value="10" />
+      </div>
+      <div>
+        <label for="mk-km" class="field-label">Kilometres (km)</label>
+        <input id="mk-km" type="number" step="any" value="16.093" />
+      </div>
+    </div>
+
+    <div class="result-band" aria-live="polite">
+      <div class="muted">Conversion</div>
+      <div class="result-number" id="mk-out">10 mi = 16.093 km</div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="mk-copy">Copy result</button>
+    </div>
+
+    <div class="nb-well">
+      <h3>Common race distances</h3>
+      <div class="table-wrap">
+        <table class="conv-table">
+          <thead>
+            <tr><th>Event</th><th>Kilometres</th><th>Miles</th></tr>
+          </thead>
+          <tbody>
+            {RACE_DISTANCES.map((row) => (
+              <tr><td>{row.label}</td><td>{row.km} km</td><td>{row.miles} mi</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <p slot="answer">
+    Miles to Km Converter translates distances between international statute miles and kilometres in both directions as you type. It uses the exact 1.609344 km per mile factor and includes a reference table for 5K, 10K, 10-mile, half-marathon and marathon race distances.
+  </p>
+
+  <div slot="example">
+    <p><strong>Input:</strong> <code>10 miles</code>.</p>
+    <p style="margin-bottom: 0;"><strong>Output:</strong> <code>10 * 1.609344 = 16.093 km</code>.</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is mile to kilometre conversion?</h2>
+    <p>
+      Statute miles (used on US and UK road signs) and kilometres (used across most of the world and international athletics) relate by the exact factor 1.609344 km per mile.
+    </p>
+
+    <h2>Why use QuickTools' Miles to Km Converter?</h2>
+    <p>
+      QuickTools converts both ways as you type, keeps three decimal places so 5K (3.107 mi) and marathon (26.219 mi) distances stay accurate, and prints a race-distance lookup table right inside the panel.
+    </p>
+
+    <h2>Practical use cases</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Race training plans:</strong> Convert a 16 km Sunday long run into miles (9.942 mi) for your GPS watch.</li>
+      <li><strong>Road trips abroad:</strong> Translate 120 km/h highway speed limits into mph (74.56 mph).</li>
+    </ul>
+  </div>
+
+  <div slot="formula">
+    <h2>Conversion formula</h2>
+    <p style="margin-bottom: 0;">
+      <code>km = miles * 1.609344</code> and <code>miles = km / 1.609344</code>. For metres, yards, feet or inches, open our <a href="/unit-converter/">Universal Unit Converter</a>.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      Results round to three decimal places and cover land statute miles only, not nautical miles (1.852 km).
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Rounding 1 mile to 1.6 km on long drives:</strong> Across 100 miles, using 1.6 understates the distance by nearly a full kilometre (160 km vs 160.93 km).</li>
+      <li><strong>Mixing pace per mile with pace per km:</strong> A 5:00/km pace is roughly 8:03/mile, not 8:00/mile.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { milesToKm, kmToMiles } from '../tools/miles-to-km/tool';
+
+  const miIn = document.getElementById('mk-mi') as HTMLInputElement;
+  const kmIn = document.getElementById('mk-km') as HTMLInputElement;
+  const outEl = document.getElementById('mk-out')!;
+
+  miIn.addEventListener('input', () => {
+    const mi = Number(miIn.value);
+    if (!Number.isFinite(mi) || miIn.value === '') {
+      kmIn.value = '';
+      outEl.textContent = 'Enter a distance';
+      return;
+    }
+    const km = milesToKm(mi);
+    kmIn.value = String(km);
+    outEl.textContent = `${mi} mi = ${km} km`;
+  });
+
+  kmIn.addEventListener('input', () => {
+    const km = Number(kmIn.value);
+    if (!Number.isFinite(km) || kmIn.value === '') {
+      miIn.value = '';
+      outEl.textContent = 'Enter a distance';
+      return;
+    }
+    const mi = kmToMiles(km);
+    miIn.value = String(mi);
+    outEl.textContent = `${km} km = ${mi} mi`;
+  });
+
+  document.getElementById('mk-copy')!.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(outEl.textContent || '');
+  });
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+  .two-col { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+  @media (min-width: 640px) { .two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .table-wrap { overflow-x: auto; }
+  .conv-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+  .conv-table th, .conv-table td { text-align: left; padding: 0.45rem 0.65rem; border-bottom: 1.5px solid var(--ink); }
+</style>

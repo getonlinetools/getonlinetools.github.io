@@ -1,0 +1,33 @@
+---
+import MascotSpot from './MascotSpot.astro';
+
+interface Props {
+  heading?: string;
+}
+
+const { heading = 'Worked example' } = Astro.props;
+---
+
+<section class="worked-example nb-panel">
+  <div class="example-header">
+    <h2>{heading}</h2>
+    <MascotSpot pose="working" size={56} />
+  </div>
+  <div class="example-body">
+    <slot />
+  </div>
+</section>
+
+<style>
+  .example-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .example-header h2 {
+    margin: 0;
+  }
+</style>

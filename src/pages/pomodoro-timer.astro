@@ -1,0 +1,250 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'pomodoro-timer')!;
+const steps = [
+  'Keep the default 25-minute focus and 5-minute break lengths or adjust them.',
+  'Click Start session to begin the countdown.',
+  'Turn on Sound chime only if you want an audio alert when a session finishes.',
+  'Track completed focus rounds with the four session dots before taking a 15-minute long break.'
+];
+
+const faqs = [
+  {
+    question: 'What is the standard Pomodoro rhythm?',
+    answer: 'The classic Pomodoro technique uses 25 minutes of uninterrupted focus followed by a 5-minute short break. After completing four focus sessions, you take a longer 15-minute break before starting the next cycle.'
+  },
+  {
+    question: 'Is the alarm sound on or off by default?',
+    answer: 'Sound is off by default so the timer never surprises you in a quiet library or office. Check the Enable sound chime box inside the panel if you want a soft beep at the end of each block.'
+  },
+  {
+    question: 'Can I change the 25/5 minute lengths?',
+    answer: 'Yes. You can adjust the Focus, Short break and Long break minute inputs to match 50/10 or 45/15 deep-work blocks.'
+  },
+  {
+    question: 'Will the Pomodoro timer stay accurate in a background tab?',
+    answer: 'Yes. Countdown progress compares Date.now() against the session end timestamp rather than counting interval ticks, so background browser throttling does not slow down the clock.'
+  },
+  {
+    question: 'Does Pomodoro Timer save my session history?',
+    answer: 'Session dots track your completed blocks during the open tab session only, and nothing is sent to any server.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Pomodoro Timer"
+  promise="Run 25-minute focus sessions with 5-minute breaks, custom durations and session dots. Sound stays off until you enable it."
+  howToHeading="How to run a Pomodoro session"
+  steps={steps}
+  limitsHeading="What Pomodoro Timer leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="tab-row">
+      <button type="button" class="btn btn-primary btn-sm" data-phase="focus">Focus (25m)</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-phase="short_break">Short break (5m)</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-phase="long_break">Long break (15m)</button>
+    </div>
+
+    <div class="nb-well three-col">
+      <div>
+        <label for="pom-focus" class="field-label">Focus (min)</label>
+        <input id="pom-focus" type="number" min="1" max="120" value="25" />
+      </div>
+      <div>
+        <label for="pom-short" class="field-label">Short break (min)</label>
+        <input id="pom-short" type="number" min="1" max="60" value="5" />
+      </div>
+      <div>
+        <label for="pom-long" class="field-label">Long break (min)</label>
+        <input id="pom-long" type="number" min="1" max="60" value="15" />
+      </div>
+    </div>
+
+    <div class="result-band" aria-live="polite">
+      <div class="muted" id="pom-phase-label">Focus session</div>
+      <div class="pom-clock" id="pom-clock">25:00</div>
+      <div class="dots-row" id="pom-dots" aria-label="Completed focus sessions">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span class="muted" id="pom-count" style="margin-left: 0.5rem;">0 / 4 sessions</span>
+      </div>
+    </div>
+
+    <div class="tab-row">
+      <button type="button" class="btn btn-primary" id="pom-start">Start session</button>
+      <button type="button" class="btn btn-secondary" id="pom-reset">Reset</button>
+      <label class="chk"><input type="checkbox" id="pom-sound" /> <span>Enable sound chime</span></label>
+    </div>
+  </div>
+
+  <p slot="answer">
+    Pomodoro Timer structures work into 25-minute focus blocks and 5-minute breaks, switching to a 15-minute long break after every fourth focus round. You can customize all three durations, track completed sessions with four visual dots, and keep the audio chime off or on in your browser.
+  </p>
+
+  <div slot="example">
+    <p><strong>Cycle:</strong> 25m Focus → 5m Break → 25m Focus → 5m Break → 25m Focus → 5m Break → 25m Focus → 15m Long break.</p>
+    <p style="margin-bottom: 0;"><strong>Total time:</strong> 100 minutes of focused work across 4 sessions.</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is the Pomodoro technique?</h2>
+    <p>
+      Developed by Francesco Cirillo in the late 1980s, the Pomodoro technique splits work into 25-minute single-task sprints separated by 5-minute breaks, with a 15-minute reset after every fourth sprint to prevent mental fatigue.
+    </p>
+
+    <h2>Why use QuickTools' Pomodoro Timer?</h2>
+    <p>
+      Many Pomodoro apps lock custom intervals behind accounts or blast loud alarms by default. QuickTools keeps sound off until you enable it, lets you customize all three durations, and tracks completed rounds against <code>Date.now()</code> so background tabs stay accurate.
+    </p>
+
+    <h2>Practical use cases</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Deep writing or coding sprints:</strong> Use 25/5 for quick momentum or switch to 50/10 for long coding blocks.</li>
+      <li><strong>Study sessions:</strong> Track four focus dots per chapter before taking a 15-minute break.</li>
+    </ul>
+  </div>
+
+  <div slot="formula">
+    <h2>Session cycle rules</h2>
+    <p style="margin-bottom: 0;">
+      Each completed Focus block increments the session counter. When <code>sessions % 4 === 0</code>, the timer queues a Long break; otherwise it queues a Short break.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      Refreshing the tab resets the session counter, and audio chimes will not play if your device is muted or the Enable sound chime box is unchecked.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Skipping the 5-minute breaks:</strong> Stepping away briefly resets attention and keeps the fourth session as sharp as the first.</li>
+      <li><strong>Switching tasks mid-Pomodoro:</strong> Write distractions down on a scratchpad and handle them during the break.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { formatDurationMs } from '../tools/online-timer/tool';
+  import { nextPhaseAfter, phaseDurationMs, type PomodoroPhase } from '../tools/pomodoro-timer/tool';
+
+  let phase: PomodoroPhase = 'focus';
+  let completed = 0;
+  let running = false;
+  let endAt = 0;
+  let remaining = 25 * 60000;
+  let timerId: number | null = null;
+
+  const phaseBtns = document.querySelectorAll<HTMLButtonElement>('[data-phase]');
+  const fIn = document.getElementById('pom-focus') as HTMLInputElement;
+  const sIn = document.getElementById('pom-short') as HTMLInputElement;
+  const lIn = document.getElementById('pom-long') as HTMLInputElement;
+  const labelEl = document.getElementById('pom-phase-label')!;
+  const clockEl = document.getElementById('pom-clock')!;
+  const dotsEl = document.getElementById('pom-dots')!;
+  const countEl = document.getElementById('pom-count')!;
+  const startBtn = document.getElementById('pom-start')!;
+  const soundIn = document.getElementById('pom-sound') as HTMLInputElement;
+
+  function beep() {
+    if (!soundIn.checked) return;
+    try {
+      const ctx = new AudioContext();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.frequency.value = 660;
+      gain.gain.value = 0.08;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      setTimeout(() => { osc.stop(); ctx.close(); }, 350);
+    } catch {}
+  }
+
+  function renderDots() {
+    const dots = dotsEl.querySelectorAll('.dot');
+    const filled = completed % 4 === 0 && completed > 0 ? 4 : completed % 4;
+    dots.forEach((d, idx) => d.classList.toggle('is-filled', idx < filled));
+    countEl.textContent = `${completed} / 4 sessions`;
+  }
+
+  function setPhase(next: PomodoroPhase) {
+    phase = next;
+    remaining = phaseDurationMs(phase, Number(fIn.value), Number(sIn.value), Number(lIn.value));
+    clockEl.textContent = formatDurationMs(remaining);
+    labelEl.textContent = phase === 'focus' ? 'Focus session' : phase === 'short_break' ? 'Short break' : 'Long break';
+    phaseBtns.forEach((b) => {
+      b.classList.toggle('btn-primary', b.dataset.phase === phase);
+      b.classList.toggle('btn-secondary', b.dataset.phase !== phase);
+    });
+  }
+
+  phaseBtns.forEach((b) => {
+    b.addEventListener('click', () => {
+      if (running) return;
+      setPhase(b.dataset.phase as PomodoroPhase);
+    });
+  });
+
+  [fIn, sIn, lIn].forEach((el) => el.addEventListener('input', () => {
+    if (!running) setPhase(phase);
+  }));
+
+  startBtn.addEventListener('click', () => {
+    if (running) {
+      running = false;
+      if (timerId) clearInterval(timerId);
+      remaining = Math.max(0, endAt - Date.now());
+      startBtn.textContent = 'Resume session';
+      return;
+    }
+
+    running = true;
+    endAt = Date.now() + remaining;
+    startBtn.textContent = 'Pause session';
+
+    timerId = window.setInterval(() => {
+      const left = endAt - Date.now();
+      if (left <= 0) {
+        clearInterval(timerId!);
+        running = false;
+        startBtn.textContent = 'Start session';
+        beep();
+        const next = nextPhaseAfter(phase, completed);
+        completed = next.nextCompletedCount;
+        renderDots();
+        setPhase(next.nextPhase);
+      } else {
+        clockEl.textContent = formatDurationMs(left);
+      }
+    }, 150);
+  });
+
+  document.getElementById('pom-reset')!.addEventListener('click', () => {
+    running = false;
+    if (timerId) clearInterval(timerId);
+    startBtn.textContent = 'Start session';
+    setPhase(phase);
+  });
+
+  setPhase('focus');
+  renderDots();
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+  .tab-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+  .three-col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+  .pom-clock { font-family: var(--font-display); font-size: 2.5rem; font-weight: 800; line-height: 1.1; margin-block: 0.25rem; }
+  .dots-row { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.35rem; }
+  .dot { width: 16px; height: 16px; border: 2.5px solid var(--ink); border-radius: 999px; background: var(--paper); display: inline-block; }
+  .dot.is-filled { background: var(--yellow); }
+  .chk { display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 600; min-height: 44px; }
+  .chk input { width: 20px; height: 20px; }
+</style>

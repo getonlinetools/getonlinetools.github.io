@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+---
+
+<Base
+  title="Contact — QuickTools"
+  description="Report a bug, suggest a fix or ask a question about QuickTools."
+  canonicalPath="/contact/"
+>
+  <div class="container static-page">
+    <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Contact' }]} />
+
+    <article class="nb-panel stack">
+      <h1>Contact QuickTools</h1>
+      <p>
+        QuickTools is hosted as a static site on GitHub Pages, so there is no site backend. If you find a calculation error, an edge case that breaks a tool, or a broken link, open an issue on the public repository.
+      </p>
+      <p>
+        <a href="https://github.com/getonlinetools/getonlinetools.github.io/issues" class="btn btn-primary" rel="noopener noreferrer">
+          Open a GitHub issue
+        </a>
+      </p>
+      <p class="muted" style="margin-bottom: 0;">
+        Please include the tool URL, the input you entered, what you expected to see, and what appeared instead. Never include sensitive personal data.
+      </p>
+    </article>
+  </div>
+</Base>
+
+<style>
+  .static-page {
+    padding-top: 1.5rem;
+  }
+</style>

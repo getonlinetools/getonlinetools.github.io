@@ -1,0 +1,50 @@
+[
+  {
+    "slug": "text-tools",
+    "name": "Text Tools",
+    "colorVar": "--yellow",
+    "shortDesc": "Count words, clean up casing, find and replace text, or keep quick notes in your browser.",
+    "intro": "Writing and editing tasks should not require opening a heavy desktop suite or signing into an online account. Every text tool here runs directly in your browser tab, updates as you type, and keeps your words on your own device.",
+    "meta": "Free browser-based text tools: online notepad, word counter, character counter, case converter, find and replace, lorem ipsum and sentence counter."
+  },
+  {
+    "slug": "file-tools",
+    "name": "Files & Images",
+    "colorVar": "--coral",
+    "shortDesc": "Work with PDFs, images, icons, colours and short video clips without uploading files.",
+    "intro": "Most file tools ask you to upload documents to a remote server before they let you rotate a page or pick a colour. QuickTools processes PDFs, images and video frames inside your browser tab so your files stay on your device.",
+    "meta": "Free browser file and image tools: PDF compressor, JPG to PDF, PDF to JPG, rotate PDF, image colour picker, favicon generator and GIF maker."
+  },
+  {
+    "slug": "money-calculators",
+    "name": "Money Calculators",
+    "colorVar": "--peach",
+    "shortDesc": "Work out loan EMIs, percentages, tips, discounts, taxes, mortgages and savings goals.",
+    "intro": "Money maths is easier to trust when you can see the formula and the breakdown behind the final number. These calculators use decimal-safe arithmetic and state every assumption clearly so you can check loans, taxes, discounts and savings.",
+    "meta": "Free online money calculators: percentage, loan EMI, mortgage, compound interest, salary to hourly, tip, discount, GST/VAT tax and break-even."
+  },
+  {
+    "slug": "date-time-calculators",
+    "name": "Health, Date & Time",
+    "colorVar": "--mint",
+    "shortDesc": "Check BMI and daily calories, count days between dates, convert time zones or run a timer.",
+    "intro": "Date arithmetic breaks when months have different lengths, and health formulas get misrepresented without their underlying bands. Every tool in this hub uses standard calendar rules, IANA time zones, or cited health formulas.",
+    "meta": "Free health, date and time tools: BMI calculator, calorie TDEE, due date, ovulation, age, date difference, time zone converter and online timer."
+  },
+  {
+    "slug": "converters",
+    "name": "Converters",
+    "colorVar": "--sky",
+    "shortDesc": "Convert units, temperatures, weights, distances, cooking cups, numbers and binary text.",
+    "intro": "Whether you are converting kilograms to pounds at the gym, cups to grams in the kitchen, or binary to readable text, these converters update in both directions as you type and include quick reference tables for common values.",
+    "meta": "Free online converters: universal unit converter, Celsius to Fahrenheit, kg to lbs, miles to km, number to words, Roman numerals, binary and cooking."
+  },
+  {
+    "slug": "generators",
+    "name": "Generators & Fun",
+    "colorVar": "--pink",
+    "shortDesc": "Format JSON, generate strong passwords, build QR codes, roll dice or spin a name wheel.",
+    "intro": "From developer utilities like JSON formatting and cryptographic password generation to everyday tools like QR codes and random name pickers, everything here runs locally in your tab with zero sign-up.",
+    "meta": "Free online generators and utilities: JSON formatter, password generator, QR code maker, UUID, hash, random number, dice roller and wheel of names."
+  }
+]

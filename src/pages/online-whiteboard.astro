@@ -1,0 +1,214 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'online-whiteboard')!;
+const steps = [
+  'Pick a tool: Pen, Line, Rectangle or Eraser.',
+  'Choose your stroke colour and brush size.',
+  'Draw or sketch on the canvas with mouse, stylus or finger.',
+  'Click Export PNG to save your drawing to your device.'
+];
+
+const faqs = [
+  {
+    question: 'Does Online Whiteboard support live multiplayer collaboration?',
+    answer: 'No. Because QuickTools has no backend server, the whiteboard runs locally in your single browser tab for solo sketching, diagrams and quick annotations.'
+  },
+  {
+    question: 'Can I draw with a finger or stylus on a tablet or phone?',
+    answer: 'Yes. The canvas uses Pointer Events with touch-action: none so drawing with a finger, Apple Pencil or mouse stays smooth without accidentally scrolling the page.'
+  },
+  {
+    question: 'What format does Export PNG save?',
+    answer: 'Export PNG saves a crisp white-background PNG image of your entire 900×520 canvas directly to your Downloads folder.'
+  },
+  {
+    question: 'Is my drawing saved if I refresh the page?',
+    answer: 'No. Sketches live in canvas memory only while the tab is open, so export your PNG before closing or refreshing.'
+  },
+  {
+    question: 'Does Online Whiteboard upload my sketches anywhere?',
+    answer: 'No. Every stroke and PNG export happens locally inside your browser.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Online Whiteboard"
+  promise="Sketch diagrams and notes with pen, shapes and eraser on a blank board, then export as PNG. Local to your tab (no live collaboration)."
+  howToHeading="How to draw and export on the whiteboard"
+  steps={steps}
+  limitsHeading="What Online Whiteboard leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="nb-well wb-toolbar">
+      <div class="tab-row">
+        <button type="button" class="btn btn-primary btn-sm" data-wtool="pen">Pen</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-wtool="line">Line</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-wtool="rect">Rectangle</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-wtool="eraser">Eraser</button>
+      </div>
+      <div class="tab-row">
+        <label class="ctrl-inline"><span>Colour</span><input id="wb-color" type="color" value="#171412" /></label>
+        <label class="ctrl-inline"><span>Size</span><input id="wb-size" type="number" min="1" max="48" value="4" style="width:72px;" /></label>
+        <button type="button" class="btn btn-secondary btn-sm" id="wb-clear">Clear board</button>
+        <button type="button" class="btn btn-primary btn-sm" id="wb-export">Export PNG</button>
+      </div>
+    </div>
+
+    <div class="wb-stage">
+      <canvas id="wb-canvas" width="900" height="520" aria-label="Drawing whiteboard canvas"></canvas>
+    </div>
+  </div>
+
+  <p slot="answer">
+    Online Whiteboard provides a distraction-free HTML5 drawing canvas with freehand pen, straight line, rectangle and eraser tools plus adjustable stroke width and colour. Sketch wireframes or math notes locally in your browser tab and export a white-background PNG in one click.
+  </p>
+
+  <div slot="example">
+    <p><strong>Workflow:</strong> Draw box borders with Rectangle, connect them with Line, annotate labels with Pen, and export <code>whiteboard.png</code>.</p>
+    <p style="margin-bottom: 0;"><strong>Canvas size:</strong> <code>900 × 520 px</code> crisp raster PNG.</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is an online whiteboard?</h2>
+    <p>
+      An online whiteboard is a blank browser drawing canvas for sketching quick wireframes, system boxes, math diagrams or handwritten notes without installing desktop illustration software.
+    </p>
+
+    <h2>Why use QuickTools' Online Whiteboard?</h2>
+    <p>
+      It opens ready to draw with Pen, Line, Rectangle and Eraser tools, supports mouse, stylus and touch input via Pointer Events, exports a clean PNG in one click, and keeps sketches private inside your tab.
+    </p>
+
+    <h2>Practical use cases</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Quick architecture sketches:</strong> Draw boxes and arrows during a call and export as PNG to paste into notes.</li>
+      <li><strong>Tutoring &amp; math scratchpad:</strong> Work through equations visually with touch or mouse.</li>
+    </ul>
+  </div>
+
+  <div slot="formula">
+    <h2>Canvas rendering</h2>
+    <p style="margin-bottom: 0;">
+      Pointer coordinates map directly to 2D canvas paths with <code>lineCap = 'round'</code>, and shape previews snapshot <code>getImageData</code> during drag before committing.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      This is a solo local drawing pad: there is no multi-user real-time collaboration, no infinite pan/zoom canvas and no undo stack beyond the Clear board reset.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Refreshing before exporting:</strong> Click Export PNG before leaving the page so your sketch is saved.</li>
+      <li><strong>Using Eraser with a tiny 2 px size:</strong> Bump size up to 24 px when erasing large areas quickly.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { clampBrushSize, type DrawTool } from '../tools/online-whiteboard/tool';
+
+  const canvas = document.getElementById('wb-canvas') as HTMLCanvasElement;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+  const colorIn = document.getElementById('wb-color') as HTMLInputElement;
+  const sizeIn = document.getElementById('wb-size') as HTMLInputElement;
+  const toolBtns = document.querySelectorAll<HTMLButtonElement>('[data-wtool]');
+
+  let activeTool: DrawTool = 'pen';
+  let drawing = false;
+  let startX = 0;
+  let startY = 0;
+  let snapshot: ImageData | null = null;
+
+  function fillWhite() {
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  fillWhite();
+
+  function pos(e: PointerEvent) {
+    const r = canvas.getBoundingClientRect();
+    return {
+      x: ((e.clientX - r.left) / r.width) * canvas.width,
+      y: ((e.clientY - r.top) / r.height) * canvas.height
+    };
+  }
+
+  toolBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeTool = btn.dataset.wtool as DrawTool;
+      toolBtns.forEach((b) => {
+        b.classList.toggle('btn-primary', b === btn);
+        b.classList.toggle('btn-secondary', b !== btn);
+      });
+    });
+  });
+
+  canvas.addEventListener('pointerdown', (e) => {
+    drawing = true;
+    canvas.setPointerCapture(e.pointerId);
+    const p = pos(e);
+    startX = p.x;
+    startY = p.y;
+    const size = clampBrushSize(Number(sizeIn.value));
+    ctx.lineWidth = size;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = activeTool === 'eraser' ? '#FFFFFF' : colorIn.value;
+
+    if (activeTool === 'pen' || activeTool === 'eraser') {
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+    } else {
+      snapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    }
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!drawing) return;
+    const p = pos(e);
+    if (activeTool === 'pen' || activeTool === 'eraser') {
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    } else if (snapshot) {
+      ctx.putImageData(snapshot, 0, 0);
+      ctx.beginPath();
+      if (activeTool === 'line') {
+        ctx.moveTo(startX, startY);
+        ctx.lineTo(p.x, p.y);
+      } else if (activeTool === 'rect') {
+        ctx.rect(startX, startY, p.x - startX, p.y - startY);
+      }
+      ctx.stroke();
+    }
+  });
+
+  canvas.addEventListener('pointerup', () => { drawing = false; snapshot = null; });
+  canvas.addEventListener('pointercancel', () => { drawing = false; snapshot = null; });
+
+  document.getElementById('wb-clear')!.addEventListener('click', fillWhite);
+  document.getElementById('wb-export')!.addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = 'whiteboard.png';
+    a.click();
+  });
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+  .wb-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; align-items: center; }
+  .tab-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+  .ctrl-inline { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 700; }
+  .ctrl-inline input[type="color"] { width: 46px; height: 44px; padding: 3px; border: var(--border); border-radius: 8px; background: var(--surface); }
+  .wb-stage { border: var(--border); border-radius: var(--radius-btn); overflow: hidden; background: #FFFFFF; }
+  #wb-canvas { width: 100%; height: auto; touch-action: none; cursor: crosshair; }
+</style>

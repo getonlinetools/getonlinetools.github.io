@@ -1,0 +1,143 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ToolCard from '../components/ToolCard.astro';
+import categories from '../data/categories.json';
+import tools from '../data/tools.json';
+
+export function getStaticPaths() {
+  return categories.map((category) => ({
+    params: { category: category.slug },
+    props: { category }
+  }));
+}
+
+const { category } = Astro.props;
+const categoryTools = tools.filter((t) => t.category === category.slug);
+
+const schemaGraph = [
+  {
+    '@type': 'CollectionPage',
+    '@id': `https://getonlinetools.github.io/${category.slug}/#collection`,
+    name: category.name,
+    description: category.meta,
+    url: `https://getonlinetools.github.io/${category.slug}/`
+  },
+  {
+    '@type': 'ItemList',
+    itemListElement: categoryTools.map((t, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: t.name,
+      url: t.url
+    }))
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://getonlinetools.github.io/' },
+      { '@type': 'ListItem', position: 2, name: category.name, item: `https://getonlinetools.github.io/${category.slug}/` }
+    ]
+  }
+];
+---
+
+<Base
+  title={`${category.name} — Free Online Tools | QuickTools`}
+  description={category.meta}
+  canonicalPath={`/${category.slug}/`}
+  schemaGraph={schemaGraph}
+>
+  <div class="container hub-page">
+    <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: category.name }]} />
+
+    <header class="nb-panel hub-hero">
+      <div class="chip-row">
+        <span class={`chip cat-${category.slug}`}>{categoryTools.length} tools</span>
+        <span class="chip">Browser-only</span>
+        <span class="chip">Free</span>
+      </div>
+      <h1>{category.name}</h1>
+      <p class="hub-intro">{category.intro}</p>
+    </header>
+
+    <section class="hub-section">
+      <h2>All {category.name.toLowerCase()}</h2>
+      <div class="grid-cards">
+        {categoryTools.map((tool) => (
+          <ToolCard
+            slug={tool.slug}
+            name={tool.name}
+            category={tool.category}
+            description={tool.meta}
+            wave={tool.wave}
+          />
+        ))}
+      </div>
+    </section>
+
+    <section class="hub-section nb-panel">
+      <h2>Choosing the right tool in {category.name}</h2>
+      <p>
+        Each page in this category handles one clear job so you do not have to hunt through menus or download desktop software. Pick the tool that matches your input, check the worked example below the tool if you want to verify the formula, and copy or download the result.
+      </p>
+      <div class="table-wrap">
+        <table class="hub-table">
+          <thead>
+            <tr>
+              <th>Tool</th>
+              <th>Primary job</th>
+              <th>Build wave</th>
+            </tr>
+          </thead>
+          <tbody>
+            {categoryTools.map((tool) => (
+              <tr>
+                <td><a href={`/${tool.slug}/`}>{tool.name}</a></td>
+                <td>{tool.primaryKeyword}</td>
+                <td>Wave {tool.wave}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .hub-page {
+    padding-top: 1.5rem;
+  }
+
+  .hub-intro {
+    max-width: 68ch;
+    margin-bottom: 0;
+  }
+
+  .hub-section {
+    margin-top: 2rem;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  .hub-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+
+  .hub-table th,
+  .hub-table td {
+    text-align: left;
+    padding: 0.65rem 0.75rem;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .hub-table th {
+    font-family: var(--font-display);
+    background: var(--paper);
+  }
+</style>

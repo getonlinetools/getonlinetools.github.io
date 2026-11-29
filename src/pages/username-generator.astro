@@ -1,0 +1,156 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'username-generator')!;
+const steps = [
+  'Enter a root word, nickname or topic.',
+  'Pick a style bank: Gaming, Cool or Professional.',
+  'Click Generate ideas to create 10 handle variations.',
+  'Click Copy next to any handle you like, then check availability on your target platform.'
+];
+
+const faqs = [
+  {
+    question: 'Does Username Generator check if a username is available?',
+    answer: 'No. QuickTools runs purely in your browser with no external social-platform APIs, so it generates handle ideas only and does not check live availability on Instagram, X, GitHub or gaming networks.'
+  },
+  {
+    question: 'How do the Gaming, Cool and Professional styles differ?',
+    answer: 'Gaming pairs action prefixes and suffixes with optional numbers, Cool blends atmospheric words in TitleCase, and Professional uses clean dot or underscore formats like hello.name or name.dev.'
+  },
+  {
+    question: 'Are the usernames I generate stored anywhere?',
+    answer: 'No. Name generation uses browser crypto.getRandomValues inside your tab and nothing is logged or saved.'
+  },
+  {
+    question: 'Can I generate ideas without entering a keyword?',
+    answer: 'Yes. If you leave the keyword blank, the generator uses a neutral fallback stem and combines word banks automatically.'
+  },
+  {
+    question: 'How long should a good handle be?',
+    answer: 'Aim for 6 to 15 characters with no hard-to-spell numbers so people can type your handle accurately from memory.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Username Generator"
+  promise="Generate gaming, cool and professional username ideas from your keyword. Handle availability is not checked."
+  howToHeading="How to generate username ideas"
+  steps={steps}
+  limitsHeading="What Username Generator leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="nb-well two-col">
+      <div>
+        <label for="un-kw" class="field-label">Keyword or name</label>
+        <input id="un-kw" type="text" value="harsha" placeholder="Enter a word or name..." />
+      </div>
+      <div>
+        <label for="un-style" class="field-label">Style</label>
+        <select id="un-style">
+          <option value="gaming">Gaming</option>
+          <option value="cool" selected>Cool</option>
+          <option value="professional">Professional</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="un-gen">Generate ideas</button>
+    </div>
+
+    <div id="un-list" class="un-grid" aria-live="polite"></div>
+    <p class="muted" style="margin:0; font-size:0.875rem;">
+      Note: Availability is not checked against external platforms.
+    </p>
+  </div>
+
+  <p slot="answer">
+    Username Generator combines your keyword or nickname with curated word banks across Gaming, Cool and Professional styles using browser cryptography. Click any generated handle to copy it, then check handle availability directly on the app or game where you plan to register.
+  </p>
+
+  <div slot="example">
+    <p><strong>Keyword:</strong> <code>harsha</code>, <strong>Style:</strong> Professional.</p>
+    <p style="margin-bottom: 0;"><strong>Sample ideas:</strong> <code>harsha.dev</code>, <code>studio.harsha</code>, <code>harsha_lab</code>.</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is a username generator?</h2>
+    <p>
+      A username generator pairs your name, nickname or topic with style-matched prefixes and suffixes to create handle candidates for gaming profiles, developer accounts and social channels when your first choice is already taken.
+    </p>
+
+    <h2>Why use QuickTools' Username Generator?</h2>
+    <p>
+      QuickTools separates Gaming, Cool and Professional styles cleanly, copies any handle in one click, and states honestly that live platform availability is not queried.
+    </p>
+
+    <h2>Practical use cases</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Developer &amp; portfolio handles:</strong> Use Professional mode for clean <code>name.dev</code> or <code>studio.name</code> ideas.</li>
+      <li><strong>Gaming tags:</strong> Use Gaming mode for two-word handles without awkward symbol clutter.</li>
+    </ul>
+  </div>
+
+  <div slot="formula">
+    <h2>How combinations are built</h2>
+    <p style="margin-bottom: 0;">
+      Your cleaned alphanumeric root is paired with style-matched prefixes and suffixes selected via rejection-sampled <code>crypto.getRandomValues</code>.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      This tool does not query Instagram, TikTok, Discord, Xbox, Steam or GitHub to test whether a handle is currently taken.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Adding random underscores and four-digit numbers everywhere:</strong> Try clean two-word combinations first before falling back to numbers.</li>
+      <li><strong>Including personal birth years:</strong> Avoid putting your exact birth year in public handles for privacy.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { generateUsernames, type UsernameStyle } from '../tools/username-generator/tool';
+
+  const kwIn = document.getElementById('un-kw') as HTMLInputElement;
+  const styleIn = document.getElementById('un-style') as HTMLSelectElement;
+  const listEl = document.getElementById('un-list')!;
+
+  function render() {
+    const names = generateUsernames(kwIn.value, styleIn.value as UsernameStyle, 10);
+    listEl.innerHTML = '';
+    for (const name of names) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn btn-secondary btn-sm un-item';
+      btn.textContent = name;
+      btn.addEventListener('click', async () => {
+        await navigator.clipboard.writeText(name);
+        btn.textContent = `${name} (copied)`;
+        setTimeout(() => (btn.textContent = name), 1100);
+      });
+      listEl.appendChild(btn);
+    }
+  }
+
+  render();
+  document.getElementById('un-gen')!.addEventListener('click', render);
+  styleIn.addEventListener('change', render);
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+  .two-col { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+  @media (min-width: 640px) { .two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .un-grid { display: grid; grid-template-columns: 1fr; gap: 0.6rem; }
+  @media (min-width: 640px) { .un-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

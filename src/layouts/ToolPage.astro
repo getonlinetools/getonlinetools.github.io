@@ -1,0 +1,234 @@
+---
+import Base from './Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import AnswerBlock from '../components/AnswerBlock.astro';
+import WorkedExample from '../components/WorkedExample.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+import Faq from '../components/Faq.astro';
+import categories from '../data/categories.json';
+
+interface ToolMeta {
+  slug: string;
+  name: string;
+  category: string;
+  primaryKeyword: string;
+  title: string;
+  meta: string;
+  difficulty: string;
+  wave: number;
+  ymyl: boolean;
+  related: string[];
+  url: string;
+  updated: string;
+}
+
+interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+interface Props {
+  tool: ToolMeta;
+  h1: string;
+  promise: string;
+  ymylGap?: string;
+  howToHeading?: string;
+  steps: string[];
+  limitsHeading?: string;
+  faqs: FaqItem[];
+}
+
+const {
+  tool,
+  h1,
+  promise,
+  ymylGap = 'Results are educational estimates and do not replace professional advice.',
+  howToHeading = `How to use ${tool.name}`,
+  steps,
+  limitsHeading = 'What this tool leaves out',
+  faqs
+} = Astro.props;
+
+const hub = categories.find((c) => c.slug === tool.category);
+const hubName = hub ? hub.name : tool.category;
+const hubPath = `/${tool.category}/`;
+
+const schemaGraph = [
+  {
+    '@type': 'WebApplication',
+    '@id': `${tool.url}#app`,
+    name: tool.name,
+    url: tool.url,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any (browser)',
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD'
+    },
+    author: {
+      '@id': 'https://getonlinetools.github.io/about/#author'
+    }
+  },
+  {
+    '@type': 'HowTo',
+    name: howToHeading,
+    step: steps.map((text, index) => ({
+      '@type': 'HowToStep',
+      position: index + 1,
+      text
+    }))
+  },
+  {
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.answer
+      }
+    }))
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://getonlinetools.github.io/' },
+      { '@type': 'ListItem', position: 2, name: hubName, item: `https://getonlinetools.github.io${hubPath}` },
+      { '@type': 'ListItem', position: 3, name: tool.name, item: tool.url }
+    ]
+  }
+];
+---
+
+<Base
+  title={tool.title}
+  description={tool.meta}
+  canonicalPath={`/${tool.slug}/`}
+  ogImage={`https://getonlinetools.github.io/og/${tool.slug}.png`}
+  schemaGraph={schemaGraph}
+>
+  <article class="container tool-page">
+    <Breadcrumbs
+      items={[
+        { label: 'Home', href: '/' },
+        { label: hubName, href: hubPath },
+        { label: tool.name }
+      ]}
+    />
+
+    <header class="tool-header">
+      <h1>{h1}</h1>
+      <p class="tool-promise">{promise}</p>
+      <div class="chip-row">
+        <a href={hubPath} class={`chip cat-${tool.category}`}>{hubName}</a>
+        <span class="chip">Free</span>
+        <span class="chip">No sign-up</span>
+      </div>
+    </header>
+
+    <section class="tool-workspace" aria-label={tool.name}>
+      <slot name="tool" />
+      {tool.ymyl && (
+        <p class="ymyl-note muted">
+          <strong>Note:</strong> {ymylGap}
+        </p>
+      )}
+    </section>
+
+    <div class="tool-sections">
+      <AnswerBlock>
+        <slot name="answer" />
+      </AnswerBlock>
+
+      <section class="nb-panel">
+        <h2>{howToHeading}</h2>
+        <ol class="steps-list">
+          {steps.map((step) => (
+            <li>{step}</li>
+          ))}
+        </ol>
+      </section>
+
+      <WorkedExample>
+        <slot name="example" />
+      </WorkedExample>
+
+      {Astro.slots.has('guide') && (
+        <section class="nb-panel guide-section">
+          <slot name="guide" />
+        </section>
+      )}
+
+      {Astro.slots.has('formula') && (
+        <section class="nb-panel">
+          <slot name="formula" />
+        </section>
+      )}
+
+      <section class="nb-panel">
+        <h2>{limitsHeading}</h2>
+        <slot name="limits" />
+      </section>
+
+      {Astro.slots.has('mistakes') && (
+        <section class="nb-panel">
+          <slot name="mistakes" />
+        </section>
+      )}
+
+      <RelatedTools slugs={tool.related} />
+
+      <Faq items={faqs} />
+
+      <p class="author-line muted">
+        Written by <a href="/about/#author">Harsha Zoysa</a>, last updated <time datetime={tool.updated}>{tool.updated}</time>.
+      </p>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .tool-page {
+    padding-top: 1.5rem;
+  }
+
+  .tool-header {
+    margin-bottom: 1.25rem;
+  }
+
+  .tool-promise {
+    font-size: 1.1rem;
+    max-width: 68ch;
+    margin-bottom: 0.9rem;
+  }
+
+  .tool-workspace {
+    margin-bottom: 2rem;
+  }
+
+  .ymyl-note {
+    margin-top: 0.75rem;
+    margin-bottom: 0;
+    font-size: 0.9rem;
+  }
+
+  .tool-sections {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .steps-list {
+    margin: 0;
+    padding-left: 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .author-line {
+    font-size: 0.9375rem;
+    margin: 0;
+  }
+</style>

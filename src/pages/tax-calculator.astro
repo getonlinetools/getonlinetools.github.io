@@ -1,0 +1,214 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'tax-calculator')!;
+const steps = [
+  'Choose Add tax (net to gross) or Remove tax (gross to net).',
+  'Enter the amount and pick a GST/VAT preset or type your own tax rate.',
+  'Read the net price, tax amount and gross total.',
+  'Click Copy breakdown to paste the figures into your invoice.'
+];
+
+const faqs = [
+  {
+    question: 'How do I remove GST or VAT from a tax-inclusive price?',
+    answer: 'Switch to Remove tax mode and enter the gross total plus the tax rate. The calculator divides the gross amount by (1 + rate/100) to find the original net price, then subtracts net from gross to give the exact tax component.'
+  },
+  {
+    question: 'Why is removing 20% VAT not the same as subtracting 20%?',
+    answer: 'Because 20% VAT was added on top of the net price, it makes up one-sixth (16.67%) of the gross price, not 20%. For example, 100 plus 20% VAT is 120, so stripping 20% VAT from 120 returns 100, not 96.'
+  },
+  {
+    question: 'Can I override the country presets with a local state or city rate?',
+    answer: 'Yes. The Tax rate (%) input accepts any number between 0% and 100%, including decimals such as 8.25% or 13%.'
+  },
+  {
+    question: 'Does Tax Calculator handle multi-rate invoices or exemptions?',
+    answer: 'No. It applies one percentage rate to one amount at a time, so mixed-rate invoices with zero-rated and standard-rated items should be calculated per category.'
+  },
+  {
+    question: 'Are my invoice totals saved anywhere?',
+    answer: 'No. All tax arithmetic runs locally in your browser tab.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Tax Calculator (GST / VAT / Sales Tax)"
+  promise="Add tax to a net price or strip GST, VAT or sales tax out of a gross total at any rate."
+  ymylGap="Applies a single flat percentage rate and does not determine tax-exempt items, surcharges or local filing rules."
+  howToHeading="How to add or remove GST, VAT or sales tax"
+  steps={steps}
+  limitsHeading="What Tax Calculator leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="tab-row">
+      <button type="button" class="btn btn-primary btn-sm" id="tx-add">Add tax (Net → Gross)</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="tx-rem">Remove tax (Gross → Net)</button>
+    </div>
+
+    <div class="nb-well three-col">
+      <div>
+        <label for="tx-amt" class="field-label" id="tx-amt-label">Net amount</label>
+        <input id="tx-amt" type="number" min="0" step="0.01" value="1500" />
+      </div>
+      <div>
+        <label for="tx-preset" class="field-label">Rate preset</label>
+        <select id="tx-preset">
+          <option value="18" selected>India GST (18%)</option>
+          <option value="20">UK VAT (20%)</option>
+          <option value="10">Australia GST (10%)</option>
+          <option value="15">New Zealand GST (15%)</option>
+          <option value="9">Singapore GST (9%)</option>
+          <option value="5">Canada GST (5%)</option>
+          <option value="custom">Custom rate</option>
+        </select>
+      </div>
+      <div>
+        <label for="tx-rate" class="field-label">Tax rate (%)</label>
+        <input id="tx-rate" type="number" min="0" max="100" step="0.01" value="18" />
+      </div>
+    </div>
+
+    <div class="result-band" id="tx-band" aria-live="polite">
+      <div class="three-col">
+        <div><span class="muted">Net price</span><div class="result-number" id="tx-net">1,500.00</div></div>
+        <div><span class="muted">Tax amount</span><div class="result-number" id="tx-tax">270.00</div></div>
+        <div><span class="muted">Gross total</span><div class="result-number" id="tx-gross">1,770.00</div></div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="tx-copy">Copy breakdown</button>
+    </div>
+  </div>
+
+  <p slot="answer">
+    Tax Calculator adds GST, VAT or sales tax to a net price or extracts the original net amount and tax component from a tax-inclusive gross total. Country rate presets let you switch between common GST and VAT rates or type any custom percentage in your browser.
+  </p>
+
+  <div slot="example">
+    <p><strong>Add 18% GST:</strong> Net <code>1,500.00</code> + tax <code>270.00</code> = Gross <code>1,770.00</code>.</p>
+    <p style="margin-bottom: 0;"><strong>Remove 20% VAT:</strong> Gross <code>120.00 / 1.20 = 100.00</code> Net, leaving <code>20.00</code> Tax.</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is a GST / VAT / sales tax calculator?</h2>
+    <p>
+      Invoices and retail receipts quote prices either tax-exclusive (net) or tax-inclusive (gross). Adding tax is simple multiplication, whereas removing tax from a tax-inclusive receipt requires dividing by <code>1 + rate/100</code> so you recover the exact original net price.
+    </p>
+
+    <h2>Why use QuickTools' Tax Calculator?</h2>
+    <p>
+      Instead of maintaining separate country doorway pages, QuickTools puts common GST and VAT presets (India, UK, Australia, New Zealand, Singapore, Canada) alongside a custom rate box in one fast page with both Add and Remove modes.
+    </p>
+
+    <h2>Practical use cases</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Freelance invoicing:</strong> Add local GST or VAT to your net consulting fee before sending an invoice.</li>
+      <li><strong>Bookkeeping &amp; expense claims:</strong> Extract the recoverable VAT or GST component from a tax-inclusive receipt.</li>
+      <li><strong>Cross-border price checks:</strong> Compare net product prices excluding local consumption tax.</li>
+    </ul>
+  </div>
+
+  <div slot="formula">
+    <h2>Add and reverse tax formulas</h2>
+    <p style="margin-bottom: 0;">
+      <strong>Add tax:</strong> <code>Gross = Net * (1 + rate/100)</code>. <strong>Remove tax:</strong> <code>Net = Gross / (1 + rate/100)</code> and <code>Tax = Gross - Net</code>, per standard <a href="https://www.oecd.org/tax/consumption/" rel="noopener noreferrer">OECD consumption tax accounting</a>.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      Tax rates vary by product category, state and local municipality. Always confirm the applicable statutory rate for your invoice or filing.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Subtracting the tax rate directly from a gross price:</strong> Always divide by <code>1 + rate/100</code> to strip VAT or GST accurately.</li>
+      <li><strong>Forgetting state or provincial add-on taxes:</strong> Combine federal and state rates into one total percentage if both apply to the same base.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { calculateTax } from '../tools/tax-calculator/tool';
+
+  let mode: 'add' | 'remove' = 'add';
+  const addBtn = document.getElementById('tx-add')!;
+  const remBtn = document.getElementById('tx-rem')!;
+  const amtIn = document.getElementById('tx-amt') as HTMLInputElement;
+  const amtLabel = document.getElementById('tx-amt-label')!;
+  const presetIn = document.getElementById('tx-preset') as HTMLSelectElement;
+  const rateIn = document.getElementById('tx-rate') as HTMLInputElement;
+  const band = document.getElementById('tx-band')!;
+  const netEl = document.getElementById('tx-net')!;
+  const taxEl = document.getElementById('tx-tax')!;
+  const grossEl = document.getElementById('tx-gross')!;
+  const fmt = (n: number) => n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  let lastCopy = '';
+
+  function update() {
+    const res = calculateTax(Number(amtIn.value), Number(rateIn.value), mode);
+    if (!res.ok) {
+      band.classList.add('is-error');
+      netEl.textContent = res.error;
+      taxEl.textContent = '-';
+      grossEl.textContent = '-';
+      lastCopy = res.error;
+      return;
+    }
+    band.classList.remove('is-error');
+    netEl.textContent = fmt(res.net);
+    taxEl.textContent = fmt(res.tax);
+    grossEl.textContent = fmt(res.gross);
+    lastCopy = `Net: ${fmt(res.net)} | Tax (${rateIn.value}%): ${fmt(res.tax)} | Gross: ${fmt(res.gross)}`;
+  }
+
+  update();
+
+  addBtn.addEventListener('click', () => {
+    mode = 'add';
+    amtLabel.textContent = 'Net amount';
+    addBtn.classList.replace('btn-secondary', 'btn-primary');
+    remBtn.classList.replace('btn-primary', 'btn-secondary');
+    update();
+  });
+
+  remBtn.addEventListener('click', () => {
+    mode = 'remove';
+    amtLabel.textContent = 'Gross amount';
+    remBtn.classList.replace('btn-secondary', 'btn-primary');
+    addBtn.classList.replace('btn-primary', 'btn-secondary');
+    update();
+  });
+
+  presetIn.addEventListener('change', () => {
+    if (presetIn.value !== 'custom') {
+      rateIn.value = presetIn.value;
+      update();
+    }
+  });
+
+  rateIn.addEventListener('input', () => {
+    presetIn.value = 'custom';
+    update();
+  });
+
+  amtIn.addEventListener('input', update);
+  document.getElementById('tx-copy')!.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(lastCopy);
+  });
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+  .tab-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .three-col { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+  @media (min-width: 640px) { .three-col { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>

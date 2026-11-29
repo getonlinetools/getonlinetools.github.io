@@ -1,0 +1,191 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+import { GYM_WEIGHT_TABLE } from '../tools/kg-to-lbs/tool';
+
+const tool = tools.find((t) => t.slug === 'kg-to-lbs')!;
+const steps = [
+  'Type a weight in either Kilograms (kg) or Pounds (lbs).',
+  'Read the converted weight plus the stone-and-pounds equivalent.',
+  'Check the 40 to 120 kg table for quick gym plate and body-weight lookups.',
+  'Click Copy result to save the figure.'
+];
+
+const faqs = [
+  {
+    question: 'How many pounds are in 1 kilogram?',
+    answer: 'One international kilogram equals 2.20462262 pounds, based on the exact international avoirdupois pound definition of 0.45359237 kilograms.'
+  },
+  {
+    question: 'How do I convert pounds back to kilograms?',
+    answer: 'Divide the weight in pounds by 2.20462262 (or multiply by 0.45359237). For example, 150 lbs divided by 2.20462 equals 68.04 kg.'
+  },
+  {
+    question: 'What is stone and pounds?',
+    answer: 'One stone equals 14 pounds, which is still commonly used for body weight in the United Kingdom and Ireland. The result band shows stone and remaining pounds automatically.'
+  },
+  {
+    question: 'Why do gym plates say 20 kg equals 44.09 lbs instead of 45 lbs?',
+    answer: 'A standard Olympic 20 kg plate weighs 44.09 pounds, while a standard US 45-pound plate weighs 20.41 kilograms. They are close in feel but differ by about 0.41 kg.'
+  },
+  {
+    question: 'Does Kg to Lbs Converter work offline?',
+    answer: 'Yes. All calculations run locally inside your browser tab.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Kg to Lbs Converter"
+  promise="Convert kilograms to pounds and pounds to kilograms instantly, with stone/pounds and a 40–120 kg reference table."
+  howToHeading="How to convert kg and lbs"
+  steps={steps}
+  limitsHeading="What Kg to Lbs Converter leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="nb-well two-col">
+      <div>
+        <label for="kl-kg" class="field-label">Kilograms (kg)</label>
+        <input id="kl-kg" type="number" step="any" value="70" />
+      </div>
+      <div>
+        <label for="kl-lbs" class="field-label">Pounds (lbs)</label>
+        <input id="kl-lbs" type="number" step="any" value="154.32" />
+      </div>
+    </div>
+
+    <div class="result-band" aria-live="polite">
+      <div class="result-number" id="kl-out">70 kg = 154.32 lbs</div>
+      <div class="muted" id="kl-stone">11 st 0.3 lbs</div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="kl-copy">Copy result</button>
+    </div>
+
+    <div class="nb-well">
+      <h3>40 to 120 kg reference table</h3>
+      <div class="table-wrap">
+        <table class="conv-table">
+          <thead>
+            <tr><th>Kilograms</th><th>Pounds</th><th>Stone &amp; lbs</th></tr>
+          </thead>
+          <tbody>
+            {GYM_WEIGHT_TABLE.map((row) => (
+              <tr>
+                <td>{row.kg} kg</td>
+                <td>{row.lbs} lbs</td>
+                <td>{row.st.stone} st {row.st.lbs} lbs</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <p slot="answer">
+    Kg to Lbs Converter converts kilograms to pounds and pounds to kilograms in both directions as you type, and also displays the equivalent in stone and pounds. It uses the exact international avoirdupois pound factor (1 lb = 0.45359237 kg) and includes a 40 to 120 kg reference table.
+  </p>
+
+  <div slot="example">
+    <p><strong>Input:</strong> <code>70 kg</code>.</p>
+    <p style="margin-bottom: 0;"><strong>Output:</strong> <code>70 * 2.20462262 = 154.32 lbs</code> (<code>11 st 0.3 lbs</code>).</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is kilogram to pound conversion?</h2>
+    <p>
+      Kilograms (metric SI) and pounds (US customary / imperial) measure mass using a fixed international ratio of 0.45359237 kg per pound. Converting accurately matters for barbell training, airline baggage allowances and shipping quotes where a 2% rounding shortcut adds up.
+    </p>
+
+    <h2>Why use QuickTools' Kg to Lbs Converter?</h2>
+    <p>
+      QuickTools converts in both directions as you type, displays stone and remaining pounds alongside decimal lbs, and embeds a 40 to 120 kg gym and body-weight chart directly below the inputs.
+    </p>
+
+    <h2>Practical use cases</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Gym plate loading:</strong> Convert metric 60 kg, 100 kg or 140 kg barbell targets into pounds.</li>
+      <li><strong>Airline luggage checks:</strong> Check whether a 50 lb suitcase meets a 23 kg international baggage limit (50 lbs = 22.68 kg).</li>
+    </ul>
+  </div>
+
+  <div slot="formula">
+    <h2>Conversion formula</h2>
+    <p style="margin-bottom: 0;">
+      <code>lbs = kg * 2.20462262</code> and <code>kg = lbs * 0.45359237</code>. For ounces, grams or other units, open our <a href="/unit-converter/">Universal Unit Converter</a>.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      Values round to two decimal places (one decimal place for remainder pounds in stone). Troys or apothecary pounds are not used here.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Multiplying by 2.2 on heavy lifts:</strong> Multiplying 200 kg by 2.2 gives 440 lbs instead of the true 440.92 lbs.</li>
+      <li><strong>Mixing stone decimals with stone-and-pounds:</strong> 11.5 stone is 11 st 7 lbs, not 11 st 5 lbs.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { kgToLbs, lbsToKg, lbsToStoneAndLbs } from '../tools/kg-to-lbs/tool';
+
+  const kgIn = document.getElementById('kl-kg') as HTMLInputElement;
+  const lbsIn = document.getElementById('kl-lbs') as HTMLInputElement;
+  const outEl = document.getElementById('kl-out')!;
+  const stEl = document.getElementById('kl-stone')!;
+
+  function showStone(lbs: number) {
+    const st = lbsToStoneAndLbs(Math.max(0, lbs));
+    stEl.textContent = `${st.stone} st ${st.lbs} lbs`;
+  }
+
+  kgIn.addEventListener('input', () => {
+    const kg = Number(kgIn.value);
+    if (!Number.isFinite(kg) || kgIn.value === '') {
+      lbsIn.value = '';
+      outEl.textContent = 'Enter a weight';
+      stEl.textContent = '';
+      return;
+    }
+    const lbs = kgToLbs(kg);
+    lbsIn.value = String(lbs);
+    outEl.textContent = `${kg} kg = ${lbs} lbs`;
+    showStone(lbs);
+  });
+
+  lbsIn.addEventListener('input', () => {
+    const lbs = Number(lbsIn.value);
+    if (!Number.isFinite(lbs) || lbsIn.value === '') {
+      kgIn.value = '';
+      outEl.textContent = 'Enter a weight';
+      stEl.textContent = '';
+      return;
+    }
+    const kg = lbsToKg(lbs);
+    kgIn.value = String(kg);
+    outEl.textContent = `${lbs} lbs = ${kg} kg`;
+    showStone(lbs);
+  });
+
+  document.getElementById('kl-copy')!.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(outEl.textContent || '');
+  });
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+  .two-col { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+  @media (min-width: 640px) { .two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .table-wrap { overflow-x: auto; }
+  .conv-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+  .conv-table th, .conv-table td { text-align: left; padding: 0.45rem 0.65rem; border-bottom: 1.5px solid var(--ink); }
+</style>

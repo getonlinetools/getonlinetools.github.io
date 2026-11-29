@@ -1,0 +1,292 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'wheel-of-names')!;
+const steps = [
+  'Paste or type one name or option per line in the entries box.',
+  'Click Spin the wheel to pick a random winner.',
+  'Click Remove winner if you are running a multi-round raffle without repeats.',
+  'Toggle Sound off or on (off by default) inside the panel.'
+];
+
+const faqs = [
+  {
+    question: 'Is the Wheel of Names pick fair?',
+    answer: 'Yes. The winning entry is selected using crypto.getRandomValues with rejection sampling rather than Math.random(), so every name in the list has an equal chance of winning.'
+  },
+  {
+    question: 'Can I remove a winner before the next spin?',
+    answer: 'Yes. After a spin lands on a winner, click Remove winner to take that name out of the list for the next round without losing the remaining names.'
+  },
+  {
+    question: 'Does the wheel work with Reduced Motion enabled?',
+    answer: 'Yes. When your operating system prefers reduced motion, the wheel skips the spinning animation and announces the cryptographic winner immediately.'
+  },
+  {
+    question: 'Is sound on by default?',
+    answer: 'No. Sound is turned off by default so classroom or office sessions stay quiet unless you check Enable sound.'
+  },
+  {
+    question: 'Are the names I paste saved anywhere?',
+    answer: 'No. Names stay in memory inside your browser tab and are never uploaded.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Wheel of Names"
+  promise="Paste a list of names, spin the wheel to pick a fair random winner, and remove winners between rounds."
+  howToHeading="How to spin the Wheel of Names"
+  steps={steps}
+  limitsHeading="What Wheel of Names leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="wheel-grid">
+      <div class="nb-well tool-stack">
+        <div>
+          <label for="wn-entries" class="field-label">Entries (one per line)</label>
+          <textarea id="wn-entries" rows="8">Alice
+Bob
+Charlie
+Diana
+Ethan
+Fiona</textarea>
+        </div>
+        <label class="chk"><input type="checkbox" id="wn-sound" /> <span>Enable spin sound</span></label>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="wn-spin">Spin the wheel</button>
+          <button type="button" class="btn btn-secondary" id="wn-remove" disabled>Remove winner</button>
+        </div>
+      </div>
+
+      <div class="wheel-stage">
+        <div class="wheel-pointer" aria-hidden="true">▼</div>
+        <canvas id="wn-canvas" width="320" height="320" aria-label="Wheel of names"></canvas>
+      </div>
+    </div>
+
+    <div class="result-band" id="wn-band" aria-live="polite">
+      <div class="muted" id="wn-status">6 entries loaded</div>
+      <div class="result-number" id="wn-winner">Ready to spin</div>
+    </div>
+  </div>
+
+  <p slot="answer">
+    Wheel of Names picks a random winner from any newline-separated list of names or options using <code>crypto.getRandomValues</code> with rejection sampling. Spin the canvas wheel for raffles, classroom calls or team standups, remove winners between rounds, and respect reduced-motion preferences automatically.
+  </p>
+
+  <div slot="example">
+    <p><strong>Input:</strong> 6 names (Alice, Bob, Charlie, Diana, Ethan, Fiona).</p>
+    <p style="margin-bottom: 0;"><strong>Result:</strong> Each name occupies a 60° slice with a 1-in-6 (16.7%) probability; clicking Remove winner drops the list to 5 names.</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is a Wheel of Names random picker?</h2>
+    <p>
+      A Wheel of Names spins a colour-coded prize wheel populated from your list of people or options and selects one winner at random, making classroom picks, giveaways and team standup order transparent and visual.
+    </p>
+
+    <h2>Why use QuickTools' Wheel of Names?</h2>
+    <p>
+      QuickTools picks the winner first using rejection-sampled <code>crypto.getRandomValues</code> (so slice selection is mathematically unbiased), keeps sound off by default, supports one-click winner removal between rounds, and respects <code>prefers-reduced-motion</code>.
+    </p>
+
+    <h2>Practical use cases</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Raffles &amp; multi-prize giveaways:</strong> Spin once per prize and click Remove winner so nobody wins twice.</li>
+      <li><strong>Classroom &amp; workshop picks:</strong> Paste a roster of student names and pick volunteers fairly on a shared screen.</li>
+    </ul>
+  </div>
+
+  <div slot="formula">
+    <h2>Fair selection method</h2>
+    <p style="margin-bottom: 0;">
+      The winner index is chosen first via rejection-sampled <code>crypto.getRandomValues</code>, and the wheel rotation angle animates to align that winning slice under the top pointer.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      Lists with more than 40 names remain fair mathematically, though slice labels on the 320 px wheel become narrow to read visually.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Putting comma-separated names on one line:</strong> Put each name on its own line so every person gets a separate slice.</li>
+      <li><strong>Forgetting to remove a winner in a multi-prize raffle:</strong> Click Remove winner after each prize draw.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { parseEntries, pickRandomEntry } from '../tools/wheel-of-names/tool';
+
+  const COLORS = ['#FFC93C', '#7BD3A8', '#6EC1E4', '#FFB3C7', '#FFD9A0', '#FF6B4A'];
+  const entriesIn = document.getElementById('wn-entries') as HTMLTextAreaElement;
+  const soundIn = document.getElementById('wn-sound') as HTMLInputElement;
+  const spinBtn = document.getElementById('wn-spin') as HTMLButtonElement;
+  const removeBtn = document.getElementById('wn-remove') as HTMLButtonElement;
+  const canvas = document.getElementById('wn-canvas') as HTMLCanvasElement;
+  const ctx = canvas.getContext('2d')!;
+  const statusEl = document.getElementById('wn-status')!;
+  const winnerEl = document.getElementById('wn-winner')!;
+  const band = document.getElementById('wn-band')!;
+
+  let currentAngle = 0;
+  let spinning = false;
+  let lastWinnerIndex: number | null = null;
+
+  function drawWheel(entries: string[], angleOffset = 0) {
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
+    const r = 148;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (entries.length === 0) {
+      ctx.fillStyle = '#FFF6E9';
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#171412';
+      ctx.stroke();
+      return;
+    }
+
+    const slice = (Math.PI * 2) / entries.length;
+    for (let i = 0; i < entries.length; i++) {
+      const start = angleOffset + i * slice;
+      const end = start + slice;
+      ctx.fillStyle = COLORS[i % COLORS.length];
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, r, start, end);
+      ctx.closePath();
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#171412';
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(start + slice / 2);
+      ctx.fillStyle = '#171412';
+      ctx.font = '700 13px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      const label = entries[i].length > 14 ? entries[i].slice(0, 13) + '…' : entries[i];
+      ctx.fillText(label, r - 14, 0);
+      ctx.restore();
+    }
+  }
+
+  function playWinTone() {
+    if (!soundIn.checked) return;
+    try {
+      const audio = new AudioContext();
+      const osc = audio.createOscillator();
+      const gain = audio.createGain();
+      osc.frequency.value = 523.25;
+      gain.gain.value = 0.08;
+      osc.connect(gain);
+      gain.connect(audio.destination);
+      osc.start();
+      setTimeout(() => { osc.stop(); audio.close(); }, 280);
+    } catch {}
+  }
+
+  function refreshList() {
+    const entries = parseEntries(entriesIn.value);
+    statusEl.textContent = `${entries.length} entr${entries.length === 1 ? 'y' : 'ies'} loaded`;
+    drawWheel(entries, currentAngle);
+  }
+
+  refreshList();
+  entriesIn.addEventListener('input', () => {
+    lastWinnerIndex = null;
+    removeBtn.disabled = true;
+    refreshList();
+  });
+
+  spinBtn.addEventListener('click', () => {
+    if (spinning) return;
+    const entries = parseEntries(entriesIn.value);
+    const picked = pickRandomEntry(entries);
+    if (!picked) {
+      band.classList.add('is-error');
+      winnerEl.textContent = 'Add at least one name before spinning.';
+      return;
+    }
+
+    band.classList.remove('is-error');
+    const slice = (Math.PI * 2) / entries.length;
+    // Pointer is at -Math.PI/2 (top)
+    const targetSliceCenter = picked.index * slice + slice / 2;
+    const desiredFinalMod = -Math.PI / 2 - targetSliceCenter;
+    const spins = Math.PI * 2 * 5;
+    const targetAngle = currentAngle + spins + ((desiredFinalMod - currentAngle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion) {
+      currentAngle = targetAngle;
+      drawWheel(entries, currentAngle);
+      lastWinnerIndex = picked.index;
+      removeBtn.disabled = false;
+      winnerEl.textContent = `Winner: ${picked.entry}`;
+      playWinTone();
+      return;
+    }
+
+    spinning = true;
+    spinBtn.disabled = true;
+    const startAngle = currentAngle;
+    const startTime = performance.now();
+    const duration = 2600;
+
+    function frame(now: number) {
+      const t = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      currentAngle = startAngle + (targetAngle - startAngle) * eased;
+      drawWheel(entries, currentAngle);
+
+      if (t < 1) {
+        requestAnimationFrame(frame);
+      } else {
+        spinning = false;
+        spinBtn.disabled = false;
+        lastWinnerIndex = picked!.index;
+        removeBtn.disabled = false;
+        winnerEl.textContent = `Winner: ${picked!.entry}`;
+        playWinTone();
+      }
+    }
+    requestAnimationFrame(frame);
+  });
+
+  removeBtn.addEventListener('click', () => {
+    if (lastWinnerIndex === null) return;
+    const entries = parseEntries(entriesIn.value);
+    entries.splice(lastWinnerIndex, 1);
+    entriesIn.value = entries.join('\n');
+    lastWinnerIndex = null;
+    removeBtn.disabled = true;
+    winnerEl.textContent = 'Winner removed. Ready to spin.';
+    refreshList();
+  });
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+  .wheel-grid { display: grid; grid-template-columns: 1fr; gap: 1.25rem; align-items: center; }
+  @media (min-width: 768px) { .wheel-grid { grid-template-columns: minmax(0, 1fr) auto; } }
+  .wheel-stage { display: flex; flex-direction: column; align-items: center; }
+  .wheel-pointer { font-size: 1.5rem; line-height: 1; margin-bottom: -4px; color: var(--ink); }
+  .chk { display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 600; min-height: 44px; }
+  .chk input { width: 20px; height: 20px; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+</style>

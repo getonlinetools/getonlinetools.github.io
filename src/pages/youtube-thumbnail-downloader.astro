@@ -1,0 +1,166 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'youtube-thumbnail-downloader')!;
+const steps = [
+  'Paste a YouTube video link, Shorts link, or 11-character video ID.',
+  'Click Get thumbnails to check which image resolutions exist on YouTube.',
+  'Preview the available sizes (Full HD, SD, HQ, MQ).',
+  'Open or download the resolution you need.'
+];
+
+const faqs = [
+  {
+    question: 'Why do some videos not have a Full HD (1280×720) thumbnail?',
+    answer: 'YouTube only generates maxresdefault.jpg when the uploader uploaded a 720p or higher video with a high-resolution custom thumbnail. Older or lower-resolution uploads stop at SD (640×480) or HQ (480×360), so this tool hides sizes that return a missing placeholder.'
+  },
+  {
+    question: 'Does this tool fetch anything from YouTube?',
+    answer: 'Yes. This is one of the few tools on QuickTools that makes an external image request: your browser loads the thumbnail images directly from YouTube\'s public i.ytimg.com CDN.'
+  },
+  {
+    question: 'Does YouTube Thumbnail Downloader work with Shorts links?',
+    answer: 'Yes. Standard watch?v= links, shortened youtu.be links, /shorts/ URLs, and raw 11-character video IDs are all supported.'
+  },
+  {
+    question: 'Are thumbnails free to reuse?',
+    answer: 'Thumbnail images belong to the video creator or copyright holder. Downloading a thumbnail is useful for reference, design study or your own channel backups, not for republishing someone else\'s artwork without permission.'
+  },
+  {
+    question: 'Is my search or video URL logged by QuickTools?',
+    answer: 'No. The URL parsing runs locally in your browser tab and QuickTools has no backend receiving your links.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="YouTube Thumbnail Downloader"
+  promise="Paste any YouTube URL to preview and download only the thumbnail resolutions that actually exist for that video."
+  howToHeading="How to download a YouTube thumbnail"
+  steps={steps}
+  limitsHeading="What YouTube Thumbnail Downloader leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="nb-well">
+      <label for="yt-url" class="field-label">YouTube URL or 11-character video ID</label>
+      <div class="yt-row">
+        <input id="yt-url" type="text" placeholder="https://www.youtube.com/watch?v=dQw4w9WgXcQ" />
+        <button type="button" class="btn btn-primary" id="yt-go">Get thumbnails</button>
+      </div>
+      <p class="muted" style="margin: 0.5rem 0 0; font-size: 0.875rem;">
+        Note: Your browser fetches thumbnail images directly from YouTube's CDN (<code>i.ytimg.com</code>).
+      </p>
+    </div>
+
+    <div class="result-band" id="yt-band" aria-live="polite">
+      <div id="yt-status">Paste a YouTube link above to check available thumbnail sizes.</div>
+    </div>
+
+    <div id="yt-grid" class="yt-grid"></div>
+  </div>
+
+  <p slot="answer">
+    YouTube Thumbnail Downloader extracts the 11-character video ID from any YouTube watch, Shorts or youtu.be link and checks which thumbnail resolutions actually exist on YouTube's CDN. Missing sizes are hidden rather than showing broken buttons, and your browser fetches images directly from YouTube.
+  </p>
+
+  <div slot="example">
+    <p><strong>Input:</strong> <code>https://www.youtube.com/watch?v=dQw4w9WgXcQ</code></p>
+    <p style="margin-bottom: 0;"><strong>Output:</strong> Verified previews for <code>1280 × 720</code> (Full HD), <code>640 × 480</code> (SD), <code>480 × 360</code> (HQ), and <code>320 × 180</code> (MQ).</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is a YouTube thumbnail downloader?</h2>
+    <p>
+      Every public YouTube video exposes static JPEG cover images at predictable URLs on YouTube's image CDN. A thumbnail downloader extracts the 11-character video ID from a watch, Shorts or share link and checks which resolutions exist for that upload.
+    </p>
+
+    <h2>Why use QuickTools' YouTube Thumbnail Downloader?</h2>
+    <p>
+      Many thumbnail sites show fake "4K" or "Full HD" download buttons that lead to broken 120×90 grey placeholders. QuickTools inspects each image's actual pixel width first and only renders buttons for resolutions that genuinely exist.
+    </p>
+
+    <h2>Practical use cases</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Recovering your own channel artwork:</strong> Grab a copy of an old upload's cover image if you lost the original PSD.</li>
+      <li><strong>Presentation &amp; blog embeds:</strong> Save a crisp 1280×720 still image when quoting or reviewing a video.</li>
+    </ul>
+  </div>
+
+  <div slot="formula">
+    <h2>How availability detection works</h2>
+    <p style="margin-bottom: 0;">
+      YouTube returns a 120×90 grey placeholder when <code>maxresdefault.jpg</code> or <code>sddefault.jpg</code> does not exist. The tool checks each loaded image's <code>naturalWidth</code> and displays only real thumbnails wider than 120 px.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      Private or deleted videos do not expose public thumbnails, and direct browser downloads from a cross-origin CDN may open in a new tab depending on your browser's save settings.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Linking to a channel or playlist URL:</strong> Paste a specific video or Shorts URL containing an 11-character video ID.</li>
+      <li><strong>Assuming every video has 1280×720:</strong> Older uploads only have 480×360 or 320×180 thumbnails.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { extractYouTubeVideoId, getThumbnailUrls } from '../tools/youtube-thumbnail-downloader/tool';
+
+  const urlIn = document.getElementById('yt-url') as HTMLInputElement;
+  const band = document.getElementById('yt-band')!;
+  const statusEl = document.getElementById('yt-status')!;
+  const grid = document.getElementById('yt-grid')!;
+
+  function loadThumbnails() {
+    const id = extractYouTubeVideoId(urlIn.value);
+    grid.innerHTML = '';
+    if (!id) {
+      band.classList.add('is-error');
+      statusEl.textContent = 'Could not find a valid 11-character YouTube video ID in that URL.';
+      return;
+    }
+
+    band.classList.remove('is-error');
+    statusEl.textContent = `Checking thumbnails for video ID: ${id}...`;
+    const variants = getThumbnailUrls(id);
+    let found = 0;
+
+    for (const v of variants) {
+      const img = new Image();
+      img.onload = () => {
+        if (img.naturalWidth <= 120) return;
+        found += 1;
+        statusEl.textContent = `Found ${found} available thumbnail size${found === 1 ? '' : 's'} for ${id}`;
+        const card = document.createElement('div');
+        card.className = 'nb-panel';
+        card.innerHTML = `
+          <img src="${v.url}" alt="${v.label} YouTube thumbnail" style="width:100%;height:auto;border:2px solid #171412;border-radius:10px;margin-bottom:0.75rem;" />
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+            <div><strong>${v.label}</strong><div class="muted">${img.naturalWidth} × ${img.naturalHeight}</div></div>
+            <a href="${v.url}" target="_blank" rel="noopener noreferrer" download="${id}-${v.key}.jpg" class="btn btn-primary btn-sm">Open / Save</a>
+          </div>
+        `;
+        grid.appendChild(card);
+      };
+      img.src = v.url;
+    }
+  }
+
+  document.getElementById('yt-go')!.addEventListener('click', loadThumbnails);
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+  .yt-row { display: flex; flex-direction: column; gap: 0.75rem; }
+  @media (min-width: 640px) { .yt-row { flex-direction: row; } }
+  .yt-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+  @media (min-width: 640px) { .yt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

@@ -1,0 +1,56 @@
+---
+import { ArrowRight } from 'lucide-astro';
+
+interface Props {
+  slug: string;
+  name: string;
+  category: string;
+  description: string;
+  wave?: number;
+}
+
+const { slug, name, category, description, wave } = Astro.props;
+---
+
+<a href={`/${slug}/`} class="nb-card tool-card" data-category={category}>
+  <div class={`nb-card-strip cat-${category}`} aria-hidden="true"></div>
+  <div class="nb-card-body">
+    <div class="tool-card-top">
+      <h3 class="tool-card-title">{name}</h3>
+    </div>
+    <p class="tool-card-desc muted">{description}</p>
+    <span class="tool-card-cta">
+      <span>Open tool</span>
+      <ArrowRight size={16} strokeWidth={2.5} aria-hidden="true" />
+    </span>
+  </div>
+</a>
+
+<style>
+  .tool-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .tool-card-title {
+    font-size: 1.15rem;
+    margin: 0;
+  }
+
+  .tool-card-desc {
+    font-size: 0.9375rem;
+    margin: 0;
+    flex: 1;
+  }
+
+  .tool-card-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-top: 0.35rem;
+  }
+</style>

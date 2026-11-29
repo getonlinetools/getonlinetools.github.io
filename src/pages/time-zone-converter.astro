@@ -1,0 +1,194 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'time-zone-converter')!;
+const steps = [
+  'Set the date and time you want to convert.',
+  'Choose the From city or IANA time zone.',
+  'Choose the To city or IANA time zone.',
+  'Read the converted date and time along with both UTC offsets and the hour difference.'
+];
+
+const faqs = [
+  {
+    question: 'Does Time Zone Converter handle Daylight Saving Time automatically?',
+    answer: 'Yes. It uses your browser built-in Intl.DateTimeFormat API and the official IANA time zone database, so conversions on spring-forward and fall-back dates reflect the actual UTC offset in effect on that exact day.'
+  },
+  {
+    question: 'Why does New York to London change from +5h to +4h in March?',
+    answer: 'The United States starts Daylight Saving Time two to three weeks earlier than the United Kingdom. During those weeks in March, New York is at UTC-4 while London is still on GMT (UTC+0), making the gap 4 hours instead of 5.'
+  },
+  {
+    question: 'What if my city is not in the quick list?',
+    answer: 'Major cities sharing the same IANA time zone (such as Boston and New York for America/New_York, or Bengaluru and Mumbai for Asia/Kolkata) have identical clocks and DST rules.'
+  },
+  {
+    question: 'Can I swap the From and To time zones quickly?',
+    answer: 'Yes. Click Swap zones to flip the source and destination zones without re-entering the date and time.'
+  },
+  {
+    question: 'Is my meeting schedule sent to a server?',
+    answer: 'No. Time zone lookups run inside your browser using native Intl rules.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Time Zone Converter"
+  promise="Convert dates and times between world cities using your browser's IANA time zone database and DST rules."
+  howToHeading="How to convert time zones"
+  steps={steps}
+  limitsHeading="What Time Zone Converter leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="nb-well tz-grid">
+      <div>
+        <label for="tz-dt" class="field-label">Date &amp; time</label>
+        <input id="tz-dt" type="datetime-local" value="2026-11-29T14:00" />
+      </div>
+      <div>
+        <label for="tz-from" class="field-label">From zone</label>
+        <select id="tz-from"></select>
+      </div>
+      <div>
+        <label for="tz-to" class="field-label">To zone</label>
+        <select id="tz-to"></select>
+      </div>
+    </div>
+
+    <div class="result-band" id="tz-band" aria-live="polite">
+      <div class="muted" id="tz-offsets">UTC-5 → UTC+0 (+5h)</div>
+      <div class="result-number" id="tz-out">-</div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="tz-copy">Copy result</button>
+      <button type="button" class="btn btn-secondary" id="tz-swap">Swap zones</button>
+    </div>
+  </div>
+
+  <p slot="answer">
+    Time Zone Converter translates any date and time between major global cities and IANA time zones. Because it reads your browser's built-in <code>Intl</code> database, Daylight Saving Time transitions in spring and autumn are applied automatically for the exact date you pick.
+  </p>
+
+  <div slot="example">
+    <p><strong>Standard time (Jan 15, 12:00):</strong> New York (UTC-5) to London (UTC+0) = <code>17:00</code> (<code>+5h</code>).</p>
+    <p style="margin-bottom: 0;"><strong>US/UK DST gap (Mar 15, 12:00):</strong> New York (UTC-4) to London (UTC+0) = <code>16:00</code> (<code>+4h</code>).</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is an IANA time zone converter?</h2>
+    <p>
+      Unlike simple fixed-offset clocks that assume New York and London are always 5 hours apart, an IANA time zone converter looks up the exact Daylight Saving Time rules in effect on the specific calendar date you choose.
+    </p>
+
+    <h2>Why use QuickTools' Time Zone Converter?</h2>
+    <p>
+      QuickTools uses your browser's native <code>Intl.DateTimeFormat</code> IANA database (never a stale hand-typed offset table), shows both UTC offsets and the exact hour difference, and includes a one-click Swap zones button.
+    </p>
+
+    <h2>Seasonal offset shifts (New York vs London)</h2>
+    <table style="width:100%; border-collapse:collapse; font-size:0.95rem;">
+      <thead>
+        <tr>
+          <th style="text-align:left; padding:0.45rem; border-bottom:2px solid var(--ink);">Season</th>
+          <th style="text-align:left; padding:0.45rem; border-bottom:2px solid var(--ink);">New York</th>
+          <th style="text-align:left; padding:0.45rem; border-bottom:2px solid var(--ink);">London</th>
+          <th style="text-align:left; padding:0.45rem; border-bottom:2px solid var(--ink);">Difference</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">Winter (Jan)</td><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">EST (UTC-5)</td><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">GMT (UTC+0)</td><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">+5h</td></tr>
+        <tr><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">Mid-March gap</td><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">EDT (UTC-4)</td><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">GMT (UTC+0)</td><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">+4h</td></tr>
+        <tr><td style="padding:0.45rem;">Summer (Jul)</td><td style="padding:0.45rem;">EDT (UTC-4)</td><td style="padding:0.45rem;">BST (UTC+1)</td><td style="padding:0.45rem;">+5h</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div slot="formula">
+    <h2>IANA time zone resolution</h2>
+    <p style="margin-bottom: 0;">
+      Each local wall-clock time is resolved to a UTC timestamp using the <a href="https://www.iana.org/time-zones" rel="noopener noreferrer">IANA Time Zone Database</a> exposed by <code>Intl.DateTimeFormat</code>, then formatted in the destination zone.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      During the single ambiguous fall-back hour when clocks repeat (e.g. 01:30 AM on the first Sunday of November in the US), the converter resolves one of the two occurrences.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Using fixed EST/PST labels year-round:</strong> Always pick a city/IANA zone so summer Daylight Saving shifts are included.</li>
+      <li><strong>Forgetting date rollovers:</strong> Adding +9 hours to 20:00 moves the target time into the next calendar day.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { POPULAR_ZONES, convertTimeZone } from '../tools/time-zone-converter/tool';
+
+  const dtIn = document.getElementById('tz-dt') as HTMLInputElement;
+  const fromSel = document.getElementById('tz-from') as HTMLSelectElement;
+  const toSel = document.getElementById('tz-to') as HTMLSelectElement;
+  const band = document.getElementById('tz-band')!;
+  const offsetsEl = document.getElementById('tz-offsets')!;
+  const outEl = document.getElementById('tz-out')!;
+
+  const optionsHtml = POPULAR_ZONES.map((z) => `<option value="${z.zone}">${z.label}</option>`).join('');
+  fromSel.innerHTML = optionsHtml;
+  toSel.innerHTML = optionsHtml;
+  fromSel.value = 'America/New_York';
+  toSel.value = 'Europe/London';
+
+  let lastCopy = '';
+
+  function update() {
+    const res = convertTimeZone(dtIn.value, fromSel.value, toSel.value);
+    if (!res.ok) {
+      band.classList.add('is-error');
+      offsetsEl.textContent = 'Check input';
+      outEl.textContent = res.error;
+      lastCopy = res.error;
+      return;
+    }
+    band.classList.remove('is-error');
+    offsetsEl.textContent = `${res.sourceOffsetHours} → ${res.targetOffsetHours} (${res.diffHours})`;
+    outEl.textContent = res.targetFormatted;
+    lastCopy = `${res.targetFormatted} (${toSel.value})`;
+  }
+
+  update();
+  [dtIn, fromSel, toSel].forEach((el) => {
+    el.addEventListener('input', update);
+    el.addEventListener('change', update);
+  });
+
+  document.getElementById('tz-swap')!.addEventListener('click', () => {
+    const tmp = fromSel.value;
+    fromSel.value = toSel.value;
+    toSel.value = tmp;
+    update();
+  });
+
+  document.getElementById('tz-copy')!.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(lastCopy);
+  });
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+  .tz-grid { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+  @media (min-width: 768px) { .tz-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  input[type="datetime-local"] {
+    width: 100%; min-height: 44px; padding: 0.625rem 0.875rem;
+    font-family: var(--font-body); font-size: 1rem; color: var(--ink);
+    background: var(--surface); border: var(--border); border-radius: var(--radius-btn);
+  }
+</style>

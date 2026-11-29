@@ -1,0 +1,334 @@
+---
+import Base from '../layouts/Base.astro';
+import MascotSpot from '../components/MascotSpot.astro';
+import ToolCard from '../components/ToolCard.astro';
+import Faq from '../components/Faq.astro';
+import tools from '../data/tools.json';
+import categories from '../data/categories.json';
+import { Search, ArrowRight } from 'lucide-astro';
+
+const mostUsed = tools.filter((t) => t.wave1Core);
+const searchIndex = tools.map((t) => ({
+  s: t.slug,
+  n: t.name,
+  k: t.primaryKeyword
+}));
+
+const homeFaqs = [
+  {
+    question: 'Do QuickTools pages upload my text or files to a server?',
+    answer: 'No. Your text and files stay in your browser tab from start to finish. There is no user account, no database storing your inputs, and no server processing your documents. You can verify this by opening your browser developer tools on the Network tab while using any tool.'
+  },
+  {
+    question: 'Are all 63 tools free to use without signing up?',
+    answer: 'Yes. Every calculator, converter, text utility and generator on QuickTools is free with no sign-up wall, no trial limit and no watermark on exports. You open the page, paste or enter your numbers, and copy or download the result.'
+  },
+  {
+    question: 'Which tools are live right now?',
+    answer: 'QuickTools is rolling out in four waves. Wave 0 sets up the site frame, category hubs, search and legal pages. Wave 1 brings the first 12 everyday tools including Online Notepad, Word Counter, Percentage Calculator, Loan Calculator, BMI Calculator and QR Code Generator.'
+  },
+  {
+    question: 'Does QuickTools work offline or on a phone?',
+    answer: 'Most text, calculator, converter and generator tools work on any modern phone or desktop browser with a 360 px screen or wider. Once a page loads in your browser, calculators and text tools keep working even if your connection drops.'
+  },
+  {
+    question: 'How are calculator formulas and limits checked?',
+    answer: 'Each tool separates its calculation logic from the page interface so unit tests can check edge cases such as leap years, daylight saving transitions and currency rounding. Money and health pages also cite the standard formula or public health reference they use.'
+  }
+];
+
+const schemaGraph = [
+  {
+    '@type': 'WebSite',
+    '@id': 'https://getonlinetools.github.io/#website',
+    name: 'QuickTools',
+    url: 'https://getonlinetools.github.io/',
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: 'https://getonlinetools.github.io/?q={search_term_string}',
+      'query-input': 'required name=search_term_string'
+    }
+  },
+  {
+    '@type': 'Organization',
+    '@id': 'https://getonlinetools.github.io/#org',
+    name: 'QuickTools',
+    url: 'https://getonlinetools.github.io/',
+    logo: 'https://getonlinetools.github.io/mascot/pip-front.svg',
+    sameAs: [
+      'https://github.com/getonlinetools/getonlinetools.github.io'
+    ]
+  }
+];
+---
+
+<Base
+  title="QuickTools — 63 Free Online Tools, No Sign-Up"
+  description="Free browser-based tools for text, files, money, dates, unit conversion and generators. Every tool runs in your browser with no sign-up and no uploads."
+  canonicalPath="/"
+  schemaGraph={schemaGraph}
+>
+  <section class="hero container">
+    <div class="hero-card nb-panel">
+      <div class="hero-copy">
+        <div class="chip-row">
+          <span class="chip cat-yellow">63 tools</span>
+          <span class="chip">Free</span>
+          <span class="chip">No sign-up</span>
+        </div>
+        <h1>QuickTools — 63 free online tools, no sign-up</h1>
+        <p class="hero-fact">
+          Every tool runs in your browser. Nothing you type or upload leaves this tab.
+        </p>
+
+        <form class="hero-search" id="search" role="search" aria-label="Search QuickTools">
+          <label for="tool-search-input" class="sr-only">Search 63 tools by name or keyword</label>
+          <div class="search-row">
+            <input
+              id="tool-search-input"
+              type="search"
+              name="q"
+              placeholder="Search tools (for example: word counter, loan, bmi, qr)"
+              autocomplete="off"
+            />
+            <button type="submit" class="btn btn-primary">
+              <Search size={18} strokeWidth={2.5} aria-hidden="true" />
+              <span>Find tool</span>
+            </button>
+          </div>
+        </form>
+
+        <div id="search-results" class="search-results" hidden aria-live="polite"></div>
+      </div>
+
+      <div class="hero-mascot">
+        <MascotSpot pose="waving" size={140} />
+      </div>
+    </div>
+  </section>
+
+  <section class="container home-section">
+    <div class="section-head">
+      <h2>Most used</h2>
+      <a href="/all-tools/" class="btn btn-secondary btn-sm">
+        <span>All 63 tools</span>
+        <ArrowRight size={16} strokeWidth={2.5} aria-hidden="true" />
+      </a>
+    </div>
+    <div class="grid-cards">
+      {mostUsed.map((tool) => (
+        <ToolCard
+          slug={tool.slug}
+          name={tool.name}
+          category={tool.category}
+          description={tool.meta}
+          wave={tool.wave}
+        />
+      ))}
+    </div>
+  </section>
+
+  <section class="container home-section">
+    <h2>Browse by category</h2>
+    <div class="hub-grid">
+      {categories.map((cat) => {
+        const count = tools.filter((t) => t.category === cat.slug).length;
+        return (
+          <a href={`/${cat.slug}/`} class="nb-card hub-card">
+            <div class={`nb-card-strip cat-${cat.slug}`} aria-hidden="true"></div>
+            <div class="nb-card-body">
+              <div class="hub-card-top">
+                <h3>{cat.name}</h3>
+                <span class="chip">{count} tools</span>
+              </div>
+              <p class="muted">{cat.shortDesc}</p>
+            </div>
+          </a>
+        );
+      })}
+    </div>
+  </section>
+
+  <section class="container home-section">
+    <div class="nb-panel">
+      <h2>How QuickTools works</h2>
+      <p>
+        <strong>Local-first by default.</strong> Calculators, text utilities, converters and generators run in JavaScript inside your browser tab. File tools read PDFs and images in memory on your device rather than uploading them to a remote server.
+      </p>
+      <p>
+        <strong>Free with no accounts.</strong> You do not need to create a profile, confirm an email address or clear a paywall to copy a result or export a file.
+      </p>
+      <p style="margin-bottom: 0;">
+        <strong>Built and maintained by <a href="/about/#author">Harsha Zoysa</a>.</strong> Every tool has unit-tested logic, visible formulas where math applies, and plain notes on what the tool leaves out.
+      </p>
+    </div>
+  </section>
+
+  <section class="container home-section">
+    <Faq heading="About QuickTools" items={homeFaqs} />
+  </section>
+</Base>
+
+<script define:vars={{ searchIndex }}>
+  const form = document.getElementById('search');
+  const input = document.getElementById('tool-search-input');
+  const resultsEl = document.getElementById('search-results');
+
+  function renderResults(query) {
+    const q = query.trim().toLowerCase();
+    if (!q) {
+      resultsEl.hidden = true;
+      resultsEl.innerHTML = '';
+      return;
+    }
+
+    const matches = searchIndex.filter((t) =>
+      t.n.toLowerCase().includes(q) ||
+      t.k.toLowerCase().includes(q) ||
+      t.s.toLowerCase().includes(q)
+    ).slice(0, 6);
+
+    resultsEl.hidden = false;
+    if (matches.length === 0) {
+      resultsEl.innerHTML = '<p class="muted" style="margin:0;">No matching tool found. Try another keyword or browse all 63 tools.</p>';
+      return;
+    }
+
+    resultsEl.innerHTML = matches.map((t) => `
+      <a href="/${t.s}/" class="search-hit">
+        <strong>${t.n}</strong>
+        <span class="muted">${t.k}</span>
+      </a>
+    `).join('');
+  }
+
+  if (input && form && resultsEl) {
+    const params = new URLSearchParams(window.location.search);
+    const initialQ = params.get('q');
+    if (initialQ) {
+      input.value = initialQ;
+      renderResults(initialQ);
+    }
+
+    input.addEventListener('input', () => renderResults(input.value));
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      renderResults(input.value);
+    });
+  }
+</script>
+
+<style>
+  .hero {
+    padding-top: 1.5rem;
+  }
+
+  .hero-card {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    align-items: center;
+  }
+
+  @media (min-width: 768px) {
+    .hero-card {
+      grid-template-columns: minmax(0, 1fr) auto;
+      padding: 2rem;
+    }
+  }
+
+  .hero-fact {
+    font-size: 1.125rem;
+    max-width: 58ch;
+    margin-bottom: 1.25rem;
+  }
+
+  .search-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 640px) {
+    .search-row {
+      flex-direction: row;
+      align-items: stretch;
+    }
+  }
+
+  .hero-mascot {
+    display: flex;
+    justify-content: center;
+  }
+
+  .search-results {
+    margin-top: 1rem;
+    display: grid;
+    gap: 0.5rem;
+    background: var(--paper);
+    border: var(--border);
+    border-radius: var(--radius-btn);
+    padding: 0.75rem;
+  }
+
+  .search-results :global(.search-hit) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.55rem 0.75rem;
+    background: var(--surface);
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    text-decoration: none;
+  }
+
+  .search-results :global(.search-hit:hover) {
+    background: var(--yellow);
+  }
+
+  .home-section {
+    margin-top: 2.75rem;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .section-head h2 {
+    margin: 0;
+  }
+
+  .hub-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .hub-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 960px) {
+    .hub-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .hub-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .hub-card-top h3 {
+    margin: 0;
+  }
+</style>

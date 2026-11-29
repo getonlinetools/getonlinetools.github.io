@@ -1,0 +1,150 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'sentence-counter')!;
+const steps = [
+  'Paste or type your essay, speech or article into the box.',
+  'Read the sentence count, paragraph count and average words per sentence.',
+  'Check total words and characters alongside the sentence metrics.',
+  'Click Copy summary to save the breakdown.'
+];
+
+const faqs = [
+  {
+    question: 'How does Sentence Counter decide where a sentence ends?',
+    answer: 'The counter splits text on ending punctuation marks including periods, exclamation points and question marks. Text without ending punctuation at the end of a draft is counted as one final sentence so partial drafts still register.'
+  },
+  {
+    question: 'How are paragraphs counted?',
+    answer: 'Paragraphs are blocks of text separated by at least one blank line. Single line breaks inside a verse or list without an empty line stay grouped as one paragraph unless separated by a blank line.'
+  },
+  {
+    question: 'Why does average words per sentence matter?',
+    answer: 'Average sentence length is a quick readability check. Most clear web writing and technical guides stay around 14 to 20 words per sentence, while averages above 28 words often signal sentences that should be split.'
+  },
+  {
+    question: 'Does Sentence Counter upload my document?',
+    answer: 'No. All counting happens in memory inside your browser tab and nothing is stored or transmitted.'
+  },
+  {
+    question: 'What is the difference between this tool and Word Counter?',
+    answer: 'Sentence Counter puts sentence count, paragraph count and average words per sentence first for editing and speech pacing, while Word Counter focuses on word totals, reading time and keyword density.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Sentence Counter"
+  promise="Count sentences, paragraphs, words and average sentence length in any text, locally in your browser."
+  howToHeading="How to count sentences and paragraphs"
+  steps={steps}
+  limitsHeading="What Sentence Counter leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="nb-well">
+      <label for="sc-input" class="field-label">Paste or type your text</label>
+      <textarea id="sc-input" rows="7" placeholder="Paste your text here..."></textarea>
+    </div>
+
+    <div class="result-band" aria-live="polite">
+      <div class="stat-grid">
+        <div><span class="muted">Sentences</span><div class="result-number" id="sc-sent">0</div></div>
+        <div><span class="muted">Paragraphs</span><div class="result-number" id="sc-para">0</div></div>
+        <div><span class="muted">Words</span><div class="result-number" id="sc-words">0</div></div>
+        <div><span class="muted">Avg words/sent</span><div class="result-number" id="sc-avg">0</div></div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="sc-copy">Copy summary</button>
+      <button type="button" class="btn btn-secondary" id="sc-clear">Clear</button>
+    </div>
+  </div>
+
+  <p slot="answer">
+    Sentence Counter counts sentences, paragraphs, total words and average words per sentence as you type or paste. It helps writers, students and editors spot overly long sentences and check paragraph structure directly in the browser without uploading drafts to a server.
+  </p>
+
+  <div slot="example">
+    <p><strong>Input:</strong> Three paragraphs totalling 12 sentences and 198 words.</p>
+    <p style="margin-bottom: 0;"><strong>Output:</strong> <code>12 sentences</code>, <code>3 paragraphs</code>, <code>198 words</code>, <code>16.5 average words per sentence</code>.</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is a sentence &amp; paragraph counter?</h2>
+    <p>
+      A sentence counter breaks your draft at ending punctuation marks (periods, question marks and exclamation points) and counts blank-line-separated paragraphs, giving you average words per sentence as a direct readability signal.
+    </p>
+
+    <h2>Why use QuickTools' Sentence Counter?</h2>
+    <p>
+      QuickTools puts sentence count, paragraph count and average sentence length side by side in real time without uploading unpublished articles, speeches or client copy to any remote server.
+    </p>
+
+    <h2>Practical use cases</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Speech &amp; presentation pacing:</strong> Keep average sentence length under 18 words so scripts read naturally aloud.</li>
+      <li><strong>Academic &amp; web editing:</strong> Spot dense 40-word paragraphs that need splitting before publishing.</li>
+    </ul>
+  </div>
+
+  <div slot="formula">
+    <h2>How averages are computed</h2>
+    <p style="margin-bottom: 0;">
+      <code>Average words per sentence = total words / total sentences</code>, rounded to one decimal place.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      Periods inside decimal numbers or abbreviations like e.g. or Dr. can split a sentence into extra segments.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>No blank lines between paragraphs:</strong> Add an empty line between blocks if your pasted text uses single line breaks.</li>
+      <li><strong>Using uniform sentence lengths:</strong> Mix short 6-word sentences with longer 20-word ones for better rhythm.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { countSentences } from '../tools/sentence-counter/tool';
+
+  const input = document.getElementById('sc-input') as HTMLTextAreaElement;
+  const sentEl = document.getElementById('sc-sent')!;
+  const paraEl = document.getElementById('sc-para')!;
+  const wordsEl = document.getElementById('sc-words')!;
+  const avgEl = document.getElementById('sc-avg')!;
+  let summary = 'Sentences: 0 | Paragraphs: 0 | Words: 0 | Avg words/sentence: 0';
+
+  function update() {
+    const res = countSentences(input.value);
+    sentEl.textContent = String(res.sentences);
+    paraEl.textContent = String(res.paragraphs);
+    wordsEl.textContent = String(res.words);
+    avgEl.textContent = String(res.avgWordsPerSentence);
+    summary = `Sentences: ${res.sentences} | Paragraphs: ${res.paragraphs} | Words: ${res.words} | Avg words/sentence: ${res.avgWordsPerSentence}`;
+  }
+
+  input.addEventListener('input', update);
+  document.getElementById('sc-copy')!.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(summary);
+  });
+  document.getElementById('sc-clear')!.addEventListener('click', () => {
+    input.value = '';
+    update();
+  });
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+  .stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+  @media (min-width: 640px) { .stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+</style>

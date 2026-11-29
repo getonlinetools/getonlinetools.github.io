@@ -1,0 +1,278 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+import { buildFaviconHtmlSnippet } from '../tools/favicon-generator/tool';
+
+const tool = tools.find((t) => t.slug === 'favicon-generator')!;
+const snippet = buildFaviconHtmlSnippet();
+const steps = [
+  'Upload a square logo image or switch to Letter badge mode to type 1 or 2 initials.',
+  'Choose your background colour and corner radius.',
+  'Preview the 16 px, 32 px and 180 px icon sizes.',
+  'Download the PNG icon files and copy the HTML head snippet.'
+];
+
+const faqs = [
+  {
+    question: 'Which favicon sizes do modern websites actually need?',
+    answer: 'Most sites need a 16x16 and 32x32 PNG (or SVG) for browser tabs, a 180x180 PNG for Apple touch icons on iOS home screens, and 192x192 plus 512x512 PNGs for Android web manifests.'
+  },
+  {
+    question: 'Can I make a favicon without uploading an image?',
+    answer: 'Yes. Switch to Letter badge mode, type one or two initials, pick a background colour and text colour, and export the full PNG set immediately.'
+  },
+  {
+    question: 'Are uploaded logos sent to a server?',
+    answer: 'No. Resizing and badge rendering happen on HTML5 canvases inside your browser tab.'
+  },
+  {
+    question: 'Where do I paste the generated HTML snippet?',
+    answer: 'Paste the <link> tags inside the <head> section of your site layout and place the downloaded PNG files in your public root directory.'
+  },
+  {
+    question: 'Why should my source logo be square?',
+    answer: 'Browser tabs and home-screen icons are square, so a 1:1 source image avoids stretching or unwanted cropping when scaled down to 16 pixels.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Favicon Generator"
+  promise="Generate 16px, 32px, 180px and 512px PNG favicons from an image or letter badge, plus the HTML snippet, in your browser."
+  howToHeading="How to generate favicons"
+  steps={steps}
+  limitsHeading="What Favicon Generator leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="tab-row">
+      <button type="button" class="btn btn-primary btn-sm" id="fv-mode-letter">Letter badge</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="fv-mode-upload">Upload image</button>
+    </div>
+
+    <div class="nb-well tool-stack" id="fv-letter-box">
+      <div class="three-col">
+        <div>
+          <label for="fv-text" class="field-label">Letters (1–2)</label>
+          <input id="fv-text" type="text" maxlength="2" value="QT" />
+        </div>
+        <div>
+          <label for="fv-bg" class="field-label">Background</label>
+          <input id="fv-bg" type="color" value="#FFC93C" />
+        </div>
+        <div>
+          <label for="fv-fg" class="field-label">Text colour</label>
+          <input id="fv-fg" type="color" value="#171412" />
+        </div>
+      </div>
+    </div>
+
+    <div class="nb-well" id="fv-upload-box" hidden>
+      <label for="fv-file" class="field-label">Upload square image (PNG, JPG, SVG)</label>
+      <input id="fv-file" type="file" accept="image/*" />
+    </div>
+
+    <div class="result-band fv-preview-row" aria-live="polite">
+      <div class="fv-preview-item">
+        <canvas id="fv-c180" width="96" height="96"></canvas>
+        <span class="muted">180px</span>
+      </div>
+      <div class="fv-preview-item">
+        <canvas id="fv-c32" width="32" height="32"></canvas>
+        <span class="muted">32px</span>
+      </div>
+      <div class="fv-preview-item">
+        <canvas id="fv-c16" width="16" height="16"></canvas>
+        <span class="muted">16px</span>
+      </div>
+    </div>
+
+    <div class="tab-row">
+      <button type="button" class="btn btn-primary" data-dl="32" data-name="favicon-32x32.png">Download 32×32</button>
+      <button type="button" class="btn btn-secondary" data-dl="16" data-name="favicon-16x16.png">Download 16×16</button>
+      <button type="button" class="btn btn-secondary" data-dl="180" data-name="apple-touch-icon.png">Download 180×180</button>
+      <button type="button" class="btn btn-secondary" data-dl="512" data-name="icon-512.png">Download 512×512</button>
+    </div>
+
+    <div class="nb-well">
+      <div class="snippet-head">
+        <strong>HTML head snippet</strong>
+        <button type="button" class="btn btn-secondary btn-sm" id="fv-copy-html">Copy HTML</button>
+      </div>
+      <pre class="mono" style="margin:0.5rem 0 0; overflow-x:auto;" id="fv-snippet">{snippet}</pre>
+    </div>
+  </div>
+
+  <p slot="answer">
+    Favicon Generator creates standard 16×16, 32×32, 180×180 and 512×512 PNG icon files from an uploaded image or a custom letter badge, along with the ready-to-paste HTML link tags for your site head. Everything renders locally on browser canvases without uploading your artwork to any server.
+  </p>
+
+  <div slot="example">
+    <p><strong>Letter badge:</strong> Letters <code>QT</code> on <code>#FFC93C</code> background with <code>#171412</code> ink.</p>
+    <p style="margin-bottom: 0;"><strong>Output:</strong> Crisp 16 px, 32 px, 180 px and 512 px PNG files plus the three HTML <code>&lt;link&gt;</code> tags.</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is a favicon set?</h2>
+    <p>
+      A favicon is the small square icon shown in browser tabs, bookmark bars, search snippets and phone home-screen shortcuts. Modern browsers and mobile OSes expect several distinct PNG sizes rather than a single 16×16 file.
+    </p>
+
+    <h2>Why use QuickTools' Favicon Generator?</h2>
+    <p>
+      QuickTools lets you either upload a square logo or build a clean 1–2 letter badge in seconds, renders all four standard sizes in your browser without uploading artwork, and gives you the exact HTML head tags to copy.
+    </p>
+
+    <h2>Standard icon size guide</h2>
+    <table style="width:100%; border-collapse:collapse; font-size:0.95rem;">
+      <thead>
+        <tr>
+          <th style="text-align:left; padding:0.45rem; border-bottom:2px solid var(--ink);">Size</th>
+          <th style="text-align:left; padding:0.45rem; border-bottom:2px solid var(--ink);">Used by</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">16×16 &amp; 32×32 px</td><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">Desktop browser tabs and bookmark bars</td></tr>
+        <tr><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">180×180 px</td><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">iOS Safari "Add to Home Screen" icon</td></tr>
+        <tr><td style="padding:0.45rem;">512×512 px</td><td style="padding:0.45rem;">Android / PWA manifest splash icon</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div slot="formula">
+    <h2>Canvas scaling</h2>
+    <p style="margin-bottom: 0;">
+      Icons are rendered at target pixel dimensions using <code>imageSmoothingQuality = 'high'</code> and exported via <code>canvas.toDataURL('image/png')</code>.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      Exports PNG icon sizes rather than legacy multi-frame <code>.ico</code> containers; all modern browsers accept PNG and SVG favicons.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Thin strokes that vanish at 16 px:</strong> Always inspect the 16×16 preview before downloading.</li>
+      <li><strong>Wrong file paths in HTML:</strong> Put the downloaded PNGs in your site's root <code>public/</code> folder so <code>/favicon-32x32.png</code> resolves.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  const modeLetter = document.getElementById('fv-mode-letter')!;
+  const modeUpload = document.getElementById('fv-mode-upload')!;
+  const letterBox = document.getElementById('fv-letter-box')!;
+  const uploadBox = document.getElementById('fv-upload-box')!;
+
+  const textIn = document.getElementById('fv-text') as HTMLInputElement;
+  const bgIn = document.getElementById('fv-bg') as HTMLInputElement;
+  const fgIn = document.getElementById('fv-fg') as HTMLInputElement;
+  const fileIn = document.getElementById('fv-file') as HTMLInputElement;
+
+  const c180 = document.getElementById('fv-c180') as HTMLCanvasElement;
+  const c32 = document.getElementById('fv-c32') as HTMLCanvasElement;
+  const c16 = document.getElementById('fv-c16') as HTMLCanvasElement;
+
+  let mode: 'letter' | 'upload' = 'letter';
+  let loadedImg: HTMLImageElement | null = null;
+
+  function drawToCanvas(canvas: HTMLCanvasElement, size: number) {
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d')!;
+    ctx.clearRect(0, 0, size, size);
+    ctx.imageSmoothingQuality = 'high';
+
+    if (mode === 'upload' && loadedImg) {
+      ctx.drawImage(loadedImg, 0, 0, size, size);
+      return;
+    }
+
+    const r = Math.round(size * 0.2);
+    ctx.fillStyle = bgIn.value;
+    ctx.beginPath();
+    ctx.roundRect(0, 0, size, size, r);
+    ctx.fill();
+
+    ctx.fillStyle = fgIn.value;
+    ctx.font = `800 ${Math.round(size * 0.52)}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText((textIn.value || 'Q').toUpperCase(), size / 2, size / 2 + size * 0.04);
+  }
+
+  function renderPreviews() {
+    drawToCanvas(c180, 96);
+    drawToCanvas(c32, 32);
+    drawToCanvas(c16, 16);
+  }
+
+  renderPreviews();
+
+  modeLetter.addEventListener('click', () => {
+    mode = 'letter';
+    letterBox.hidden = false;
+    uploadBox.hidden = true;
+    modeLetter.classList.replace('btn-secondary', 'btn-primary');
+    modeUpload.classList.replace('btn-primary', 'btn-secondary');
+    renderPreviews();
+  });
+
+  modeUpload.addEventListener('click', () => {
+    mode = 'upload';
+    letterBox.hidden = true;
+    uploadBox.hidden = false;
+    modeUpload.classList.replace('btn-secondary', 'btn-primary');
+    modeLetter.classList.replace('btn-primary', 'btn-secondary');
+    renderPreviews();
+  });
+
+  [textIn, bgIn, fgIn].forEach((el) => el.addEventListener('input', renderPreviews));
+
+  fileIn.addEventListener('change', () => {
+    const file = fileIn.files?.[0];
+    if (!file) return;
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      loadedImg = img;
+      renderPreviews();
+      URL.revokeObjectURL(url);
+    };
+    img.src = url;
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-dl]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const size = Number(btn.dataset.dl);
+      const name = btn.dataset.name || `icon-${size}.png`;
+      const tmp = document.createElement('canvas');
+      drawToCanvas(tmp, size);
+      const a = document.createElement('a');
+      a.href = tmp.toDataURL('image/png');
+      a.download = name;
+      a.click();
+    });
+  });
+
+  document.getElementById('fv-copy-html')!.addEventListener('click', async () => {
+    const code = document.getElementById('fv-snippet')?.textContent || '';
+    await navigator.clipboard.writeText(code);
+  });
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+  .tab-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .three-col { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+  @media (min-width: 640px) { .three-col { grid-template-columns: 1fr auto auto; } }
+  input[type="color"] { width: 64px; height: 44px; padding: 4px; border: var(--border); border-radius: var(--radius-btn); background: var(--surface); }
+  .fv-preview-row { display: flex; align-items: flex-end; gap: 1.5rem; flex-wrap: wrap; }
+  .fv-preview-item { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; }
+  .fv-preview-item canvas { border: 2px solid var(--ink); border-radius: 6px; }
+  .snippet-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+</style>

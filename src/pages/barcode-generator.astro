@@ -1,0 +1,229 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'barcode-generator')!;
+const steps = [
+  'Select a barcode format: CODE128, EAN-13 or UPC-A.',
+  'Enter your product code or alphanumeric SKU.',
+  'Confirm check-digit validation passes in the status band.',
+  'Download the barcode as an SVG or PNG image.'
+];
+
+const faqs = [
+  {
+    question: 'Why does Barcode Generator reject an EAN-13 or UPC-A code with a bad check digit?',
+    answer: 'Retail scanners validate the final check digit using the GS1 Modulo-10 formula before accepting a scan. Rejecting a mistyped check digit here prevents printing labels that fail at point-of-sale.'
+  },
+  {
+    question: 'Can I enter 12 digits for EAN-13 or 11 digits for UPC-A?',
+    answer: 'Yes. If you omit the final check digit, the generator computes the valid GS1 check digit automatically and appends it to the barcode.'
+  },
+  {
+    question: 'When should I use CODE128 instead of EAN-13?',
+    answer: 'Use CODE128 for internal warehouse SKUs, shipping labels and alphanumeric asset tags because it encodes letters, numbers and symbols. Use EAN-13 or UPC-A for retail consumer packaging.'
+  },
+  {
+    question: 'Should I print SVG or PNG barcodes?',
+    answer: 'Download SVG for label printers and vector packaging artwork so bar edges stay razor-sharp with no anti-aliasing blur.'
+  },
+  {
+    question: 'Are my product SKUs or barcodes sent anywhere?',
+    answer: 'No. Barcode encoding and SVG rendering happen locally in your browser tab.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Barcode Generator"
+  promise="Generate CODE128, EAN-13 and UPC-A barcodes with GS1 check-digit validation. Download SVG or PNG in your browser."
+  howToHeading="How to generate a barcode"
+  steps={steps}
+  limitsHeading="What Barcode Generator leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="nb-well two-col">
+      <div>
+        <label for="bc-fmt" class="field-label">Barcode format</label>
+        <select id="bc-fmt">
+          <option value="CODE128" selected>CODE128 (alphanumeric)</option>
+          <option value="EAN13">EAN-13 (12 or 13 digits)</option>
+          <option value="UPCA">UPC-A (11 or 12 digits)</option>
+        </select>
+      </div>
+      <div>
+        <label for="bc-val" class="field-label">Code value</label>
+        <input id="bc-val" type="text" class="mono" value="QT-2026-01" />
+      </div>
+    </div>
+
+    <div class="result-band bc-preview-box" id="bc-band" aria-live="polite">
+      <div id="bc-status" class="muted" style="margin-bottom: 0.5rem;">Valid CODE128</div>
+      <div id="bc-svg-wrap" class="bc-svg-wrap"></div>
+    </div>
+
+    <div class="tab-row">
+      <button type="button" class="btn btn-primary" id="bc-dl-svg">Download SVG</button>
+      <button type="button" class="btn btn-secondary" id="bc-dl-png">Download PNG</button>
+    </div>
+  </div>
+
+  <p slot="answer">
+    Barcode Generator encodes CODE128 alphanumeric strings, EAN-13 retail codes and UPC-A product codes into scannable vector SVGs and PNGs inside your browser. EAN-13 and UPC-A check digits are validated against the GS1 Modulo-10 rule, and invalid check digits are rejected with the expected digit.
+  </p>
+
+  <div slot="example">
+    <p><strong>EAN-13 input:</strong> <code>4006381333931</code> (check digit <code>1</code> validated).</p>
+    <p style="margin-bottom: 0;"><strong>CODE128 input:</strong> <code>QT-2026-01</code> encoded with Start-B, Modulo-103 checksum and Stop bars.</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is a barcode generator?</h2>
+    <p>
+      A 1D barcode encodes product numbers or warehouse SKUs as alternating black bars and white spaces that laser and camera scanners read in milliseconds. Choosing the right symbology (CODE128 vs EAN-13 vs UPC-A) ensures labels scan reliably on retail or warehouse hardware.
+    </p>
+
+    <h2>Why use QuickTools' Barcode Generator?</h2>
+    <p>
+      QuickTools validates EAN-13 and UPC-A check digits against GS1 Modulo-10 rules before rendering, auto-computes missing check digits when you enter 12 or 11 digits, and exports crisp vector SVGs or 2x PNGs locally in your browser.
+    </p>
+
+    <h2>Barcode format comparison</h2>
+    <table style="width:100%; border-collapse:collapse; font-size:0.95rem;">
+      <thead>
+        <tr>
+          <th style="text-align:left; padding:0.45rem; border-bottom:2px solid var(--ink);">Format</th>
+          <th style="text-align:left; padding:0.45rem; border-bottom:2px solid var(--ink);">Characters</th>
+          <th style="text-align:left; padding:0.45rem; border-bottom:2px solid var(--ink);">Best for</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">CODE128</td><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">Letters, digits, symbols</td><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">Warehouse SKUs, asset tags &amp; shipping</td></tr>
+        <tr><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">EAN-13</td><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">13 digits</td><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">International retail packaging</td></tr>
+        <tr><td style="padding:0.45rem;">UPC-A</td><td style="padding:0.45rem;">12 digits</td><td style="padding:0.45rem;">North American retail products</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div slot="formula">
+    <h2>GS1 Modulo-10 check digit</h2>
+    <p style="margin-bottom: 0;">
+      Digits alternate weights of 3 and 1 from right to left across the payload, and <code>checkDigit = (10 - (sum % 10)) % 10</code>, per <a href="https://www.gs1.org/services/how-calculate-check-digit-manually" rel="noopener noreferrer">GS1 check digit rules</a>.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      This generator does not register official GS1 company prefixes or verify whether a UPC/EAN is unique in retail databases.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Cropping the white quiet zones:</strong> Barcode scanners need blank white margin on both the left and right edges to lock onto the start and stop bars.</li>
+      <li><strong>Typing letters into EAN-13 or UPC-A:</strong> Retail EAN/UPC codes accept digits 0–9 only; switch to CODE128 for letters and hyphens.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { encodeBarcode, type BarcodeFormat } from '../tools/barcode-generator/tool';
+
+  const fmtIn = document.getElementById('bc-fmt') as HTMLSelectElement;
+  const valIn = document.getElementById('bc-val') as HTMLInputElement;
+  const band = document.getElementById('bc-band')!;
+  const statusEl = document.getElementById('bc-status')!;
+  const svgWrap = document.getElementById('bc-svg-wrap')!;
+
+  let currentSvg = '';
+
+  function buildSvg(bars: string, label: string): string {
+    const barW = 2;
+    const quiet = 20;
+    const width = bars.length * barW + quiet * 2;
+    const barH = 90;
+    const height = 124;
+
+    const rects: string[] = [];
+    for (let i = 0; i < bars.length; i++) {
+      if (bars[i] === '1') {
+        rects.push(`<rect x="${quiet + i * barW}" y="10" width="${barW}" height="${barH}" fill="#171412"/>`);
+      }
+    }
+
+    const safeLabel = label.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">
+      <rect width="${width}" height="${height}" fill="#FFFFFF"/>
+      ${rects.join('')}
+      <text x="${width / 2}" y="${height - 8}" text-anchor="middle" font-family="monospace" font-size="16" font-weight="700" fill="#171412">${safeLabel}</text>
+    </svg>`;
+  }
+
+  function render() {
+    const fmt = fmtIn.value as BarcodeFormat;
+    const res = encodeBarcode(fmt, valIn.value);
+    if (!res.ok) {
+      band.classList.add('is-error');
+      statusEl.textContent = res.error;
+      svgWrap.innerHTML = '';
+      currentSvg = '';
+      return;
+    }
+
+    band.classList.remove('is-error');
+    statusEl.textContent = `Valid ${fmt}: ${res.displayValue}`;
+    currentSvg = buildSvg(res.bars, res.displayValue);
+    svgWrap.innerHTML = currentSvg;
+  }
+
+  render();
+  fmtIn.addEventListener('change', () => {
+    if (fmtIn.value === 'EAN13' && !/^\d{12,13}$/.test(valIn.value)) valIn.value = '4006381333931';
+    else if (fmtIn.value === 'UPCA' && !/^\d{11,12}$/.test(valIn.value)) valIn.value = '036000291452';
+    render();
+  });
+  valIn.addEventListener('input', render);
+
+  document.getElementById('bc-dl-svg')!.addEventListener('click', () => {
+    if (!currentSvg) return;
+    const blob = new Blob([currentSvg], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `barcode-${fmtIn.value.toLowerCase()}.svg`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('bc-dl-png')!.addEventListener('click', () => {
+    if (!currentSvg) return;
+    const img = new Image();
+    const blob = new Blob([currentSvg], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width * 2;
+      canvas.height = img.height * 2;
+      const ctx = canvas.getContext('2d')!;
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = `barcode-${fmtIn.value.toLowerCase()}.png`;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+    img.src = url;
+  });
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+  .two-col { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+  @media (min-width: 640px) { .two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .tab-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .bc-preview-box { display: flex; flex-direction: column; align-items: center; }
+  .bc-svg-wrap { max-width: 100%; overflow-x: auto; }
+</style>

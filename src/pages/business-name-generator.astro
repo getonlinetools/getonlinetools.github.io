@@ -1,0 +1,158 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'business-name-generator')!;
+const steps = [
+  'Enter a core keyword, surname or theme for your business.',
+  'Choose an industry word bank: Tech, Food, Retail or Consulting.',
+  'Click Generate names to view 12 name combinations.',
+  'Click any name to copy it, then run your own domain and trademark checks.'
+];
+
+const faqs = [
+  {
+    question: 'Does Business Name Generator check domain or trademark availability?',
+    answer: 'No. QuickTools runs offline in your browser without querying domain registrars or government trademark databases. Treat these as brainstorming candidates and run formal trademark and domain checks before registering a company.'
+  },
+  {
+    question: 'How are the business name ideas formed?',
+    answer: 'Your keyword is combined with industry-matched suffixes (such as Labs, Kitchen, Goods or Partners) and short modifiers using browser cryptography.'
+  },
+  {
+    question: 'Can I generate names for any industry?',
+    answer: 'Yes. Pick the closest of the four industry banks (Tech, Food, Retail or Consulting) and click Generate names as many times as you like.'
+  },
+  {
+    question: 'Are my business ideas saved or shared?',
+    answer: 'No. Keywords and generated names stay inside your browser tab.'
+  },
+  {
+    question: 'What makes a practical business name?',
+    answer: 'Short two-word names that are easy to spell over the phone and do not conflict with existing trademarks in your region are easiest for customers to remember.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Business Name Generator"
+  promise="Generate business name ideas from your keyword and industry. Domain and trademark checks stay yours to run."
+  howToHeading="How to generate business name ideas"
+  steps={steps}
+  limitsHeading="What Business Name Generator leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="nb-well two-col">
+      <div>
+        <label for="bn-kw" class="field-label">Keyword</label>
+        <input id="bn-kw" type="text" value="Cedar" placeholder="Enter a keyword..." />
+      </div>
+      <div>
+        <label for="bn-ind" class="field-label">Industry</label>
+        <select id="bn-ind">
+          <option value="tech" selected>Tech &amp; Software</option>
+          <option value="food">Food &amp; Cafe</option>
+          <option value="retail">Retail &amp; Goods</option>
+          <option value="consulting">Consulting &amp; Agency</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="bn-gen">Generate names</button>
+    </div>
+
+    <div id="bn-list" class="bn-grid" aria-live="polite"></div>
+    <p class="muted" style="margin:0; font-size:0.875rem;">
+      Note: Domain and trademark availability are not checked here.
+    </p>
+  </div>
+
+  <p slot="answer">
+    Business Name Generator pairs your keyword with curated industry suffixes and modifiers across Tech, Food, Retail and Consulting word banks. Generate 12 fresh combinations per click in your browser, copy your shortlist, and verify domain and trademark availability separately before registering.
+  </p>
+
+  <div slot="example">
+    <p><strong>Keyword:</strong> <code>Cedar</code>, <strong>Industry:</strong> Tech.</p>
+    <p style="margin-bottom: 0;"><strong>Sample ideas:</strong> <code>Cedar Labs</code>, <code>Bright Cedar Stack</code>, <code>CedarWorks</code>.</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is a business name generator?</h2>
+    <p>
+      A business name generator combines your core keyword or founder name with industry-specific nouns and modifiers to spark short, memorable company name ideas you can shortlist before checking domain registrars and trademark offices.
+    </p>
+
+    <h2>Why use QuickTools' Business Name Generator?</h2>
+    <p>
+      Unlike registrar-owned generators that log your search queries or push overpriced premium domains, QuickTools runs offline in your browser tab, keeps your startup ideas private, and lets you copy shortlisted names in one click.
+    </p>
+
+    <h2>Practical use cases</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Side-project &amp; studio naming:</strong> Test combinations across Tech, Food, Retail and Consulting banks.</li>
+      <li><strong>Agency &amp; freelance branding:</strong> Pair your surname or city with clean consulting suffixes like Partners or Advisory.</li>
+    </ul>
+  </div>
+
+  <div slot="formula">
+    <h2>Combination patterns</h2>
+    <p style="margin-bottom: 0;">
+      Uses three clean patterns (<code>Keyword + Suffix</code>, <code>Modifier + Keyword + Suffix</code>, and <code>KeywordSuffix</code>) drawn randomly via <code>crypto.getRandomValues</code>.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      This generator does not check USPTO, EUIPO or local business registries, nor does it check .com or country-code domain availability.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Printing logos before checking trademarks:</strong> Search your local trademark office and domain registrar before spending on branding.</li>
+      <li><strong>Picking hard-to-spell puns:</strong> Say the name aloud and test whether someone can spell it on the first try.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { generateBusinessNames, type IndustryType } from '../tools/business-name-generator/tool';
+
+  const kwIn = document.getElementById('bn-kw') as HTMLInputElement;
+  const indIn = document.getElementById('bn-ind') as HTMLSelectElement;
+  const listEl = document.getElementById('bn-list')!;
+
+  function render() {
+    const names = generateBusinessNames(kwIn.value, indIn.value as IndustryType, 12);
+    listEl.innerHTML = '';
+    for (const name of names) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn btn-secondary btn-sm';
+      btn.textContent = name;
+      btn.addEventListener('click', async () => {
+        await navigator.clipboard.writeText(name);
+        btn.textContent = `${name} (copied)`;
+        setTimeout(() => (btn.textContent = name), 1100);
+      });
+      listEl.appendChild(btn);
+    }
+  }
+
+  render();
+  document.getElementById('bn-gen')!.addEventListener('click', render);
+  indIn.addEventListener('change', render);
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+  .two-col { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+  @media (min-width: 640px) { .two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .bn-grid { display: grid; grid-template-columns: 1fr; gap: 0.6rem; }
+  @media (min-width: 640px) { .bn-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 900px) { .bn-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>

@@ -1,0 +1,203 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'word-counter')!;
+const steps = [
+  'Paste or type your text into the input box.',
+  'Read the word, character, sentence and paragraph counts as they update.',
+  'Check the estimated reading and speaking times below the main numbers.',
+  'Review the top keyword density list or copy the summary.'
+];
+
+const faqs = [
+  {
+    question: 'Does this Word Counter save or upload my text?',
+    answer: 'No. Counting happens inside your browser tab in JavaScript, and your text is never sent to any server. When you close or refresh the page, the text is gone unless you copy it or save it elsewhere.'
+  },
+  {
+    question: 'How does the Word Counter split hyphenated words?',
+    answer: 'The counter splits text on whitespace runs, so a hyphenated compound such as well-known counts as one word. This matches how Microsoft Word and Google Docs count standard prose and keeps essay totals consistent.'
+  },
+  {
+    question: 'How is reading time calculated?',
+    answer: 'Reading time divides the total word count by 225 words per minute, rounded up to the nearest minute. Speaking time uses 130 words per minute, which reflects a steady presentation pace rather than fast conversation.'
+  },
+  {
+    question: 'How many words can I paste at once?',
+    answer: 'You can paste roughly 500,000 words of plain text in a modern desktop browser before typing lag appears. Most essays, reports and book chapters under 100,000 words update in under 20 milliseconds.'
+  },
+  {
+    question: 'Why does keyword density skip short common words?',
+    answer: 'The keyword density panel filters out stop words such as the, and, for and with so your top list highlights actual topic terms rather than grammar glue. You can still see total words including stop words in the main count.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Word Counter"
+  promise="Counts words, characters, sentences, paragraphs and reading time as you type. Your text never leaves this tab."
+  howToHeading="How to count words in a text"
+  steps={steps}
+  limitsHeading="What Word Counter leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="nb-well">
+      <label for="wc-input" class="field-label">Paste or type your text</label>
+      <textarea id="wc-input" rows="8" placeholder="Paste your essay, article or draft here..."></textarea>
+    </div>
+
+    <div class="result-band" aria-live="polite">
+      <div class="stat-grid">
+        <div><span class="muted">Words</span><div class="result-number" id="wc-words">0</div></div>
+        <div><span class="muted">Characters</span><div class="result-number" id="wc-chars">0</div></div>
+        <div><span class="muted">No spaces</span><div class="result-number" id="wc-nospace">0</div></div>
+        <div><span class="muted">Sentences</span><div class="result-number" id="wc-sentences">0</div></div>
+        <div><span class="muted">Paragraphs</span><div class="result-number" id="wc-paragraphs">0</div></div>
+        <div><span class="muted">Read time</span><div class="result-number" id="wc-read">0 min</div></div>
+      </div>
+    </div>
+
+    <div class="nb-well">
+      <h3 style="margin-bottom: 0.5rem;">Top keywords</h3>
+      <div id="wc-keywords" class="muted">Type or paste text to see repeated topic words.</div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="wc-copy">Copy summary</button>
+      <button type="button" class="btn btn-secondary" id="wc-clear">Clear text</button>
+    </div>
+  </div>
+
+  <p slot="answer">
+    Word Counter measures the exact number of words, characters with and without spaces, sentences and paragraphs in any text you paste. It also estimates reading time at 225 words per minute and lists your most frequent topic words, updating in real time inside your browser without uploading your draft.
+  </p>
+
+  <div slot="example">
+    <p><strong>Input:</strong> A 650-word university essay with 38 sentences and 7 paragraphs.</p>
+    <p style="margin-bottom: 0;"><strong>Output:</strong> 650 words, 3,920 characters, 3,275 characters without spaces, 38 sentences, 7 paragraphs, 3 min reading time, 5 min speaking time.</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is a word counter?</h2>
+    <p>
+      A word counter measures text length across words, characters with and without spaces, sentences, paragraphs and reading time. Writers, students and editors use it to hit assignment caps, pace speeches and spot repeated topic terms.
+    </p>
+
+    <h2>Why use QuickTools' Word Counter?</h2>
+    <p>
+      Everything updates locally in your browser tab without uploading unpublished essays or client drafts to a server. You also get reading time, speaking time and a stop-word-filtered keyword density list in one screen.
+    </p>
+
+    <h2>Typical word count benchmarks</h2>
+    <table style="width:100%; border-collapse:collapse; font-size:0.95rem;">
+      <thead>
+        <tr>
+          <th style="text-align:left; padding:0.45rem; border-bottom:2px solid var(--ink);">Format</th>
+          <th style="text-align:left; padding:0.45rem; border-bottom:2px solid var(--ink);">Typical length</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">5-minute speech</td><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">650 words</td></tr>
+        <tr><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">Standard blog post</td><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">800 – 1,500 words</td></tr>
+        <tr><td style="padding:0.45rem;">College application essay</td><td style="padding:0.45rem;">500 – 650 words</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div slot="formula">
+    <h2>How the counts are calculated</h2>
+    <p style="margin-bottom: 0;">
+      Words are whitespace-delimited tokens. Sentences are segments ending in <code>.</code>, <code>!</code>, or <code>?</code>. Paragraphs are blocks separated by a blank line. Reading time uses <code>ceil(words / 225)</code>.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      Abbreviations that end in a period (such as Dr. or U.S.) can inflate the sentence count by one, and footnotes or reference lists count toward the total word count just like body text.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Counting headers and references:</strong> If an assignment limit excludes the bibliography, paste only the main body text.</li>
+      <li><strong>Confusing characters with words:</strong> Social posts and meta tags enforce character limits, so check our <a href="/character-counter/">Character Counter</a> when targeting exact character caps.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { analyzeText } from '../tools/word-counter/tool';
+
+  const input = document.getElementById('wc-input') as HTMLTextAreaElement;
+  const wordsEl = document.getElementById('wc-words')!;
+  const charsEl = document.getElementById('wc-chars')!;
+  const noSpaceEl = document.getElementById('wc-nospace')!;
+  const sentEl = document.getElementById('wc-sentences')!;
+  const paraEl = document.getElementById('wc-paragraphs')!;
+  const readEl = document.getElementById('wc-read')!;
+  const kwEl = document.getElementById('wc-keywords')!;
+
+  let lastSummary = 'Words: 0 | Characters: 0 | Sentences: 0 | Paragraphs: 0';
+
+  function update() {
+    const res = analyzeText(input.value);
+    wordsEl.textContent = String(res.words);
+    charsEl.textContent = String(res.charactersWithSpaces);
+    noSpaceEl.textContent = String(res.charactersWithoutSpaces);
+    sentEl.textContent = String(res.sentences);
+    paraEl.textContent = String(res.paragraphs);
+    readEl.textContent = `${res.readingTimeMinutes} min`;
+
+    if (res.topKeywords.length === 0) {
+      kwEl.textContent = 'Type or paste text to see repeated topic words.';
+    } else {
+      kwEl.innerHTML = res.topKeywords
+        .map((k) => `<span class="chip" style="margin-right:0.35rem;margin-bottom:0.35rem;">${k.word}: ${k.count} (${k.percent}%)</span>`)
+        .join('');
+    }
+
+    lastSummary = `Words: ${res.words} | Characters: ${res.charactersWithSpaces} | Characters (no spaces): ${res.charactersWithoutSpaces} | Sentences: ${res.sentences} | Paragraphs: ${res.paragraphs} | Reading time: ${res.readingTimeMinutes} min`;
+  }
+
+  input.addEventListener('input', update);
+
+  document.getElementById('wc-copy')!.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(lastSummary);
+  });
+
+  document.getElementById('wc-clear')!.addEventListener('click', () => {
+    input.value = '';
+    update();
+    input.focus();
+  });
+</script>
+
+<style>
+  .tool-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 640px) {
+    .stat-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+</style>

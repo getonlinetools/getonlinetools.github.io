@@ -1,0 +1,143 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'uuid-generator')!;
+const steps = [
+  'Enter how many version 4 UUIDs you need (1 to 500).',
+  'Toggle Uppercase if your database or schema expects capital hex letters.',
+  'Click Generate UUIDs.',
+  'Click Copy all to copy the list one per line.'
+];
+
+const faqs = [
+  {
+    question: 'What is a version 4 UUID?',
+    answer: 'A version 4 UUID is a 128-bit universally unique identifier generated from random bits, formatted as 32 hexadecimal digits in five hyphenated groups (8-4-4-4-12), such as 550e8400-e29b-41d4-a716-446655440000.'
+  },
+  {
+    question: 'How does UUID Generator guarantee randomness?',
+    answer: 'It calls the browser native crypto.randomUUID() API, which uses the operating system cryptographic random number generator rather than Math.random().'
+  },
+  {
+    question: 'How many UUIDs can I generate in one batch?',
+    answer: 'You can generate between 1 and 500 version 4 UUIDs in a single click and copy the entire newline-separated list at once.'
+  },
+  {
+    question: 'Are generated UUIDs logged or stored?',
+    answer: 'No. Every UUID is created in memory inside your browser tab and never leaves your device.'
+  },
+  {
+    question: 'Can two generated v4 UUIDs ever collide?',
+    answer: 'With 122 random bits per UUID, the probability of a collision is astronomically small: you would need to generate roughly 2.71 quintillion UUIDs to have a 50% chance of one duplicate.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="UUID Generator"
+  promise="Generate single or bulk version 4 UUIDs using crypto.randomUUID() in your browser, ready to copy in one click."
+  howToHeading="How to generate v4 UUIDs"
+  steps={steps}
+  limitsHeading="What UUID Generator leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="nb-well two-col">
+      <div>
+        <label for="uu-count" class="field-label">Quantity (1 to 500)</label>
+        <input id="uu-count" type="number" min="1" max="500" value="5" />
+      </div>
+      <div style="display:flex; align-items:flex-end;">
+        <label class="chk"><input type="checkbox" id="uu-upper" /> <span>Uppercase</span></label>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="uu-gen">Generate UUIDs</button>
+      <button type="button" class="btn btn-secondary" id="uu-copy">Copy all</button>
+    </div>
+
+    <div class="result-band" aria-live="polite">
+      <pre id="uu-out" class="uu-out"></pre>
+    </div>
+  </div>
+
+  <p slot="answer">
+    UUID Generator creates single or bulk RFC 4122 version 4 UUIDs directly in your browser using <code>crypto.randomUUID()</code>. Pick between 1 and 500 identifiers, toggle lowercase or uppercase formatting, and copy the full list in one click with zero server logging.
+  </p>
+
+  <div slot="example">
+    <p><strong>Input:</strong> Quantity <code>3</code>, lowercase.</p>
+    <pre class="mono" style="margin:0;">{`3b9c7e2a-4f10-4b88-9c3d-1a2b3c4d5e6f\n8f14e45f-eaab-4c11-a210-9f8e7d6c5b4a\nc2a1b3d4-0987-4654-b321-0123456789ab`}</pre>
+  </div>
+
+  <div slot="guide">
+    <h2>What is a version 4 UUID?</h2>
+    <p>
+      A Universally Unique Identifier (UUID v4) is a 128-bit random identifier formatted as 32 hex digits in five hyphenated groups. Distributed services generate v4 UUIDs independently without needing a central database counter to avoid ID collisions.
+    </p>
+
+    <h2>Why use QuickTools' UUID Generator?</h2>
+    <p>
+      QuickTools calls your browser's native <code>crypto.randomUUID()</code>, lets you generate up to 500 IDs in one batch, supports uppercase or lowercase hex, and copies the whole list in one click.
+    </p>
+
+    <h2>Practical use cases</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Database seed data:</strong> Generate 50 unique primary keys for SQL or JSON fixtures.</li>
+      <li><strong>API correlation &amp; test IDs:</strong> Create fresh request IDs without opening a terminal.</li>
+    </ul>
+  </div>
+
+  <div slot="formula">
+    <h2>RFC 4122 v4 layout</h2>
+    <p style="margin-bottom: 0;">
+      Out of 128 bits, 4 bits mark version <code>4</code> and 2 bits mark the RFC 4122 variant, leaving 122 cryptographically random bits per identifier.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      This generator produces random v4 UUIDs only; time-ordered v7 UUIDs and namespace-hashed v5 UUIDs are not included.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Sorting database rows by v4 UUID:</strong> Random v4 UUIDs are not chronological; store a separate timestamp column if you need time ordering.</li>
+      <li><strong>Expecting sequential IDs:</strong> Every v4 UUID is independent and will not increment like 1, 2, 3.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { generateUuidList } from '../tools/uuid-generator/tool';
+
+  const countIn = document.getElementById('uu-count') as HTMLInputElement;
+  const upperIn = document.getElementById('uu-upper') as HTMLInputElement;
+  const outEl = document.getElementById('uu-out')!;
+
+  function run() {
+    outEl.textContent = generateUuidList(Number(countIn.value), upperIn.checked).join('\n');
+  }
+
+  run();
+  document.getElementById('uu-gen')!.addEventListener('click', run);
+  upperIn.addEventListener('change', run);
+  document.getElementById('uu-copy')!.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(outEl.textContent || '');
+  });
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+  .two-col { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+  @media (min-width: 640px) { .two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .chk { display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 600; min-height: 44px; }
+  .chk input { width: 20px; height: 20px; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .uu-out { margin: 0; font-family: var(--font-mono); white-space: pre-wrap; max-height: 280px; overflow: auto; }
+</style>

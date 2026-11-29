@@ -1,0 +1,20 @@
+---
+interface Props {
+  pose: 'front' | 'waving' | 'working' | 'thinking' | 'celebrating' | 'sleeping' | 'magnifier';
+  size?: number;
+  alt?: string;
+  class?: string;
+}
+
+const { pose, size = 72, alt = '', class: className = '' } = Astro.props;
+---
+
+<img
+  src={`/mascot/pip-${pose}.svg`}
+  width={size}
+  height={size}
+  alt={alt}
+  class={className}
+  loading="eager"
+  decoding="async"
+/>

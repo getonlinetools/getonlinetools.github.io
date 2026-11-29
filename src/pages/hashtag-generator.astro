@@ -1,0 +1,155 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'hashtag-generator')!;
+const steps = [
+  'Enter a topic or keyword (for example, home baking or trail running).',
+  'Review the Core, Niche and Community hashtag groups.',
+  'Click Copy set next to any group, or Copy all 15 hashtags.',
+  'Paste the tags into your Instagram, TikTok or X draft.'
+];
+
+const faqs = [
+  {
+    question: 'Do hashtags guarantee more reach or views?',
+    answer: 'No. Social platforms rank posts mainly by watch time, saves and relevance; hashtags simply label your topic for search and category feeds. This tool builds clean tag sets without making reach or growth claims.'
+  },
+  {
+    question: 'How many hashtags should I use per post?',
+    answer: 'Most platforms work cleanly with 3 to 8 focused hashtags that directly describe the post topic rather than stuffing 30 unrelated tags.'
+  },
+  {
+    question: 'Why are the tags grouped into Core, Niche and Community?',
+    answer: 'Grouping lets you pick a mix of broad topic tags (#homebaking), specific format tags (#homebakingTips) and community tags (#homebakingCommunity) in one tap.'
+  },
+  {
+    question: 'Does Hashtag Generator query Instagram or TikTok APIs?',
+    answer: 'No. Hashtag sets are built locally in your browser from your keyword without calling external social APIs.'
+  },
+  {
+    question: 'Are my post topics saved anywhere?',
+    answer: 'No. Everything runs inside your browser tab.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Hashtag Generator"
+  promise="Build copy-ready Core, Niche and Community hashtag sets from any topic in your browser. No reach promises, just clean tags."
+  howToHeading="How to generate hashtag sets"
+  steps={steps}
+  limitsHeading="What Hashtag Generator leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="nb-well">
+      <label for="ht-topic" class="field-label">Post topic or keyword</label>
+      <input id="ht-topic" type="text" value="home baking" placeholder="Enter a topic..." />
+    </div>
+
+    <div class="result-band tool-stack" aria-live="polite">
+      <div>
+        <div class="set-head"><strong>Core tags</strong> <button type="button" class="btn btn-secondary btn-sm" data-copy="ht-core">Copy set</button></div>
+        <div id="ht-core" class="mono"></div>
+      </div>
+      <div>
+        <div class="set-head"><strong>Niche tags</strong> <button type="button" class="btn btn-secondary btn-sm" data-copy="ht-niche">Copy set</button></div>
+        <div id="ht-niche" class="mono"></div>
+      </div>
+      <div>
+        <div class="set-head"><strong>Community tags</strong> <button type="button" class="btn btn-secondary btn-sm" data-copy="ht-comm">Copy set</button></div>
+        <div id="ht-comm" class="mono"></div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="ht-copy-all">Copy all 15 hashtags</button>
+    </div>
+  </div>
+
+  <p slot="answer">
+    Hashtag Generator turns any keyword or multi-word topic into 15 formatted hashtags grouped into Core, Niche and Community sets. Copy an individual 5-tag group or all 15 tags in one tap inside your browser, with zero external API tracking or inflated reach claims.
+  </p>
+
+  <div slot="example">
+    <p><strong>Topic:</strong> <code>home baking</code></p>
+    <p style="margin-bottom: 0;"><strong>Core:</strong> <code>#homebaking #home #HomeBaking #homebakingTips #homebakingGuide</code></p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is a hashtag generator?</h2>
+    <p>
+      A hashtag generator turns a plain-English topic into properly joined, clickable hashtags grouped by breadth so you can paste clean tags into social captions without typing CamelCase or stripping spaces manually.
+    </p>
+
+    <h2>Why use QuickTools' Hashtag Generator?</h2>
+    <p>
+      QuickTools groups 15 tags into Core, Niche and Community sets with one-tap copy per group, makes zero inflated promises about viral reach, and runs locally in your browser without tracking your content calendar.
+    </p>
+
+    <h2>Practical use cases</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Product &amp; tutorial posts:</strong> Copy the 5-tag Core set for clean, focused topic labelling.</li>
+      <li><strong>Series &amp; community posts:</strong> Mix Niche and Community tags for recurring weekly content.</li>
+    </ul>
+  </div>
+
+  <div slot="formula">
+    <h2>Tag formatting rules</h2>
+    <p style="margin-bottom: 0;">
+      Spaces and punctuation are stripped so multi-word topics stay valid clickable hashtags (such as <code>#homebaking</code> and CamelCase <code>#HomeBaking</code>).
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      Does not pull live post counts or banned-tag lists from Instagram, TikTok or X; check platform rules if a tag is restricted.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Putting spaces inside a hashtag:</strong> <code>#home baking</code> tags only <code>#home</code>; keep words joined.</li>
+      <li><strong>Pasting 30 generic tags:</strong> Stick to 5 to 10 tags that actually match your photo or video.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { generateHashtagSets } from '../tools/hashtag-generator/tool';
+
+  const topicIn = document.getElementById('ht-topic') as HTMLInputElement;
+  const coreEl = document.getElementById('ht-core')!;
+  const nicheEl = document.getElementById('ht-niche')!;
+  const commEl = document.getElementById('ht-comm')!;
+
+  function update() {
+    const sets = generateHashtagSets(topicIn.value);
+    coreEl.textContent = sets.core.join(' ');
+    nicheEl.textContent = sets.niche.join(' ');
+    commEl.textContent = sets.community.join(' ');
+  }
+
+  update();
+  topicIn.addEventListener('input', update);
+
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const target = document.getElementById(btn.dataset.copy || '');
+      await navigator.clipboard.writeText(target?.textContent || '');
+    });
+  });
+
+  document.getElementById('ht-copy-all')!.addEventListener('click', async () => {
+    const all = [coreEl.textContent, nicheEl.textContent, commEl.textContent].filter(Boolean).join(' ');
+    await navigator.clipboard.writeText(all);
+  });
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+  .set-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem; }
+</style>

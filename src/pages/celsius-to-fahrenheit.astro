@@ -1,0 +1,177 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+import { COMMON_TEMPS } from '../tools/celsius-to-fahrenheit/tool';
+
+const tool = tools.find((t) => t.slug === 'celsius-to-fahrenheit')!;
+const steps = [
+  'Enter a temperature in either the Celsius (°C) or Fahrenheit (°F) box.',
+  'Read the converted temperature in the opposite box as you type.',
+  'Check the common weather, body and oven reference table below.',
+  'Click Copy result to copy the conversion.'
+];
+
+const faqs = [
+  {
+    question: 'What is the exact formula to convert Celsius to Fahrenheit?',
+    answer: 'Multiply the Celsius temperature by 9/5 (or 1.8) and add 32. For example, 20°C times 1.8 is 36, plus 32 equals 68°F.'
+  },
+  {
+    question: 'How do I convert Fahrenheit back to Celsius?',
+    answer: 'Subtract 32 from the Fahrenheit temperature and multiply the result by 5/9. For example, 98.6°F minus 32 is 66.6, and 66.6 times 5/9 equals 37°C.'
+  },
+  {
+    question: 'At what temperature are Celsius and Fahrenheit equal?',
+    answer: 'Celsius and Fahrenheit meet at -40 degrees, meaning -40°C is the exact same temperature as -40°F.'
+  },
+  {
+    question: 'What is 180°C in Fahrenheit for baking recipes?',
+    answer: '180°C equals 356°F, which is typically rounded to 350°F (Gas Mark 4) in US recipes for standard conventional ovens.'
+  },
+  {
+    question: 'Does this converter also support Kelvin?',
+    answer: 'This page focuses on Celsius and Fahrenheit. To convert to or from Kelvin as well, open our Universal Unit Converter under Temperature.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Celsius to Fahrenheit Converter"
+  promise="Convert °C to °F and °F to °C as you type, with a quick chart for weather, body and oven temperatures."
+  howToHeading="How to convert Celsius and Fahrenheit"
+  steps={steps}
+  limitsHeading="What Celsius to Fahrenheit Converter leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="nb-well two-col">
+      <div>
+        <label for="cf-c" class="field-label">Celsius (°C)</label>
+        <input id="cf-c" type="number" step="any" value="20" />
+      </div>
+      <div>
+        <label for="cf-f" class="field-label">Fahrenheit (°F)</label>
+        <input id="cf-f" type="number" step="any" value="68" />
+      </div>
+    </div>
+
+    <div class="result-band" aria-live="polite">
+      <div class="muted">Conversion</div>
+      <div class="result-number" id="cf-out">20 °C = 68 °F</div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="cf-copy">Copy result</button>
+    </div>
+
+    <div class="nb-well">
+      <h3>Common temperature chart</h3>
+      <div class="table-wrap">
+        <table class="conv-table">
+          <thead>
+            <tr><th>Reference</th><th>Celsius (°C)</th><th>Fahrenheit (°F)</th></tr>
+          </thead>
+          <tbody>
+            {COMMON_TEMPS.map((row) => (
+              <tr><td>{row.label}</td><td>{row.c} °C</td><td>{row.f} °F</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <p slot="answer">
+    Celsius to Fahrenheit Converter translates temperatures between °C and °F in both directions as you type. It uses the exact 9/5 ratio and 32-degree offset, and includes a reference chart for freezing, room temperature, normal body temperature and standard baking ovens.
+  </p>
+
+  <div slot="example">
+    <p><strong>Weather:</strong> <code>25 °C</code> = <code>(25 * 1.8) + 32 = 77 °F</code>.</p>
+    <p style="margin-bottom: 0;"><strong>Oven:</strong> <code>350 °F</code> = <code>(350 - 32) * 5 / 9 = 176.67 °C</code>.</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is Celsius vs Fahrenheit?</h2>
+    <p>
+      Celsius sets water freezing at 0° and boiling at 100° at standard atmospheric pressure, whereas Fahrenheit sets freezing at 32° and boiling at 212°. Because each Celsius degree spans 1.8 Fahrenheit degrees, mental estimates drift quickly at oven and body temperatures.
+    </p>
+
+    <h2>Why use QuickTools' Celsius to Fahrenheit Converter?</h2>
+    <p>
+      Both input fields convert in either direction as you type, support negative temperatures down to absolute zero, and pair with a 10-point weather, fever and baking reference chart right in the tool panel.
+    </p>
+
+    <h2>Practical use cases</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>International recipes:</strong> Convert US 350°F or 425°F oven settings to °C without rounding errors.</li>
+      <li><strong>Fever &amp; thermometer checks:</strong> Verify whether 100.4°F matches 38°C on a metric thermometer.</li>
+    </ul>
+  </div>
+
+  <div slot="formula">
+    <h2>Conversion formulas</h2>
+    <p style="margin-bottom: 0;">
+      <code>°F = (°C * 9 / 5) + 32</code> and <code>°C = (°F - 32) * 5 / 9</code>. For Kelvin or other units, visit the <a href="/unit-converter/">Universal Unit Converter</a>.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      Values round to two decimal places for readability. Fan-assisted (convection) ovens often cook about 20°C cooler than conventional oven temperatures listed in standard charts.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Doubling Celsius and adding 30:</strong> That shortcut works near room temperature but drifts by over 10 degrees at baking temperatures.</li>
+      <li><strong>Subtracting 32 in the wrong order:</strong> Always subtract 32 before multiplying by 5/9 when converting Fahrenheit to Celsius.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { celsiusToFahrenheit, fahrenheitToCelsius } from '../tools/celsius-to-fahrenheit/tool';
+
+  const cIn = document.getElementById('cf-c') as HTMLInputElement;
+  const fIn = document.getElementById('cf-f') as HTMLInputElement;
+  const outEl = document.getElementById('cf-out')!;
+
+  cIn.addEventListener('input', () => {
+    const c = Number(cIn.value);
+    if (!Number.isFinite(c) || cIn.value === '') {
+      fIn.value = '';
+      outEl.textContent = 'Enter a temperature';
+      return;
+    }
+    const f = celsiusToFahrenheit(c);
+    fIn.value = String(f);
+    outEl.textContent = `${c} °C = ${f} °F`;
+  });
+
+  fIn.addEventListener('input', () => {
+    const f = Number(fIn.value);
+    if (!Number.isFinite(f) || fIn.value === '') {
+      cIn.value = '';
+      outEl.textContent = 'Enter a temperature';
+      return;
+    }
+    const c = fahrenheitToCelsius(f);
+    cIn.value = String(c);
+    outEl.textContent = `${f} °F = ${c} °C`;
+  });
+
+  document.getElementById('cf-copy')!.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(outEl.textContent || '');
+  });
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+  .two-col { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+  @media (min-width: 640px) { .two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .table-wrap { overflow-x: auto; }
+  .conv-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+  .conv-table th, .conv-table td { text-align: left; padding: 0.45rem 0.65rem; border-bottom: 1.5px solid var(--ink); }
+</style>

@@ -1,0 +1,179 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'discount-calculator')!;
+const steps = [
+  'Enter the original ticket price.',
+  'Enter the primary discount percentage.',
+  'Optionally add an extra stacked discount (for example, an extra 10% coupon) and a sales tax rate.',
+  'Read your final price and total amount saved.'
+];
+
+const faqs = [
+  {
+    question: 'Why is 25% off plus an extra 10% off not 35% off?',
+    answer: 'Retailers apply stacked discounts sequentially, not additively. The second discount applies to the already-reduced price, so 25% off 120 leaves 90, and an extra 10% off 90 takes off 9 to reach 81, which is a 32.5% total reduction.'
+  },
+  {
+    question: 'Is sales tax calculated before or after the discount?',
+    answer: 'In most retail jurisdictions, sales tax applies to the discounted sale price you actually pay at the register, so this calculator adds optional sales tax after both discounts.'
+  },
+  {
+    question: 'Can I use this for a single discount without tax?',
+    answer: 'Yes. Leave Extra discount and Sales tax at 0 to calculate a single percentage markdown.'
+  },
+  {
+    question: 'How does Discount Calculator round prices?',
+    answer: 'Each discount step and tax calculation rounds half-up to the nearest cent (two decimal places).'
+  },
+  {
+    question: 'Are my prices or shopping totals stored?',
+    answer: 'No. Calculations run inside your browser tab and nothing is saved or sent.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Discount Calculator"
+  promise="Work out the sale price after percentage markdowns, stacked coupons and optional sales tax."
+  ymylGap="Checkouts may apply manufacturer coupons before tax or round individual line items differently."
+  howToHeading="How to calculate a sale price"
+  steps={steps}
+  limitsHeading="What Discount Calculator leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="nb-well grid-four">
+      <div>
+        <label for="dc-price" class="field-label">Original price</label>
+        <input id="dc-price" type="number" min="0" step="0.01" value="120" />
+      </div>
+      <div>
+        <label for="dc-d1" class="field-label">Discount (%)</label>
+        <input id="dc-d1" type="number" min="0" max="100" step="0.5" value="25" />
+      </div>
+      <div>
+        <label for="dc-d2" class="field-label">Extra % off</label>
+        <input id="dc-d2" type="number" min="0" max="100" step="0.5" value="10" />
+      </div>
+      <div>
+        <label for="dc-tax" class="field-label">Sales tax (%)</label>
+        <input id="dc-tax" type="number" min="0" max="100" step="0.1" value="0" />
+      </div>
+    </div>
+
+    <div class="result-band" id="dc-band" aria-live="polite">
+      <div class="three-col">
+        <div><span class="muted">Final price</span><div class="result-number" id="dc-final">81.00</div></div>
+        <div><span class="muted">You save</span><div class="result-number" id="dc-saved">39.00</div></div>
+        <div><span class="muted">Tax added</span><div class="result-number" id="dc-tax-amt">0.00</div></div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="dc-copy">Copy result</button>
+    </div>
+  </div>
+
+  <p slot="answer">
+    Discount Calculator finds the final sale price and total savings from an original price, a primary percentage discount, an optional stacked extra discount and optional sales tax. Stacked discounts are applied sequentially rather than added together, matching how store registers calculate final totals.
+  </p>
+
+  <div slot="example">
+    <p><strong>Input:</strong> Original price 120.00 with 25% off plus an extra 10% off and 0% tax.</p>
+    <p><strong>Step 1 (25% off):</strong> <code>120.00 * 0.75 = 90.00</code>.</p>
+    <p style="margin-bottom: 0;"><strong>Step 2 (Extra 10% off):</strong> <code>90.00 * 0.90 = 81.00</code>, saving <code>39.00</code> (32.5% total discount).</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is a stacked discount calculator?</h2>
+    <p>
+      Stores often advertise clearance markdowns alongside an extra promo code (for example, "25% off + extra 10% at checkout"). Because the second percentage applies to the already-reduced price rather than the original tag, sequential discounts save less than adding the two percentages together.
+    </p>
+
+    <h2>Why use QuickTools' Discount Calculator?</h2>
+    <p>
+      This calculator models both sequential markdowns and post-discount sales tax in one view using cent-safe rounding, so you know the exact checkout total before standing in line.
+    </p>
+
+    <h2>Practical use cases</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Clearance + coupon stacking:</strong> Verify the true combined markdown on seasonal sales.</li>
+      <li><strong>Checkout budgeting with sales tax:</strong> Add local sales tax after discounts to see the final receipt total.</li>
+      <li><strong>Comparing BOGO vs % off:</strong> Compare a 50% second-item discount (25% effective off two equal items) against a flat 30% sale.</li>
+    </ul>
+  </div>
+
+  <div slot="formula">
+    <h2>Stacked discount formula</h2>
+    <p style="margin-bottom: 0;">
+      <code>Sale = Price * (1 - d1/100) * (1 - d2/100)</code>, then <code>Final = Sale * (1 + tax/100)</code>, matching standard <a href="https://www.nist.gov/pml/owm/metric-si/unit-conversion" rel="noopener noreferrer">retail pricing arithmetic</a>.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      This calculator handles percentage markdowns and does not model fixed-dollar coupons (such as $15 off $75) or manufacturer rebates taxed at full price.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Adding stacked percentages together:</strong> 20% + 20% off sequentially is 36% off total, not 40% off.</li>
+      <li><strong>Applying tax before the discount:</strong> Set Sales tax to 0% if you only want to compare pre-tax store tags.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { calculateDiscount } from '../tools/discount-calculator/tool';
+
+  const priceIn = document.getElementById('dc-price') as HTMLInputElement;
+  const d1In = document.getElementById('dc-d1') as HTMLInputElement;
+  const d2In = document.getElementById('dc-d2') as HTMLInputElement;
+  const taxIn = document.getElementById('dc-tax') as HTMLInputElement;
+  const band = document.getElementById('dc-band')!;
+  const finalEl = document.getElementById('dc-final')!;
+  const savedEl = document.getElementById('dc-saved')!;
+  const taxEl = document.getElementById('dc-tax-amt')!;
+  const fmt = (n: number) => n.toFixed(2);
+  let lastCopy = '';
+
+  function update() {
+    const res = calculateDiscount(Number(priceIn.value), Number(d1In.value), Number(d2In.value), Number(taxIn.value));
+    if (!res.ok) {
+      band.classList.add('is-error');
+      finalEl.textContent = res.error;
+      savedEl.textContent = '-';
+      taxEl.textContent = '-';
+      lastCopy = res.error;
+      return;
+    }
+    band.classList.remove('is-error');
+    finalEl.textContent = fmt(res.finalPrice);
+    savedEl.textContent = fmt(res.totalSaved);
+    taxEl.textContent = fmt(res.taxAmount);
+    lastCopy = `Final price: ${fmt(res.finalPrice)} | Saved: ${fmt(res.totalSaved)}`;
+  }
+
+  update();
+  [priceIn, d1In, d2In, taxIn].forEach((el) => el.addEventListener('input', update));
+  document.getElementById('dc-copy')!.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(lastCopy);
+  });
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+  .grid-four, .three-col { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+  @media (min-width: 640px) {
+    .grid-four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .three-col { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (min-width: 900px) {
+    .grid-four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+</style>

@@ -1,0 +1,90 @@
+# QuickTools
+
+> Free browser-based online tools at https://getonlinetools.github.io/.
+> Every tool runs locally in the visitor's browser with no sign-up and no file uploads.
+> Flat tool URLs: https://getonlinetools.github.io/<tool-slug>/
+
+## Categories
+- [Text Tools](https://getonlinetools.github.io/text-tools/): Count words, clean up casing, find and replace text, or keep quick notes in your browser.
+- [Files & Images](https://getonlinetools.github.io/file-tools/): Work with PDFs, images, icons, colours and short video clips without uploading files.
+- [Money Calculators](https://getonlinetools.github.io/money-calculators/): Work out loan EMIs, percentages, tips, discounts, taxes, mortgages and savings goals.
+- [Health, Date & Time](https://getonlinetools.github.io/date-time-calculators/): Check BMI and daily calories, count days between dates, convert time zones or run a timer.
+- [Converters](https://getonlinetools.github.io/converters/): Convert units, temperatures, weights, distances, cooking cups, numbers and binary text.
+- [Generators & Fun](https://getonlinetools.github.io/generators/): Format JSON, generate strong passwords, build QR codes, roll dice or spin a name wheel.
+
+## Tools
+
+### Text Tools
+- [Online Notepad](https://getonlinetools.github.io/online-notepad/): Write notes in your browser with auto-save, dark mode and export to .txt. No sign-up, no download, and your notes never leave your device.
+- [Word Counter](https://getonlinetools.github.io/word-counter/): Count words, characters, sentences and reading time as you type. Paste any text and get the count instantly. Free, no sign-up, nothing uploaded.
+- [Character Counter](https://getonlinetools.github.io/character-counter/): Count characters with and without spaces, plus word and line counts. Built for essays, posts and meta tags. Free and instant, in your browser.
+- [Case Converter](https://getonlinetools.github.io/case-converter/): Convert text between uppercase, lowercase, Title Case, sentence case and more, then copy it in one click. Free, no sign-up, works as you type.
+- [Find & Replace Online](https://getonlinetools.github.io/find-and-replace/): Find and replace words or phrases in any text, with match case and whole-word options. See the replacement count before you copy. Free, in-browser.
+- [Lorem Ipsum Generator](https://getonlinetools.github.io/lorem-ipsum-generator/): Generate lorem ipsum placeholder text by paragraph, sentence or word count, and copy or download it instantly. Free, no sign-up.
+- [Sentence / Paragraph Counter](https://getonlinetools.github.io/sentence-counter/): Count sentences, paragraphs, words and characters in any text. Useful for essays, speeches and readability checks. Free and instant.
+
+### Files & Images
+- [Compress PDF](https://getonlinetools.github.io/compress-pdf/): Shrink a PDF in your browser without uploading it to a server. Your file stays on your device from start to finish. Free, no sign-up.
+- [JPG to PDF](https://getonlinetools.github.io/jpg-to-pdf/): Turn JPG and PNG images into one PDF, with page size, orientation and margin controls. Files never leave your device. Free, no sign-up.
+- [PDF to JPG](https://getonlinetools.github.io/pdf-to-jpg/): Convert each page of a PDF into a JPG image at the quality you pick, then download pages one by one or as a zip. No upload, no sign-up.
+- [Rotate PDF](https://getonlinetools.github.io/rotate-pdf/): Rotate single pages or a whole PDF and save the fixed file. Preview every page before you save. Your PDF never leaves your device.
+- [Color Picker From Image](https://getonlinetools.github.io/color-picker-from-image/): Upload an image and click any point to get its HEX, RGB and HSL colour codes, plus the image's main palette. The image stays in your browser.
+- [Favicon Generator](https://getonlinetools.github.io/favicon-generator/): Turn an image or letter into a full favicon set: ICO, PNG sizes and Apple touch icon, plus the HTML to install them. Free, no sign-up.
+- [YouTube Thumbnail Downloader](https://getonlinetools.github.io/youtube-thumbnail-downloader/): Paste a YouTube link and download its thumbnail in full HD, HD or SD, whichever sizes the video actually has. Free, no sign-up.
+- [GIF Maker From Video](https://getonlinetools.github.io/gif-maker/): Trim a short video clip, set the width and frame rate, and export a GIF. Processing happens in your browser; large files get a warning first.
+
+### Money Calculators
+- [Percentage Calculator](https://getonlinetools.github.io/percentage-calculator/): Work out percentages three ways: X% of a number, one number as a % of another, and percentage increase or decrease. Free and instant.
+- [EMI / Loan Calculator](https://getonlinetools.github.io/loan-calculator/): Calculate your monthly loan payment (EMI), total interest and full repayment schedule for any loan amount, rate and term. Free, no sign-up.
+- [Mortgage Calculator](https://getonlinetools.github.io/mortgage-calculator/): Estimate your monthly mortgage payment with principal, interest and optional tax and insurance, broken down month by month. Free.
+- [Compound Interest Calculator](https://getonlinetools.github.io/compound-interest-calculator/): See how savings or investments grow with compound interest, regular deposits and a year-by-year table. Free, no sign-up.
+- [Salary to Hourly Converter](https://getonlinetools.github.io/salary-to-hourly-calculator/): Convert an annual, monthly or weekly salary into an hourly rate, or turn an hourly wage into a salary. Hours and weeks are editable.
+- [Tip Calculator](https://getonlinetools.github.io/tip-calculator/): Enter the bill, pick a tip percentage and split it between any number of people. See each person's share in one tap. Free and instant.
+- [Discount / Sale Price Calculator](https://getonlinetools.github.io/discount-calculator/): Work out the price after a percentage discount, stacked discounts and tax. See exactly what you save. Free, no sign-up.
+- [GST / VAT / Sales Tax Calculator](https://getonlinetools.github.io/tax-calculator/): Add tax to a net price or strip it out of a gross price for GST, VAT or sales tax, at any rate you set. Country presets included. Free.
+- [Savings Goal / Retirement Calculator](https://getonlinetools.github.io/savings-goal-calculator/): Find the monthly deposit that reaches your savings goal by your target date, with interest included, or see when a deposit reaches a goal.
+- [Break-Even Calculator](https://getonlinetools.github.io/break-even-calculator/): Enter fixed costs, price and variable cost per unit to find how many units you must sell to break even, in units and in revenue. Free.
+
+### Health, Date & Time
+- [BMI Calculator](https://getonlinetools.github.io/bmi-calculator/): Calculate your body mass index from height and weight and see the WHO band it falls in. Metric and imperial. An estimate, not a diagnosis.
+- [Calorie / TDEE Calculator](https://getonlinetools.github.io/calorie-calculator/): Estimate your daily calorie needs with the Mifflin-St Jeor equation and your activity level, with maintenance, cut and bulk ranges. Free.
+- [Pregnancy Due Date Calculator](https://getonlinetools.github.io/due-date-calculator/): Estimate a pregnancy due date from the first day of the last period, with cycle-length adjustment and key milestone dates. Free.
+- [Ovulation Calculator](https://getonlinetools.github.io/ovulation-calculator/): Estimate ovulation day and the fertile window from your last period and cycle length, shown as a range because cycles vary. Free.
+- [Age Calculator](https://getonlinetools.github.io/age-calculator/): Work out an exact age from a date of birth: years, months, days, total days lived and the countdown to the next birthday. Free and instant.
+- [Date Difference Calculator](https://getonlinetools.github.io/date-difference-calculator/): Count the days, weeks and months between two dates, with an option to include the end date. Useful for deadlines, ages and contracts.
+- [Days Until / Countdown Creator](https://getonlinetools.github.io/days-until-calculator/): Count the days, weeks and hours until a date you pick, with presets for Christmas, New Year and other big days. Free, no sign-up.
+- [Time Zone Converter](https://getonlinetools.github.io/time-zone-converter/): Convert a time between cities and time zones with daylight saving handled correctly, and see the difference in hours at a glance. Free.
+- [Online Timer / Stopwatch](https://getonlinetools.github.io/online-timer/): Set a countdown timer with an alarm, or switch to the stopwatch with laps. Works full-screen, no download, no sign-up. Free.
+- [Pomodoro Timer](https://getonlinetools.github.io/pomodoro-timer/): Run 25-minute focus sessions with 5-minute breaks, custom lengths and a session tracker. Sound is off until you turn it on. Free.
+
+### Converters
+- [Universal Unit Converter](https://getonlinetools.github.io/unit-converter/): Convert length, weight, temperature, volume, area, speed and data units in one place, both directions as you type. Free, no sign-up.
+- [Celsius to Fahrenheit Converter](https://getonlinetools.github.io/celsius-to-fahrenheit/): Convert °C to °F and back instantly, with a table of common temperatures for weather, cooking and body temperature. Free.
+- [Kg to Lbs Converter](https://getonlinetools.github.io/kg-to-lbs/): Convert kilograms to pounds and back, with a 40–120 kg table for gym and health use. Stone and pounds shown too. Free and instant.
+- [Miles to Km Converter](https://getonlinetools.github.io/miles-to-km/): Convert miles to kilometres and back, with 5K, 10K, half-marathon and marathon distances worked out for you. Free, no sign-up.
+- [Number to Words Converter](https://getonlinetools.github.io/number-to-words/): Turn numbers into words for cheques, invoices and forms, with a currency mode that writes amounts in dollars or rupees. Free.
+- [Roman Numeral Converter](https://getonlinetools.github.io/roman-numeral-converter/): Convert numbers 1–3999 into Roman numerals, or turn Roman numerals back into numbers, with year examples. Free and instant.
+- [Binary to Text Converter](https://getonlinetools.github.io/binary-converter/): Convert text into binary or hex, and binary or hex back into readable text, in one tool. Copy any result in one click. Free.
+- [Cooking Measurement Converter](https://getonlinetools.github.io/cooking-converter/): Convert cups to grams and back using the right weight for each ingredient, because a cup of flour and a cup of sugar differ. Free.
+- [Time Duration Converter](https://getonlinetools.github.io/time-duration-converter/): Convert between seconds, minutes, hours and days, or add and subtract two durations. Built for payroll, editing and lab work. Free.
+
+### Generators & Fun
+- [JSON Formatter / Validator](https://getonlinetools.github.io/json-formatter/): Paste JSON to format or minify it, with invalid lines flagged and the error named. Runs in your browser; your data goes nowhere. Free.
+- [Base64 Encoder / Decoder](https://getonlinetools.github.io/base64-encoder-decoder/): Encode text or a file to Base64, or decode Base64 back, with a URL-safe option. Everything happens in your browser tab. Free.
+- [URL Encoder / Decoder](https://getonlinetools.github.io/url-encoder-decoder/): Encode or decode URLs and query strings, with a plain note on the difference between full-URL and component encoding. Free, instant.
+- [Password Generator](https://getonlinetools.github.io/password-generator/): Generate strong random passwords with the length and symbols you pick, using browser cryptography. Nothing is stored or sent. Free.
+- [UUID Generator](https://getonlinetools.github.io/uuid-generator/): Generate one UUID or a bulk list of version 4 UUIDs and copy them all at once. Formed in your browser, never stored. Free.
+- [Hash Generator (MD5 / SHA)](https://getonlinetools.github.io/hash-generator/): Hash text or a file with SHA-256, SHA-512, SHA-1 or MD5 and compare hashes. Runs locally in your browser; files are never uploaded.
+- [Random Number Generator](https://getonlinetools.github.io/random-number-generator/): Generate random numbers in any range, with a no-duplicates option and as many results as you need, using crypto-grade randomness. Free.
+- [Dice Roller / Coin Flip](https://getonlinetools.github.io/dice-roller/): Roll any dice from d4 to d100, roll several at once with totals, or flip a coin. Fair random results from browser cryptography. Free.
+- [Username Generator](https://getonlinetools.github.io/username-generator/): Generate username ideas by style: gaming, cool, aesthetic or professional, then save the ones you like. Availability is not checked. Free.
+- [Online Whiteboard / Drawing Pad](https://getonlinetools.github.io/online-whiteboard/): Draw on a blank board with pen, shapes and colours, then export your sketch as a PNG. No sign-up, and the board lives in your tab. Free.
+- [Typing Speed Test](https://getonlinetools.github.io/typing-speed-test/): Take a 30, 60 or 120-second typing test and get your words per minute, accuracy and the characters you missed. Free, no sign-up.
+- [QR Code Generator](https://getonlinetools.github.io/qr-code-generator/): Make a QR code for a link, text, WiFi network or contact card, pick a size and download it as PNG or SVG. No sign-up, no expiry. Free.
+- [Business Name Generator](https://getonlinetools.github.io/business-name-generator/): Enter a keyword and your trade to get business name ideas you can shortlist. Trademark and domain checks stay yours to run. Free.
+- [Fancy Text Generator](https://getonlinetools.github.io/fancy-text-generator/): Turn plain text into fancy Unicode fonts for bios and posts, and tap any style to copy it. Works on Instagram, TikTok and Discord. Free.
+- [Hashtag Generator](https://getonlinetools.github.io/hashtag-generator/): Enter a topic and get grouped hashtag sets you can copy in one tap for Instagram, TikTok and X. No promises about reach, just the tags.
+- [Signature Generator](https://getonlinetools.github.io/signature-generator/): Draw your signature with a mouse or finger, or type it in a script font, and download a transparent PNG for documents. Free, no sign-up.
+- [Barcode Generator](https://getonlinetools.github.io/barcode-generator/): Generate CODE128, EAN-13 or UPC barcodes with check-digit validation, and download a print-ready image. Invalid codes are rejected with a reason.
+- [Email Signature Generator](https://getonlinetools.github.io/email-signature-generator/): Build an email signature with a live preview and copy it as rich HTML into Gmail or Outlook, with install steps for both. Free.
+- [Wheel of Names / Random Picker](https://getonlinetools.github.io/wheel-of-names/): Paste a list of names, spin the wheel and pick a random winner. Remove winners between spins for raffles and classroom picks. Free.

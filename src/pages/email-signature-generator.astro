@@ -1,0 +1,177 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'email-signature-generator')!;
+const steps = [
+  'Enter your name, role, company, email, phone and website.',
+  'Pick an accent bar colour and check the live preview.',
+  'Click Copy rich signature to copy the formatted block for Gmail or Outlook.',
+  'Follow the Gmail or Outlook paste steps below to install it.'
+];
+
+const faqs = [
+  {
+    question: 'How do I paste the signature into Gmail?',
+    answer: 'Click Copy rich signature, open Gmail Settings → See all settings → General → Signature, create a new signature, press Ctrl+V (or Cmd+V on Mac) inside the signature box, and click Save Changes at the bottom of the page.'
+  },
+  {
+    question: 'How do I install the signature in Outlook?',
+    answer: 'Click Copy rich signature, open Outlook Settings → Mail → Compose and reply (or File → Options → Mail → Signatures on desktop Outlook), paste into the editor with Ctrl+V, and save.'
+  },
+  {
+    question: 'Why does the generated code use an HTML table with inline styles?',
+    answer: 'Email clients such as Outlook desktop and Gmail strip <style> blocks and ignore CSS flexbox or grid. Inline-styled HTML tables render consistently across desktop, web and mobile inboxes.'
+  },
+  {
+    question: 'Can I also copy the raw HTML source?',
+    answer: 'Yes. Click Copy raw HTML if you are pasting into Apple Mail, Thunderbird or a custom CRM signature template.'
+  },
+  {
+    question: 'Are my contact details saved or sent anywhere?',
+    answer: 'No. Everything builds inside your browser tab and nothing leaves your device.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Email Signature Generator"
+  promise="Build a clean email signature with live preview and copy it as rich HTML into Gmail or Outlook in one click."
+  howToHeading="How to create and install an email signature"
+  steps={steps}
+  limitsHeading="What Email Signature Generator leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="nb-well es-grid">
+      <div><label for="es-name" class="field-label">Full name</label><input id="es-name" type="text" value="Harsha Zoysa" /></div>
+      <div><label for="es-role" class="field-label">Role / Title</label><input id="es-role" type="text" value="Founder" /></div>
+      <div><label for="es-comp" class="field-label">Company</label><input id="es-comp" type="text" value="QuickTools" /></div>
+      <div><label for="es-email" class="field-label">Email</label><input id="es-email" type="text" value="hello@example.com" /></div>
+      <div><label for="es-phone" class="field-label">Phone</label><input id="es-phone" type="text" value="+1 555 0100" /></div>
+      <div><label for="es-web" class="field-label">Website</label><input id="es-web" type="text" value="https://getonlinetools.github.io/" /></div>
+      <div><label for="es-color" class="field-label">Accent colour</label><input id="es-color" type="color" value="#FFC93C" style="width:64px;padding:4px;" /></div>
+    </div>
+
+    <div class="result-band" aria-live="polite">
+      <div class="muted" style="margin-bottom: 0.5rem;">Live preview</div>
+      <div id="es-preview" class="es-preview"></div>
+    </div>
+
+    <div class="tab-row">
+      <button type="button" class="btn btn-primary" id="es-copy-rich">Copy rich signature</button>
+      <button type="button" class="btn btn-secondary" id="es-copy-html">Copy raw HTML</button>
+      <span class="muted" id="es-status" aria-live="polite"></span>
+    </div>
+  </div>
+
+  <p slot="answer">
+    Email Signature Generator builds an inline-styled HTML table signature with a live preview and one-click rich-HTML copy for Gmail and Outlook. Enter your name, title, company, email, phone and website to generate a compact signature locally in your browser without sign-up.
+  </p>
+
+  <div slot="example">
+    <p><strong>Input:</strong> Harsha Zoysa, Founder · QuickTools, accent <code>#FFC93C</code>.</p>
+    <p style="margin-bottom: 0;"><strong>Output:</strong> A compact 4-line table signature with a 4 px yellow left border that pastes cleanly into Gmail and Outlook.</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is an HTML email signature?</h2>
+    <p>
+      An HTML email signature is a small formatted contact block appended to outgoing emails. Unlike plain text, an inline-styled HTML table keeps your name, title, clickable email and website link aligned cleanly across Gmail, Outlook and Apple Mail.
+    </p>
+
+    <h2>Why use QuickTools' Email Signature Generator?</h2>
+    <p>
+      Many signature builders gate the Copy button behind a paid plan or inject tracking pixels into your signature HTML. QuickTools generates clean, tracker-free table HTML in your browser with both one-click rich copy and raw HTML copy.
+    </p>
+
+    <h2>Practical use cases</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Small business &amp; consulting teams:</strong> Standardize everyone's sign-off with one brand accent colour.</li>
+      <li><strong>Job seekers &amp; freelancers:</strong> Add clickable portfolio and email links without broken image attachments.</li>
+    </ul>
+  </div>
+
+  <div slot="formula">
+    <h2>Gmail and Outlook install steps</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Gmail:</strong> Click <em>Copy rich signature</em> → Settings → See all settings → General → Signature → Paste → Save Changes.</li>
+      <li><strong>Outlook:</strong> Click <em>Copy rich signature</em> → Settings → Mail → Compose and reply → Paste → Save.</li>
+    </ul>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      Text-and-link signatures paste reliably everywhere without broken image attachments; hosted profile headshots are not embedded automatically.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Pasting raw HTML code into Gmail's visual editor:</strong> Use <em>Copy rich signature</em> for Gmail/Outlook, and <em>Copy raw HTML</em> only for source-code editors.</li>
+      <li><strong>Using non-standard web fonts:</strong> Stick to Arial/Helvetica so Windows, macOS and mobile inboxes render the same layout.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { buildEmailSignatureHtml } from '../tools/email-signature-generator/tool';
+
+  const nameIn = document.getElementById('es-name') as HTMLInputElement;
+  const roleIn = document.getElementById('es-role') as HTMLInputElement;
+  const compIn = document.getElementById('es-comp') as HTMLInputElement;
+  const emailIn = document.getElementById('es-email') as HTMLInputElement;
+  const phoneIn = document.getElementById('es-phone') as HTMLInputElement;
+  const webIn = document.getElementById('es-web') as HTMLInputElement;
+  const colorIn = document.getElementById('es-color') as HTMLInputElement;
+  const previewEl = document.getElementById('es-preview')!;
+  const statusEl = document.getElementById('es-status')!;
+
+  let currentHtml = '';
+
+  function render() {
+    currentHtml = buildEmailSignatureHtml({
+      fullName: nameIn.value,
+      role: roleIn.value,
+      company: compIn.value,
+      email: emailIn.value,
+      phone: phoneIn.value,
+      website: webIn.value,
+      accentColor: colorIn.value
+    });
+    previewEl.innerHTML = currentHtml;
+  }
+
+  render();
+  [nameIn, roleIn, compIn, emailIn, phoneIn, webIn, colorIn].forEach((el) => el.addEventListener('input', render));
+
+  document.getElementById('es-copy-rich')!.addEventListener('click', async () => {
+    try {
+      const htmlBlob = new Blob([currentHtml], { type: 'text/html' });
+      const textBlob = new Blob([previewEl.innerText], { type: 'text/plain' });
+      await navigator.clipboard.write([
+        new ClipboardItem({ 'text/html': htmlBlob, 'text/plain': textBlob })
+      ]);
+      statusEl.textContent = 'Copied rich signature — paste into Gmail or Outlook.';
+    } catch {
+      await navigator.clipboard.writeText(currentHtml);
+      statusEl.textContent = 'Copied HTML to clipboard.';
+    }
+  });
+
+  document.getElementById('es-copy-html')!.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(currentHtml);
+    statusEl.textContent = 'Copied raw HTML.';
+  });
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+  .es-grid { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+  @media (min-width: 640px) { .es-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 900px) { .es-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .es-preview { background: #FFFFFF; padding: 0.75rem; border: 2px solid var(--ink); border-radius: 8px; }
+  .tab-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+</style>

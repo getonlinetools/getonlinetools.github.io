@@ -1,0 +1,110 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import categories from '../data/categories.json';
+import tools from '../data/tools.json';
+---
+
+<Base
+  title="All 63 Tools — Complete QuickTools Index"
+  description="Browse all 63 free browser-based tools on QuickTools, grouped by category: text, files and images, money, health and dates, converters and generators."
+  canonicalPath="/all-tools/"
+>
+  <div class="container all-tools-page">
+    <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'All tools' }]} />
+
+    <header class="nb-panel">
+      <h1>All 63 tools on QuickTools</h1>
+      <p style="margin-bottom: 0;">
+        Every tool is grouped under its category hub below. Wave 1 tools launch first, followed by Waves 2 through 4.
+      </p>
+    </header>
+
+    {categories.map((cat) => {
+      const catTools = tools.filter((t) => t.category === cat.slug);
+      return (
+        <section class="group-section">
+          <div class="group-head">
+            <h2><a href={`/${cat.slug}/`}>{cat.name}</a></h2>
+            <span class={`chip cat-${cat.slug}`}>{catTools.length} tools</span>
+          </div>
+          <ul class="index-grid">
+            {catTools.map((tool) => (
+              <li>
+                <a href={`/${tool.slug}/`} class="nb-card index-item">
+                  <span class={`index-dot cat-${tool.category}`} aria-hidden="true"></span>
+                  <span class="index-name">{tool.name}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      );
+    })}
+  </div>
+</Base>
+
+<style>
+  .all-tools-page {
+    padding-top: 1.5rem;
+  }
+
+  .group-section {
+    margin-top: 2.25rem;
+  }
+
+  .group-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .group-head h2 {
+    margin: 0;
+  }
+
+  .index-grid {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 640px) {
+    .index-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 960px) {
+    .index-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .index-item {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.75rem 1rem;
+    min-height: 48px;
+  }
+
+  .index-dot {
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  .index-name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    flex: 1;
+  }
+</style>

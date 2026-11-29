@@ -1,0 +1,52 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+---
+
+<Base
+  title="Privacy Policy — QuickTools"
+  description="Plain-language privacy policy for QuickTools. Your text and files stay in your browser, and analytics never records what you type or upload."
+  canonicalPath="/privacy/"
+>
+  <div class="container static-page">
+    <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Privacy' }]} />
+
+    <article class="nb-panel stack">
+      <h1>Privacy policy</h1>
+      <p>
+        QuickTools processes text, numbers and files inside your browser tab. There is no server backend receiving your inputs.
+      </p>
+
+      <h2>What stays on your device</h2>
+      <p>
+        Everything you type, paste or select in a tool stays in browser memory. Tools that save state between visits, such as Online Notepad, store notes only in your browser's <code>localStorage</code> on your own device and say so next to the editor.
+      </p>
+
+      <h2>What analytics records</h2>
+      <p>
+        QuickTools uses privacy-respecting usage counting to see which tools are opened and completed. Analytics events record only the tool slug and action name (such as <code>tool_used</code>, <code>tool_completed</code>, <code>copy_result</code> or <code>download_result</code>). Analytics never records your text, numbers, file names or results.
+      </p>
+
+      <h2>Cookies</h2>
+      <p>
+        QuickTools sets no cookies of its own.
+      </p>
+
+      <h2>External requests</h2>
+      <p>
+        The YouTube Thumbnail Downloader fetches thumbnail images directly from YouTube's public CDN in your browser. All other tools run locally in your tab.
+      </p>
+
+      <h2>Contact</h2>
+      <p style="margin-bottom: 0;">
+        Questions about this policy can be sent via the <a href="/contact/">Contact page</a>.
+      </p>
+    </article>
+  </div>
+</Base>
+
+<style>
+  .static-page {
+    padding-top: 1.5rem;
+  }
+</style>

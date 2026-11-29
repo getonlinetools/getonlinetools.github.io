@@ -1,0 +1,258 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'gif-maker')!;
+const steps = [
+  'Select a short video file under 50 MB (MP4, WebM or MOV).',
+  'Set start time, end time (up to 15 seconds), output width and frame rate.',
+  'Click Create GIF to sample frames and encode the GIF in your browser.',
+  'Preview the animated GIF and click Download GIF.'
+];
+
+const faqs = [
+  {
+    question: 'Does GIF Maker upload my video to a server?',
+    answer: 'No. Your video is decoded in a hidden <video> element inside your browser tab, drawn onto a canvas frame by frame, and encoded locally with gifenc loaded only after you pick a file.'
+  },
+  {
+    question: 'Why is there a 50 MB file limit and 15-second clip cap?',
+    answer: 'GIF files are uncompressed per-frame bitmaps with 256-colour palettes. Long or high-resolution clips create huge GIF files and can exhaust browser tab memory, so keeping clips under 15 seconds and 480 px wide keeps exports fast and shareable.'
+  },
+  {
+    question: 'What frame rate (FPS) works best for GIFs?',
+    answer: '8 to 12 FPS gives smooth motion for UI demos and reaction clips without inflating file size. Higher frame rates like 15 FPS double the file size for minimal visual gain.'
+  },
+  {
+    question: 'Does the exported GIF include audio?',
+    answer: 'No. The GIF89a image format does not support audio tracks.'
+  },
+  {
+    question: 'Why does a GIF look slightly grainier than the original MP4?',
+    answer: 'GIF supports at most 256 colours per frame, whereas MP4 video supports millions of colours, so gradients show mild dithering or banding.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="GIF Maker From Video"
+  promise="Trim a short video clip, set width and frame rate, and export an animated GIF in your browser. Max 50 MB."
+  howToHeading="How to make a GIF from a video"
+  steps={steps}
+  limitsHeading="What GIF Maker leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="nb-well tool-stack">
+      <div>
+        <label for="gm-file" class="field-label">Choose a video clip (max 50 MB — stays on your device)</label>
+        <input id="gm-file" type="file" accept="video/*" />
+      </div>
+      <div class="four-col">
+        <div>
+          <label for="gm-start" class="field-label">Start (sec)</label>
+          <input id="gm-start" type="number" min="0" step="0.5" value="0" />
+        </div>
+        <div>
+          <label for="gm-end" class="field-label">End (sec)</label>
+          <input id="gm-end" type="number" min="0.5" step="0.5" value="4" />
+        </div>
+        <div>
+          <label for="gm-width" class="field-label">Width (px)</label>
+          <select id="gm-width">
+            <option value="320">320 px (Small)</option>
+            <option value="480" selected>480 px (Standard)</option>
+            <option value="640">640 px (Large)</option>
+          </select>
+        </div>
+        <div>
+          <label for="gm-fps" class="field-label">Frame rate (FPS)</label>
+          <select id="gm-fps">
+            <option value="6">6 FPS</option>
+            <option value="10" selected>10 FPS</option>
+            <option value="15">15 FPS</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-row">
+      <button type="button" class="btn btn-primary" id="gm-build" disabled>Create GIF</button>
+      <button type="button" class="btn btn-secondary" id="gm-dl" disabled>Download GIF</button>
+    </div>
+
+    <div class="result-band" id="gm-band" aria-live="polite">
+      <div id="gm-status">Select a short video file above (under 50 MB).</div>
+      <img id="gm-preview" alt="Generated GIF preview" hidden style="margin-top:0.75rem; max-width:100%; border:2px solid #171412; border-radius:10px;" />
+    </div>
+  </div>
+
+  <p slot="answer">
+    GIF Maker From Video trims a short video clip (up to 15 seconds) and converts it into an animated GIF inside your browser tab. Pick your start and end timestamps, width and frame rate, then preview and download the GIF without uploading your video file.
+  </p>
+
+  <div slot="example">
+    <p><strong>Input:</strong> A 4-second screen recording trimmed from <code>0 s</code> to <code>4 s</code> at <code>480 px</code> width and <code>10 FPS</code>.</p>
+    <p style="margin-bottom: 0;"><strong>Output:</strong> A 40-frame looping GIF encoded locally in browser memory.</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is a video-to-GIF converter?</h2>
+    <p>
+      A video-to-GIF converter samples frames from a short MP4 or WebM clip, scales them to a compact web width, quantises each frame to a 256-colour palette, and packs them into an auto-looping GIF89a image that plays inline anywhere without a video player.
+    </p>
+
+    <h2>Why use QuickTools' GIF Maker?</h2>
+    <p>
+      Screen recordings and product demos stay completely on your machine because frame sampling and LZW encoding run in your browser tab with zero server uploads and zero watermarks.
+    </p>
+
+    <h2>Practical use cases</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Bug reports &amp; pull requests:</strong> Turn a 4-second screen capture into a lightweight GIF for GitHub issues.</li>
+      <li><strong>Help docs &amp; tutorials:</strong> Show a quick UI interaction without embedding a heavy video player.</li>
+    </ul>
+  </div>
+
+  <div slot="formula">
+    <h2>Frame sampling &amp; 256-colour quantisation</h2>
+    <p style="margin-bottom: 0;">
+      Frames are sampled at <code>1 / FPS</code> second intervals onto a scaled canvas and quantised to a 256-colour palette before LZW encoding.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      Files over 50 MB are blocked before processing, clips are capped at 15 seconds, and browser video seeking depends on codecs supported by your browser.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Exporting at 640 px and 15 FPS for a 12-second clip:</strong> Start at 480 px and 10 FPS to keep file size under 5 MB.</li>
+      <li><strong>Using HEVC/H.265 videos on browsers without hardware decode:</strong> Standard H.264 MP4 or WebM clips work across all browsers.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { validateVideoFile, computeGifFrameTimes } from '../tools/gif-maker/tool';
+
+  const fileIn = document.getElementById('gm-file') as HTMLInputElement;
+  const startIn = document.getElementById('gm-start') as HTMLInputElement;
+  const endIn = document.getElementById('gm-end') as HTMLInputElement;
+  const widthIn = document.getElementById('gm-width') as HTMLSelectElement;
+  const fpsIn = document.getElementById('gm-fps') as HTMLSelectElement;
+  const buildBtn = document.getElementById('gm-build') as HTMLButtonElement;
+  const dlBtn = document.getElementById('gm-dl') as HTMLButtonElement;
+  const band = document.getElementById('gm-band')!;
+  const statusEl = document.getElementById('gm-status')!;
+  const previewImg = document.getElementById('gm-preview') as HTMLImageElement;
+
+  let videoUrl = '';
+  let gifUrl = '';
+
+  fileIn.addEventListener('change', () => {
+    const file = fileIn.files?.[0];
+    if (!file) return;
+    if (videoUrl) URL.revokeObjectURL(videoUrl);
+    if (gifUrl) URL.revokeObjectURL(gifUrl);
+    previewImg.hidden = true;
+    dlBtn.disabled = true;
+
+    const check = validateVideoFile(file.size, file.type);
+    if (!check.ok) {
+      band.classList.add('is-error');
+      statusEl.textContent = check.error;
+      buildBtn.disabled = true;
+      return;
+    }
+
+    band.classList.remove('is-error');
+    videoUrl = URL.createObjectURL(file);
+    statusEl.textContent = `Loaded ${file.name} (${(file.size / 1024 / 1024).toFixed(1)} MB). Click Create GIF.`;
+    buildBtn.disabled = false;
+  });
+
+  buildBtn.addEventListener('click', async () => {
+    if (!videoUrl) return;
+    buildBtn.disabled = true;
+    dlBtn.disabled = true;
+    statusEl.textContent = 'Reading video metadata...';
+
+    const video = document.createElement('video');
+    video.src = videoUrl;
+    video.muted = true;
+    video.playsInline = true;
+
+    try {
+      await new Promise<void>((resolve, reject) => {
+        video.onloadedmetadata = () => resolve();
+        video.onerror = () => reject(new Error('Unsupported video format'));
+      });
+
+      const targetW = Number(widthIn.value);
+      const targetH = Math.max(1, Math.round((video.videoHeight / video.videoWidth) * targetW));
+      const fps = Number(fpsIn.value);
+      const maxEnd = Math.min(video.duration, Number(endIn.value) || 4);
+      const times = computeGifFrameTimes(Number(startIn.value) || 0, maxEnd, fps);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+
+      const { GIFEncoder, quantize, applyPalette } = await import('gifenc');
+      const gif = GIFEncoder();
+      const delayMs = Math.round(1000 / fps);
+
+      for (let i = 0; i < times.length; i++) {
+        statusEl.textContent = `Encoding frame ${i + 1} of ${times.length}...`;
+        video.currentTime = times[i];
+        await new Promise<void>((resolve) => {
+          video.onseeked = () => resolve();
+        });
+        ctx.drawImage(video, 0, 0, targetW, targetH);
+        const { data } = ctx.getImageData(0, 0, targetW, targetH);
+        const palette = quantize(data, 256);
+        const index = applyPalette(data, palette);
+        gif.writeFrame(index, targetW, targetH, { palette, delay: delayMs });
+      }
+
+      gif.finish();
+      const bytes = gif.bytes();
+      const copy = new Uint8Array(bytes.byteLength);
+      copy.set(bytes);
+      const blob = new Blob([copy], { type: 'image/gif' });
+      if (gifUrl) URL.revokeObjectURL(gifUrl);
+      gifUrl = URL.createObjectURL(blob);
+      previewImg.src = gifUrl;
+      previewImg.hidden = false;
+      statusEl.textContent = `Created GIF (${times.length} frames, ${(blob.size / 1024).toFixed(1)} KB)`;
+      dlBtn.disabled = false;
+    } catch {
+      band.classList.add('is-error');
+      statusEl.textContent = 'Could not decode this video in your browser. Try an MP4 (H.264) or WebM clip.';
+    } finally {
+      buildBtn.disabled = false;
+    }
+  });
+
+  dlBtn.addEventListener('click', () => {
+    if (!gifUrl) return;
+    const a = document.createElement('a');
+    a.href = gifUrl;
+    a.download = 'clip.gif';
+    a.click();
+  });
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+  .four-col { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+  @media (min-width: 640px) { .four-col { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 900px) { .four-col { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .tab-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+</style>

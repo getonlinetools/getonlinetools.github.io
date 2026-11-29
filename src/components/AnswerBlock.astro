@@ -1,0 +1,21 @@
+---
+interface Props {
+  heading?: string;
+}
+
+const { heading = 'Quick answer' } = Astro.props;
+---
+
+<section class="answer-block nb-panel" aria-label={heading}>
+  <h2>{heading}</h2>
+  <div class="answer-copy">
+    <slot />
+  </div>
+</section>
+
+<style>
+  .answer-block {
+    background: var(--surface);
+    border-left: 8px solid var(--yellow);
+  }
+</style>

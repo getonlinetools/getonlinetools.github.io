@@ -1,0 +1,380 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'online-timer')!;
+const steps = [
+  'Choose Countdown Timer or Stopwatch at the top of the panel.',
+  'For a countdown, enter hours, minutes and seconds or pick a quick preset.',
+  'Click Start to begin, Pause to hold, or Reset to return to the starting time.',
+  'In Stopwatch mode, click Record lap to log split times without stopping the clock.'
+];
+
+const faqs = [
+  {
+    question: 'Does the Online Timer alarm play automatically?',
+    answer: 'Yes, when a countdown reaches zero, the browser plays a short beep using the Web Audio API if your device volume is up and the tab was started by a click. You can mute or unmute the alarm inside the panel at any time.'
+  },
+  {
+    question: 'Will the timer stay accurate if I switch browser tabs?',
+    answer: 'Yes. The timer tracks elapsed time against the system clock using Date.now() rather than counting interval ticks, so background tab throttling does not cause the countdown or stopwatch to drift.'
+  },
+  {
+    question: 'How does the stopwatch lap list work?',
+    answer: 'Clicking Record lap saves the current elapsed time and the split since the previous lap in a list below the display. You can copy the full lap list to your clipboard when finished.'
+  },
+  {
+    question: 'Does Online Timer work offline?',
+    answer: 'Yes. Once the page is loaded, both the countdown timer and the stopwatch run completely inside your browser tab with no network requests.'
+  },
+  {
+    question: 'What happens if I close or refresh the browser tab?',
+    answer: 'Refreshing or closing the tab stops and resets the active timer because no background service worker or server keeps running after the tab closes.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Online Timer & Stopwatch"
+  promise="Run a countdown timer with an audio alarm, or switch to a stopwatch with lap splits in the same tab."
+  howToHeading="How to use Online Timer"
+  steps={steps}
+  limitsHeading="What Online Timer leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="tab-row">
+      <button type="button" class="btn btn-primary btn-sm" id="tab-timer">Countdown timer</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="tab-stopwatch">Stopwatch</button>
+    </div>
+
+    <div id="panel-timer" class="tool-stack">
+      <div class="nb-well timer-inputs">
+        <div>
+          <label for="tm-h" class="field-label">Hours</label>
+          <input id="tm-h" type="number" min="0" max="99" value="0" />
+        </div>
+        <div>
+          <label for="tm-m" class="field-label">Minutes</label>
+          <input id="tm-m" type="number" min="0" max="59" value="5" />
+        </div>
+        <div>
+          <label for="tm-s" class="field-label">Seconds</label>
+          <input id="tm-s" type="number" min="0" max="59" value="0" />
+        </div>
+      </div>
+
+      <div class="preset-row">
+        <button type="button" class="btn btn-secondary btn-sm" data-preset="60">1 min</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-preset="300">5 min</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-preset="600">10 min</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-preset="1500">25 min</button>
+      </div>
+
+      <div class="result-band timer-display" id="tm-band" aria-live="polite">
+        <div class="clock-readout" id="tm-readout">05:00</div>
+        <div class="muted" id="tm-status">Ready</div>
+      </div>
+
+      <div class="tab-row">
+        <button type="button" class="btn btn-primary" id="tm-start">Start timer</button>
+        <button type="button" class="btn btn-secondary" id="tm-reset">Reset timer</button>
+        <label class="sound-toggle">
+          <input type="checkbox" id="tm-sound" checked />
+          <span>Alarm sound</span>
+        </label>
+      </div>
+    </div>
+
+    <div id="panel-stopwatch" class="tool-stack" hidden>
+      <div class="result-band timer-display" aria-live="polite">
+        <div class="clock-readout" id="sw-readout">00:00.0</div>
+        <div class="muted" id="sw-status">Ready</div>
+      </div>
+
+      <div class="tab-row">
+        <button type="button" class="btn btn-primary" id="sw-start">Start stopwatch</button>
+        <button type="button" class="btn btn-secondary" id="sw-lap">Record lap</button>
+        <button type="button" class="btn btn-secondary" id="sw-reset">Reset stopwatch</button>
+        <button type="button" class="btn btn-secondary" id="sw-copy">Copy laps</button>
+      </div>
+
+      <ol id="sw-laps" class="nb-well laps-list"></ol>
+    </div>
+  </div>
+
+  <p slot="answer">
+    Online Timer &amp; Stopwatch combines a countdown timer with a browser alarm and a precision stopwatch with lap recording in one interface. Both modes measure elapsed time against the system clock so tab switching does not cause drift, and everything runs locally without downloads or sign-up.
+  </p>
+
+  <div slot="example">
+    <p><strong>Countdown:</strong> Set 5 minutes (<code>05:00</code>) for a presentation, click Start timer, and hear a chime at <code>00:00</code>.</p>
+    <p style="margin-bottom: 0;"><strong>Stopwatch:</strong> Record 3 laps at <code>00:42.3</code>, <code>01:28.7</code>, and <code>02:14.1</code>, then copy all splits.</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is an online timer &amp; stopwatch?</h2>
+    <p>
+      An online timer counts down from a set duration to zero and plays an alert, while a stopwatch counts upward from zero and records split laps. Keeping both in one browser tab saves switching between separate phone or desktop apps during workouts, cooking or presentations.
+    </p>
+
+    <h2>Why use QuickTools' Online Timer?</h2>
+    <p>
+      Unlike simple JavaScript timers that lose seconds whenever you switch browser tabs, QuickTools compares <code>Date.now()</code> against the start timestamp so background throttling never causes drift.
+    </p>
+
+    <h2>Practical use cases</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Talks &amp; standups:</strong> Use 1-minute or 5-minute presets to keep team updates on schedule.</li>
+      <li><strong>Interval &amp; sprint timing:</strong> Switch to Stopwatch and record lap splits without stopping the clock.</li>
+    </ul>
+  </div>
+
+  <div slot="formula">
+    <h2>How timing accuracy works</h2>
+    <p style="margin-bottom: 0;">
+      Instead of adding 100 ms per interval tick, each frame compares <code>Date.now()</code> against the start timestamp. That prevents browser background-tab throttling from slowing down your timer.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      If your device is muted, sleeping or locked, the browser may silence the Web Audio alarm. Keep the device awake for critical reminders.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Putting the device to sleep:</strong> A sleeping laptop pauses browser JavaScript until it wakes.</li>
+      <li><strong>Muting the tab:</strong> Check both your system volume and the Alarm sound checkbox before starting a long timer.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { formatDurationMs, parseTimerInputs } from '../tools/online-timer/tool';
+
+  const tabTimer = document.getElementById('tab-timer')!;
+  const tabSw = document.getElementById('tab-stopwatch')!;
+  const panelTimer = document.getElementById('panel-timer')!;
+  const panelSw = document.getElementById('panel-stopwatch')!;
+
+  tabTimer.addEventListener('click', () => {
+    panelTimer.hidden = false;
+    panelSw.hidden = true;
+    tabTimer.classList.replace('btn-secondary', 'btn-primary');
+    tabSw.classList.replace('btn-primary', 'btn-secondary');
+  });
+
+  tabSw.addEventListener('click', () => {
+    panelTimer.hidden = true;
+    panelSw.hidden = false;
+    tabSw.classList.replace('btn-secondary', 'btn-primary');
+    tabTimer.classList.replace('btn-primary', 'btn-secondary');
+  });
+
+  // Countdown logic
+  const hIn = document.getElementById('tm-h') as HTMLInputElement;
+  const mIn = document.getElementById('tm-m') as HTMLInputElement;
+  const sIn = document.getElementById('tm-s') as HTMLInputElement;
+  const tmReadout = document.getElementById('tm-readout')!;
+  const tmStatus = document.getElementById('tm-status')!;
+  const tmStartBtn = document.getElementById('tm-start')!;
+  const tmSound = document.getElementById('tm-sound') as HTMLInputElement;
+
+  let tmRemaining = parseTimerInputs(0, 5, 0);
+  let tmRunning = false;
+  let tmEndAt = 0;
+  let tmInterval: number | null = null;
+
+  function beep() {
+    if (!tmSound.checked) return;
+    try {
+      const ctx = new AudioContext();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.value = 880;
+      gain.gain.value = 0.08;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      setTimeout(() => {
+        osc.stop();
+        ctx.close();
+      }, 450);
+    } catch {
+      // Ignore audio errors if blocked
+    }
+  }
+
+  function syncTimerFromInputs() {
+    if (tmRunning) return;
+    tmRemaining = parseTimerInputs(Number(hIn.value), Number(mIn.value), Number(sIn.value));
+    tmReadout.textContent = formatDurationMs(tmRemaining);
+    tmStatus.textContent = 'Ready';
+  }
+
+  [hIn, mIn, sIn].forEach((el) => el.addEventListener('input', syncTimerFromInputs));
+
+  document.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (tmRunning) return;
+      const totalSec = Number(btn.dataset.preset);
+      hIn.value = String(Math.floor(totalSec / 3600));
+      mIn.value = String(Math.floor((totalSec % 3600) / 60));
+      sIn.value = String(totalSec % 60);
+      syncTimerFromInputs();
+    });
+  });
+
+  tmStartBtn.addEventListener('click', () => {
+    if (tmRunning) {
+      tmRunning = false;
+      if (tmInterval) clearInterval(tmInterval);
+      tmRemaining = Math.max(0, tmEndAt - Date.now());
+      tmStartBtn.textContent = 'Resume timer';
+      tmStatus.textContent = 'Paused';
+      return;
+    }
+
+    if (tmRemaining <= 0) syncTimerFromInputs();
+    if (tmRemaining <= 0) return;
+
+    tmRunning = true;
+    tmEndAt = Date.now() + tmRemaining;
+    tmStartBtn.textContent = 'Pause timer';
+    tmStatus.textContent = 'Running';
+
+    tmInterval = window.setInterval(() => {
+      const left = tmEndAt - Date.now();
+      if (left <= 0) {
+        clearInterval(tmInterval!);
+        tmRunning = false;
+        tmRemaining = 0;
+        tmReadout.textContent = '00:00';
+        tmStatus.textContent = 'Time is up';
+        tmStartBtn.textContent = 'Start timer';
+        beep();
+      } else {
+        tmReadout.textContent = formatDurationMs(left);
+      }
+    }, 150);
+  });
+
+  document.getElementById('tm-reset')!.addEventListener('click', () => {
+    tmRunning = false;
+    if (tmInterval) clearInterval(tmInterval);
+    tmStartBtn.textContent = 'Start timer';
+    syncTimerFromInputs();
+  });
+
+  // Stopwatch logic
+  const swReadout = document.getElementById('sw-readout')!;
+  const swStatus = document.getElementById('sw-status')!;
+  const swStartBtn = document.getElementById('sw-start')!;
+  const swLapsEl = document.getElementById('sw-laps')!;
+
+  let swElapsed = 0;
+  let swRunning = false;
+  let swStartAt = 0;
+  let swInterval: number | null = null;
+  let laps: string[] = [];
+
+  swStartBtn.addEventListener('click', () => {
+    if (swRunning) {
+      swRunning = false;
+      if (swInterval) clearInterval(swInterval);
+      swElapsed += Date.now() - swStartAt;
+      swStartBtn.textContent = 'Resume stopwatch';
+      swStatus.textContent = 'Paused';
+      return;
+    }
+
+    swRunning = true;
+    swStartAt = Date.now();
+    swStartBtn.textContent = 'Pause stopwatch';
+    swStatus.textContent = 'Running';
+
+    swInterval = window.setInterval(() => {
+      const total = swElapsed + (Date.now() - swStartAt);
+      swReadout.textContent = formatDurationMs(total, true);
+    }, 80);
+  });
+
+  document.getElementById('sw-lap')!.addEventListener('click', () => {
+    const total = swRunning ? swElapsed + (Date.now() - swStartAt) : swElapsed;
+    const formatted = formatDurationMs(total, true);
+    laps.push(`Lap ${laps.length + 1}: ${formatted}`);
+    const li = document.createElement('li');
+    li.textContent = laps[laps.length - 1];
+    swLapsEl.appendChild(li);
+  });
+
+  document.getElementById('sw-reset')!.addEventListener('click', () => {
+    swRunning = false;
+    if (swInterval) clearInterval(swInterval);
+    swElapsed = 0;
+    laps = [];
+    swLapsEl.innerHTML = '';
+    swReadout.textContent = '00:00.0';
+    swStatus.textContent = 'Ready';
+    swStartBtn.textContent = 'Start stopwatch';
+  });
+
+  document.getElementById('sw-copy')!.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(laps.join('\n') || swReadout.textContent || '00:00.0');
+  });
+</script>
+
+<style>
+  .tool-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .tab-row,
+  .preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .timer-inputs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .clock-readout {
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+
+  .sound-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-weight: 600;
+    min-height: 44px;
+    padding-inline: 0.5rem;
+  }
+
+  .sound-toggle input {
+    width: 20px;
+    height: 20px;
+  }
+
+  .laps-list {
+    margin: 0;
+    padding-left: 1.5rem;
+    font-family: var(--font-mono);
+    min-height: 48px;
+  }
+</style>

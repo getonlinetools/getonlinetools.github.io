@@ -1,0 +1,173 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'case-converter')!;
+const steps = [
+  'Paste or type your text into the input box.',
+  'Click the case style you need: UPPERCASE, lowercase, Title Case, Sentence case or aLtErNaTiNg.',
+  'Check the converted output in the result box.',
+  'Click Copy result to paste it into your document.'
+];
+
+const faqs = [
+  {
+    question: 'What is the difference between Title Case and Sentence case?',
+    answer: 'Title Case capitalizes the first letter of major words while keeping short connecting words like of, the and in lowercase unless they start or end the title. Sentence case capitalizes only the first letter of each sentence and turns the rest lowercase.'
+  },
+  {
+    question: 'Does Case Converter preserve acronyms like NASA or HTML?',
+    answer: 'No. Standard case conversion normalizes all letters according to the selected rule, so acronyms are lowercased in lowercase or sentence mode and title-cased in Title Case. Review acronyms manually after converting.'
+  },
+  {
+    question: 'Can I convert a whole multi-paragraph document at once?',
+    answer: 'Yes. Line breaks, punctuation and spacing stay intact while letter casing changes across every paragraph. You can paste several thousand words and copy the converted output in one click.'
+  },
+  {
+    question: 'Does Case Converter upload my text to a server?',
+    answer: 'No. Every conversion runs directly in your browser tab using JavaScript string rules. Your text is never transmitted or saved.'
+  },
+  {
+    question: 'How does alternating case handle spaces and numbers?',
+    answer: 'Alternating case toggles between uppercase and lowercase on letters A to Z only, leaving numbers, spaces and punctuation unchanged so words remain readable.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Case Converter"
+  promise="Switch text between UPPERCASE, lowercase, Title Case, Sentence case and aLtErNaTiNg case in one click."
+  howToHeading="How to convert text case"
+  steps={steps}
+  limitsHeading="What Case Converter leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="nb-well">
+      <label for="case-input" class="field-label">Input text</label>
+      <textarea id="case-input" rows="6" placeholder="Paste text in any case..."></textarea>
+    </div>
+
+    <div class="mode-row">
+      <button type="button" class="btn btn-secondary btn-sm" data-mode="upper">UPPERCASE</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-mode="lower">lowercase</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-mode="title">Title Case</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-mode="sentence">Sentence case</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-mode="alternating">aLtErNaTiNg</button>
+    </div>
+
+    <div class="result-band" aria-live="polite">
+      <div class="muted" style="margin-bottom: 0.35rem;">Converted output</div>
+      <pre id="case-output" class="case-output"></pre>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="case-copy">Copy result</button>
+      <button type="button" class="btn btn-secondary" id="case-clear">Clear text</button>
+    </div>
+  </div>
+
+  <p slot="answer">
+    Case Converter transforms any pasted text into UPPERCASE, lowercase, Title Case, Sentence case or alternating case directly in your browser. Line breaks and punctuation stay intact, so you can fix accidental caps-lock paragraphs or format article headings cleanly without retyping a single word.
+  </p>
+
+  <div slot="example">
+    <p><strong>Input:</strong> <code>HOW TO FIX CAPS LOCK IN AN EMAIL. SECOND SENTENCE HERE.</code></p>
+    <p style="margin-bottom: 0;"><strong>Sentence case output:</strong> <code>How to fix caps lock in an email. Second sentence here.</code></p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is a case converter?</h2>
+    <p>
+      A case converter rewrites letter capitalisation across an entire block of text in one click. Instead of retyping a paragraph typed with Caps Lock on or manually capitalising every headline word, you switch modes and copy the formatted result.
+    </p>
+
+    <h2>Why use QuickTools' Case Converter?</h2>
+    <p>
+      QuickTools applies real Title Case rules (keeping short articles and prepositions like <code>of</code>, <code>the</code> and <code>and</code> lowercase in the middle), preserves line breaks and punctuation, and never sends your text to a server.
+    </p>
+
+    <h2>Practical use cases</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Fixing accidental Caps Lock:</strong> Switch an all-caps email to Sentence case in one click.</li>
+      <li><strong>Formatting blog and video titles:</strong> Convert lowercase draft headings into Title Case cleanly.</li>
+      <li><strong>Normalising spreadsheet exports:</strong> Turn inconsistent customer names or product labels into uniform case.</li>
+    </ul>
+  </div>
+
+  <div slot="formula">
+    <h2>Title Case word rules</h2>
+    <p style="margin-bottom: 0;">
+      Title Case capitalizes the first and last word of the text plus all major words, while keeping short articles, conjunctions and prepositions (such as <code>a</code>, <code>an</code>, <code>and</code>, <code>of</code>, <code>the</code>, <code>to</code>) lowercase in the middle.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      Sentence case does not have a dictionary of proper nouns, so names of people, cities and brands are lowercased unless they start a sentence.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Forgetting proper nouns in sentence case:</strong> Always scan converted text for names like London or Monday and re-capitalize them.</li>
+      <li><strong>Using Title Case for UI buttons:</strong> QuickTools and many style guides prefer sentence case for interface labels and headings.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { convertCase, type CaseMode } from '../tools/case-converter/tool';
+
+  const input = document.getElementById('case-input') as HTMLTextAreaElement;
+  const output = document.getElementById('case-output')!;
+  let activeMode: CaseMode = 'sentence';
+
+  function render() {
+    output.textContent = convertCase(input.value, activeMode);
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeMode = btn.dataset.mode as CaseMode;
+      render();
+    });
+  });
+
+  input.addEventListener('input', render);
+
+  document.getElementById('case-copy')!.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(output.textContent || '');
+  });
+
+  document.getElementById('case-clear')!.addEventListener('click', () => {
+    input.value = '';
+    render();
+    input.focus();
+  });
+</script>
+
+<style>
+  .tool-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .mode-row,
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .case-output {
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-family: var(--font-mono);
+    min-height: 3.5rem;
+  }
+</style>

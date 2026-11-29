@@ -1,0 +1,176 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'compress-pdf')!;
+const steps = [
+  'Select a PDF file under 25 MB from your device.',
+  'Wait a few seconds while your browser re-saves the PDF structure using object streams.',
+  'Check the before and after file sizes in the status band.',
+  'Click Download compressed PDF to save the smaller file.'
+];
+
+const faqs = [
+  {
+    question: 'Does Compress PDF upload my document to a server?',
+    answer: 'No. Your PDF is processed completely inside your browser tab using pdf-lib loaded on demand. Files never leave your device.'
+  },
+  {
+    question: 'Why is browser PDF compression modest compared to server compressors?',
+    answer: 'Browser re-saving strips unused objects and packs PDF object streams cleanly without re-encoding embedded fonts or high-resolution photos on a server. Text-heavy and unoptimized PDFs shrink noticeably, while scanned image PDFs may shrink only slightly.'
+  },
+  {
+    question: 'What is the maximum file size supported?',
+    answer: 'Compress PDF enforces a 25 MB limit so your browser tab stays responsive and does not run out of memory.'
+  },
+  {
+    question: 'What happens if my PDF is password-protected or corrupt?',
+    answer: 'Encrypted or damaged PDFs are rejected with an error message explaining why the file could not be opened. Unlock the PDF before compressing.'
+  },
+  {
+    question: 'Does compressing remove text selectability or hyperlinks?',
+    answer: 'No. Because pages are not rasterized into flat images, selectable text, vector graphics and clickable links remain intact.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Compress PDF"
+  promise="Shrink PDFs locally in your browser without uploading files. Max 25 MB."
+  howToHeading="How to compress a PDF"
+  steps={steps}
+  limitsHeading="What Compress PDF leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="nb-well">
+      <label for="cpdf-file" class="field-label">Choose a PDF file (max 25 MB — stays on your device)</label>
+      <input id="cpdf-file" type="file" accept="application/pdf,.pdf" />
+      <p class="muted" style="margin: 0.45rem 0 0; font-size: 0.875rem;">
+        Your PDF is processed in browser memory and never uploaded.
+      </p>
+    </div>
+
+    <div class="result-band" id="cpdf-band" aria-live="polite">
+      <div id="cpdf-status">Select a PDF file above to compress it.</div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="cpdf-dl" disabled>Download compressed PDF</button>
+    </div>
+  </div>
+
+  <p slot="answer">
+    Compress PDF reduces PDF file size inside your browser by stripping unused objects and re-saving with compressed object streams via pdf-lib. It handles files up to 25 MB without uploading them to a server, though savings are modest on scanned image-heavy PDFs compared to server-side image downsampling.
+  </p>
+
+  <div slot="example">
+    <p><strong>Input:</strong> Unoptimized 1.84 MB exported report PDF.</p>
+    <p style="margin-bottom: 0;"><strong>Output:</strong> Re-saved 1.42 MB PDF (<code>22.8%</code> smaller) with all text and links preserved.</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is browser PDF compression?</h2>
+    <p>
+      PDF files exported from word processors or design apps often contain unreferenced objects, duplicate metadata and uncompressed cross-reference tables. Re-saving the PDF with object streams packs those internal structures tightly without rasterizing your pages into blurry images.
+    </p>
+
+    <h2>Why use QuickTools' Compress PDF?</h2>
+    <p>
+      Most online PDF compressors upload your tax returns, contracts or IDs to a third-party cloud server. QuickTools runs <code>pdf-lib</code> inside your browser tab, so confidential documents never leave your computer, and we state the honest limits of browser-only compression upfront.
+    </p>
+
+    <h2>Practical use cases</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Confidential contracts &amp; invoices:</strong> Trim wasted PDF structure without uploading sensitive client paperwork.</li>
+      <li><strong>Email attachment checks:</strong> Shave 10% to 30% off text-heavy exported reports while keeping text selectable.</li>
+    </ul>
+  </div>
+
+  <div slot="formula">
+    <h2>How browser compression works</h2>
+    <p style="margin-bottom: 0;">
+      <code>pdf-lib</code> loads the document and saves it with <code>useObjectStreams: true</code> and stripped unreferenced objects, keeping vector text crisp.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      Browser-only re-saving does not downsample embedded JPEG photos inside existing PDFs; if a PDF is already tightly compressed or consists mostly of camera scans, size reduction will be small.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Uploading password-protected PDFs:</strong> Remove open passwords before compressing in the browser.</li>
+      <li><strong>Expecting 90% reduction on scanned photos:</strong> Scanned pages are already JPEG-compressed images.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { validatePdfHeader, formatSavingsPercent } from '../tools/compress-pdf/tool';
+
+  const fileIn = document.getElementById('cpdf-file') as HTMLInputElement;
+  const band = document.getElementById('cpdf-band')!;
+  const statusEl = document.getElementById('cpdf-status')!;
+  const dlBtn = document.getElementById('cpdf-dl') as HTMLButtonElement;
+
+  let outBytes: Uint8Array | null = null;
+  let outName = 'compressed.pdf';
+
+  fileIn.addEventListener('change', async () => {
+    const file = fileIn.files?.[0];
+    if (!file) return;
+    dlBtn.disabled = true;
+    outBytes = null;
+
+    const raw = new Uint8Array(await file.arrayBuffer());
+    const check = validatePdfHeader(raw, file.size);
+    if (!check.ok) {
+      band.classList.add('is-error');
+      statusEl.textContent = check.error;
+      return;
+    }
+
+    band.classList.remove('is-error');
+    statusEl.textContent = 'Compressing PDF in your browser...';
+
+    try {
+      const { PDFDocument } = await import('pdf-lib');
+      const doc = await PDFDocument.load(raw, { ignoreEncryption: false });
+      const saved = await doc.save({ useObjectStreams: true, addDefaultPage: false });
+      outBytes = saved;
+      outName = file.name.replace(/\.pdf$/i, '') + '-compressed.pdf';
+      const pct = formatSavingsPercent(file.size, saved.byteLength);
+      const beforeKb = (file.size / 1024).toFixed(1);
+      const afterKb = (saved.byteLength / 1024).toFixed(1);
+      statusEl.textContent = pct > 0
+        ? `Done: ${beforeKb} KB → ${afterKb} KB (${pct}% smaller)`
+        : `Done: ${beforeKb} KB → ${afterKb} KB (this PDF is already tightly packed)`;
+      dlBtn.disabled = false;
+    } catch {
+      band.classList.add('is-error');
+      statusEl.textContent = 'Could not compress this PDF. It may be encrypted with a password or damaged.';
+    }
+  });
+
+  dlBtn.addEventListener('click', () => {
+    if (!outBytes) return;
+    const copy = new Uint8Array(outBytes.byteLength);
+    copy.set(outBytes);
+    const blob = new Blob([copy], { type: 'application/pdf' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = outName;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+</style>

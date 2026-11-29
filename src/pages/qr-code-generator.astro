@@ -1,0 +1,366 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'qr-code-generator')!;
+const steps = [
+  'Pick a QR code type: URL, Plain text, WiFi network or vCard contact.',
+  'Fill in the fields for your link, WiFi name/password or contact details.',
+  'Adjust size and foreground/background colours if needed.',
+  'Download the QR code as a crisp SVG or PNG image.'
+];
+
+const faqs = [
+  {
+    question: 'Do QR codes created here ever expire?',
+    answer: 'No. These are static QR codes that encode your URL, text, WiFi credentials or contact card directly inside the black-and-white pattern. There is no tracking redirect or subscription that can turn them off later.'
+  },
+  {
+    question: 'How does the WiFi QR code work on phones?',
+    answer: 'When someone scans a WiFi QR code with an iPhone or Android camera, the phone reads the network name, encryption type and password from the code and offers to join the network in one tap.'
+  },
+  {
+    question: 'Should I download PNG or SVG?',
+    answer: 'Download SVG when printing flyers, posters or packaging because vector paths stay sharp at any size. Download PNG when pasting the QR code into slides, emails or chat messages.'
+  },
+  {
+    question: 'Is my WiFi password or contact information sent to a server?',
+    answer: 'No. The QR code matrix is generated completely inside your browser tab using JavaScript, so WiFi passwords and contact numbers never leave your device.'
+  },
+  {
+    question: 'Why should I keep strong contrast between foreground and background colours?',
+    answer: 'Phone cameras rely on clear contrast between dark modules and a light background to decode a QR code reliably. Keep the foreground dark and the background light, and test a scan before printing in bulk.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="QR Code Generator"
+  promise="Create static QR codes for URLs, text, WiFi networks and vCards in your browser. Download as PNG or SVG with no expiry."
+  howToHeading="How to generate a QR code"
+  steps={steps}
+  limitsHeading="What QR Code Generator leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="tab-row">
+      <button type="button" class="btn btn-primary btn-sm" data-qmode="url">URL</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-qmode="text">Text</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-qmode="wifi">WiFi</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-qmode="vcard">vCard</button>
+    </div>
+
+    <div class="qr-layout">
+      <div class="nb-well tool-stack">
+        <div id="qr-fields-url">
+          <label for="qr-url" class="field-label">Website URL</label>
+          <input id="qr-url" type="text" value="https://getonlinetools.github.io/" />
+        </div>
+
+        <div id="qr-fields-text" hidden>
+          <label for="qr-text" class="field-label">Plain text</label>
+          <textarea id="qr-text" rows="4" placeholder="Enter any text..."></textarea>
+        </div>
+
+        <div id="qr-fields-wifi" hidden class="tool-stack">
+          <div>
+            <label for="qr-ssid" class="field-label">Network name (SSID)</label>
+            <input id="qr-ssid" type="text" placeholder="GuestWiFi" />
+          </div>
+          <div>
+            <label for="qr-wpass" class="field-label">Password</label>
+            <input id="qr-wpass" type="text" placeholder="Optional for open networks" />
+          </div>
+          <div>
+            <label for="qr-wenc" class="field-label">Security</label>
+            <select id="qr-wenc">
+              <option value="WPA">WPA / WPA2 / WPA3</option>
+              <option value="WEP">WEP</option>
+              <option value="nopass">None (Open)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="qr-fields-vcard" hidden class="tool-stack">
+          <div>
+            <label for="qr-vname" class="field-label">Full name</label>
+            <input id="qr-vname" type="text" placeholder="Harsha Zoysa" />
+          </div>
+          <div>
+            <label for="qr-vorg" class="field-label">Organisation</label>
+            <input id="qr-vorg" type="text" placeholder="QuickTools" />
+          </div>
+          <div>
+            <label for="qr-vphone" class="field-label">Phone</label>
+            <input id="qr-vphone" type="text" placeholder="+1 555 0100" />
+          </div>
+          <div>
+            <label for="qr-vemail" class="field-label">Email</label>
+            <input id="qr-vemail" type="text" placeholder="hello@example.com" />
+          </div>
+        </div>
+
+        <div class="qr-options">
+          <div>
+            <label for="qr-size" class="field-label">Size (px)</label>
+            <select id="qr-size">
+              <option value="256">256 × 256</option>
+              <option value="512" selected>512 × 512</option>
+              <option value="1024">1024 × 1024</option>
+            </select>
+          </div>
+          <div>
+            <label for="qr-dark" class="field-label">Foreground</label>
+            <input id="qr-dark" type="color" value="#171412" />
+          </div>
+          <div>
+            <label for="qr-light" class="field-label">Background</label>
+            <input id="qr-light" type="color" value="#FFFFFF" />
+          </div>
+        </div>
+      </div>
+
+      <div class="result-band qr-preview-box" id="qr-band" aria-live="polite">
+        <div id="qr-preview" class="qr-preview"></div>
+        <p id="qr-status" class="muted" style="margin: 0.5rem 0 0; font-size: 0.875rem;">Ready to scan</p>
+      </div>
+    </div>
+
+    <div class="tab-row">
+      <button type="button" class="btn btn-primary" id="qr-dl-png">Download PNG</button>
+      <button type="button" class="btn btn-secondary" id="qr-dl-svg">Download SVG</button>
+    </div>
+  </div>
+
+  <p slot="answer">
+    QR Code Generator builds static QR codes for website links, plain text, WiFi network logins and vCard contact details directly in your browser. Choose your size and colours, then download a crisp PNG or scalable SVG file with no sign-up, no watermarks and no expiration date.
+  </p>
+
+  <div slot="example">
+    <p><strong>WiFi example:</strong> Network <code>CafeGuest</code> with WPA security encodes as <code>WIFI:T:WPA;S:CafeGuest;P:coffee2026;H:false;;</code>.</p>
+    <p style="margin-bottom: 0;"><strong>Result:</strong> A 512 × 512 px QR code ready to print on a counter card.</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is a static QR code?</h2>
+    <p>
+      A static QR code stores your link, WiFi credentials or contact card directly inside the black-and-white module grid rather than routing through a third-party short-link server. Because there is no middleman redirect, the QR code never expires and keeps working even if a service shuts down.
+    </p>
+
+    <h2>Why use QuickTools' QR Code Generator?</h2>
+    <p>
+      Many QR generators let you create a code for free and then lock downloads behind an account or expire your link after 14 days. QuickTools generates permanent static QR codes in your browser, keeps WiFi passwords on your device, and exports both PNG and print-sharp SVG with zero watermarks.
+    </p>
+
+    <h2>Practical use cases</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Guest WiFi cards:</strong> Print a WiFi QR code so visitors join without typing a long password.</li>
+      <li><strong>Event flyers &amp; menus:</strong> Export SVG for razor-sharp printing at any poster size.</li>
+      <li><strong>Business cards:</strong> Generate a vCard QR code so phones save your name, phone and email in one scan.</li>
+    </ul>
+  </div>
+
+  <div slot="formula">
+    <h2>QR encoding standard</h2>
+    <p style="margin-bottom: 0;">
+      Codes follow ISO/IEC 18004 with medium (M) error correction so small scuffs or folds remain scannable. WiFi strings escape special characters (<code>\</code>, <code>;</code>, <code>,</code>, <code>:</code>, <code>"</code>) automatically.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      Static QR codes cannot be edited after printing and do not provide scan analytics. Longer text creates denser dot grids that require larger print sizes to scan cleanly.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Low-contrast colours:</strong> Light yellow dots on a white background fail on many phone cameras.</li>
+      <li><strong>Missing https:// on URLs:</strong> Include <code>https://</code> so every camera app opens the link as a webpage rather than searching it as text.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import QRCode from 'qrcode';
+  import { buildWifiPayload, buildVCardPayload, type QrMode } from '../tools/qr-code-generator/tool';
+
+  let mode: QrMode = 'url';
+  const modeBtns = document.querySelectorAll<HTMLButtonElement>('[data-qmode]');
+  const fieldGroups: Record<QrMode, HTMLElement> = {
+    url: document.getElementById('qr-fields-url')!,
+    text: document.getElementById('qr-fields-text')!,
+    wifi: document.getElementById('qr-fields-wifi')!,
+    vcard: document.getElementById('qr-fields-vcard')!
+  };
+
+  const previewEl = document.getElementById('qr-preview')!;
+  const statusEl = document.getElementById('qr-status')!;
+  const bandEl = document.getElementById('qr-band')!;
+
+  const urlIn = document.getElementById('qr-url') as HTMLInputElement;
+  const textIn = document.getElementById('qr-text') as HTMLTextAreaElement;
+  const ssidIn = document.getElementById('qr-ssid') as HTMLInputElement;
+  const wpassIn = document.getElementById('qr-wpass') as HTMLInputElement;
+  const wencIn = document.getElementById('qr-wenc') as HTMLSelectElement;
+  const vnameIn = document.getElementById('qr-vname') as HTMLInputElement;
+  const vorgIn = document.getElementById('qr-vorg') as HTMLInputElement;
+  const vphoneIn = document.getElementById('qr-vphone') as HTMLInputElement;
+  const vemailIn = document.getElementById('qr-vemail') as HTMLInputElement;
+  const sizeIn = document.getElementById('qr-size') as HTMLSelectElement;
+  const darkIn = document.getElementById('qr-dark') as HTMLInputElement;
+  const lightIn = document.getElementById('qr-light') as HTMLInputElement;
+
+  let currentSvg = '';
+
+  function getPayload(): string {
+    if (mode === 'url') return urlIn.value.trim();
+    if (mode === 'text') return textIn.value;
+    if (mode === 'wifi') {
+      if (!ssidIn.value.trim()) return '';
+      return buildWifiPayload(ssidIn.value, wpassIn.value, wencIn.value as 'WPA' | 'WEP' | 'nopass');
+    }
+    if (!vnameIn.value.trim() && !vphoneIn.value.trim() && !vemailIn.value.trim()) return '';
+    return buildVCardPayload(vnameIn.value, vphoneIn.value, vemailIn.value, vorgIn.value);
+  }
+
+  async function renderQr() {
+    const payload = getPayload();
+    if (!payload) {
+      bandEl.classList.add('is-error');
+      previewEl.innerHTML = '';
+      statusEl.textContent = 'Enter details above to generate a QR code.';
+      currentSvg = '';
+      return;
+    }
+
+    try {
+      const svg = await QRCode.toString(payload, {
+        type: 'svg',
+        margin: 2,
+        color: { dark: darkIn.value, light: lightIn.value }
+      });
+      bandEl.classList.remove('is-error');
+      currentSvg = svg;
+      previewEl.innerHTML = svg;
+      statusEl.textContent = `Encoded ${payload.length} characters`;
+    } catch {
+      bandEl.classList.add('is-error');
+      statusEl.textContent = 'Input is too long for a standard QR code. Shorten the text.';
+    }
+  }
+
+  modeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      mode = btn.dataset.qmode as QrMode;
+      modeBtns.forEach((b) => {
+        b.classList.toggle('btn-primary', b === btn);
+        b.classList.toggle('btn-secondary', b !== btn);
+      });
+      (Object.keys(fieldGroups) as QrMode[]).forEach((k) => {
+        fieldGroups[k].hidden = k !== mode;
+      });
+      renderQr();
+    });
+  });
+
+  [urlIn, textIn, ssidIn, wpassIn, wencIn, vnameIn, vorgIn, vphoneIn, vemailIn, sizeIn, darkIn, lightIn].forEach((el) => {
+    el.addEventListener('input', renderQr);
+    el.addEventListener('change', renderQr);
+  });
+
+  renderQr();
+
+  document.getElementById('qr-dl-svg')!.addEventListener('click', () => {
+    if (!currentSvg) return;
+    const blob = new Blob([currentSvg], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'quicktools-qr.svg';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('qr-dl-png')!.addEventListener('click', async () => {
+    const payload = getPayload();
+    if (!payload) return;
+    const dataUrl = await QRCode.toDataURL(payload, {
+      width: Number(sizeIn.value),
+      margin: 2,
+      color: { dark: darkIn.value, light: lightIn.value }
+    });
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = 'quicktools-qr.png';
+    a.click();
+  });
+</script>
+
+<style>
+  .tool-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .tab-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .qr-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .qr-layout {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
+      align-items: start;
+    }
+  }
+
+  .qr-options {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 480px) {
+    .qr-options {
+      grid-template-columns: 1fr auto auto;
+    }
+  }
+
+  .qr-options input[type="color"] {
+    width: 60px;
+    height: 44px;
+    padding: 4px;
+    border: var(--border);
+    border-radius: var(--radius-btn);
+    background: var(--surface);
+  }
+
+  .qr-preview-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 260px;
+  }
+
+  .qr-preview {
+    width: 200px;
+    height: 200px;
+  }
+
+  .qr-preview :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+</style>

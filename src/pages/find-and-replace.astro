@@ -1,0 +1,195 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'find-and-replace')!;
+const steps = [
+  'Paste your text into the source box.',
+  'Type the word or pattern to find and the replacement text.',
+  'Toggle Match case, Whole word or Regex if needed.',
+  'Check the replacement count and copy the updated text.'
+];
+
+const faqs = [
+  {
+    question: 'What does the Whole word option do in Find & Replace?',
+    answer: 'Whole word ensures only standalone words match your search term, preventing partial matches inside longer words. For example, replacing cat with dog changes cat to dog while leaving catalog and scatter untouched.'
+  },
+  {
+    question: 'When should I turn on the Regex toggle?',
+    answer: 'Turn on Regex when you need pattern matching such as digits, line endings or capture groups like $1. Leave Regex off for normal text searches so characters like periods, brackets and dollar signs are treated literally.'
+  },
+  {
+    question: 'Does Find & Replace show how many changes were made?',
+    answer: 'Yes. The result band prints the exact number of replacements applied to your text before you copy it, helping you catch accidental zero-match or runaway replacements.'
+  },
+  {
+    question: 'Is my pasted text uploaded to a server?',
+    answer: 'No. Every search and replacement runs locally inside your browser tab using JavaScript regular expressions, so drafts and lists never leave your device.'
+  },
+  {
+    question: 'Can I replace text with nothing to delete a word or tag?',
+    answer: 'Yes. Leave the Replace with box empty and enter the unwanted word or pattern in the Find box to strip every matching occurrence from your text.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Find & Replace Online"
+  promise="Search and replace words, phrases or regex patterns in your browser with match-case, whole-word and replacement counts."
+  howToHeading="How to find and replace text"
+  steps={steps}
+  limitsHeading="What Find & Replace leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="nb-well tool-stack">
+      <div class="two-col">
+        <div>
+          <label for="fr-find" class="field-label">Find</label>
+          <input id="fr-find" type="text" placeholder="Word or pattern..." />
+        </div>
+        <div>
+          <label for="fr-replace" class="field-label">Replace with</label>
+          <input id="fr-replace" type="text" placeholder="Replacement text..." />
+        </div>
+      </div>
+
+      <div class="check-row">
+        <label class="chk"><input type="checkbox" id="fr-case" /> <span>Match case</span></label>
+        <label class="chk"><input type="checkbox" id="fr-word" /> <span>Whole word</span></label>
+        <label class="chk"><input type="checkbox" id="fr-regex" /> <span>Regex (advanced)</span></label>
+      </div>
+
+      <div>
+        <label for="fr-input" class="field-label">Source text</label>
+        <textarea id="fr-input" rows="6" placeholder="Paste your text here..."></textarea>
+      </div>
+    </div>
+
+    <div class="result-band" id="fr-band" aria-live="polite">
+      <div id="fr-count" style="font-weight: 700; margin-bottom: 0.35rem;">0 replacements</div>
+      <pre id="fr-output" class="fr-out"></pre>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="fr-copy">Copy result</button>
+      <button type="button" class="btn btn-secondary" id="fr-clear">Clear</button>
+    </div>
+  </div>
+
+  <p slot="answer">
+    Find &amp; Replace Online searches any pasted text for exact words, case-sensitive phrases or JavaScript regular expressions and replaces every match in one pass. It displays the total replacement count immediately in your browser so you can verify changes before copying the cleaned output.
+  </p>
+
+  <div slot="example">
+    <p><strong>Input:</strong> <code>Order #102 confirmed. Order #102 shipped.</code></p>
+    <p style="margin-bottom: 0;"><strong>Find:</strong> <code>#102</code>, <strong>Replace with:</strong> <code>#109</code> → <strong>2 replacements</strong>: <code>Order #109 confirmed. Order #109 shipped.</code></p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is find and replace?</h2>
+    <p>
+      Find and replace scans a block of text for a word, phrase or pattern and swaps every match with your replacement string in one pass. Instead of scrolling through a long document and editing dozens of lines by hand, you apply one consistent change and verify the exact replacement count.
+    </p>
+
+    <h2>Why use QuickTools' Find &amp; Replace?</h2>
+    <p>
+      QuickTools shows the exact replacement count before you copy, supports Match case, Whole word and JavaScript Regex modes in one panel, and runs inside your browser tab so client lists, CSVs and code snippets never leave your device.
+    </p>
+
+    <h2>Quick regex reference</h2>
+    <table style="width:100%; border-collapse:collapse; font-size:0.95rem;">
+      <thead>
+        <tr>
+          <th style="text-align:left; padding:0.45rem; border-bottom:2px solid var(--ink);">Pattern</th>
+          <th style="text-align:left; padding:0.45rem; border-bottom:2px solid var(--ink);">Matches</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="padding:0.45rem; border-bottom:1px solid var(--ink);"><code>\d+</code></td><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">One or more digits</td></tr>
+        <tr><td style="padding:0.45rem; border-bottom:1px solid var(--ink);"><code>\s+</code></td><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">Runs of spaces, tabs or newlines</td></tr>
+        <tr><td style="padding:0.45rem;"><code>^foo</code></td><td style="padding:0.45rem;">"foo" at the start of text</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div slot="formula">
+    <h2>Plain text vs Regex mode</h2>
+    <p style="margin-bottom: 0;">
+      In plain mode, special regex characters (<code>. * + ? ^ $ ( ) [ ]</code>) are escaped automatically. In Regex mode, JavaScript <code>RegExp</code> syntax applies and capture groups work via <code>$1</code>, <code>$2</code> and <code>$&amp;</code>.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      Whole-word boundaries use ASCII word boundary <code>\b</code>, which may not split accented or non-Latin words cleanly, and Regex mode disables Whole-word wrapping so you control boundaries directly.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Leaving Regex on for URLs:</strong> Dots and question marks in URLs act as wildcards in Regex mode; uncheck Regex for literal URLs.</li>
+      <li><strong>Forgetting Match case:</strong> Leave Match case unchecked when fixing mixed-case typos across a draft.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { findAndReplace } from '../tools/find-and-replace/tool';
+
+  const findIn = document.getElementById('fr-find') as HTMLInputElement;
+  const repIn = document.getElementById('fr-replace') as HTMLInputElement;
+  const caseIn = document.getElementById('fr-case') as HTMLInputElement;
+  const wordIn = document.getElementById('fr-word') as HTMLInputElement;
+  const regexIn = document.getElementById('fr-regex') as HTMLInputElement;
+  const srcIn = document.getElementById('fr-input') as HTMLTextAreaElement;
+  const band = document.getElementById('fr-band')!;
+  const countEl = document.getElementById('fr-count')!;
+  const outEl = document.getElementById('fr-output')!;
+
+  function update() {
+    const res = findAndReplace(srcIn.value, findIn.value, repIn.value, {
+      matchCase: caseIn.checked,
+      wholeWord: wordIn.checked,
+      useRegex: regexIn.checked
+    });
+
+    if (!res.ok) {
+      band.classList.add('is-error');
+      countEl.textContent = res.error;
+      outEl.textContent = '';
+      return;
+    }
+
+    band.classList.remove('is-error');
+    countEl.textContent = `${res.count} replacement${res.count === 1 ? '' : 's'}`;
+    outEl.textContent = res.output;
+  }
+
+  [findIn, repIn, srcIn, caseIn, wordIn, regexIn].forEach((el) => el.addEventListener('input', update));
+  [caseIn, wordIn, regexIn].forEach((el) => el.addEventListener('change', update));
+
+  document.getElementById('fr-copy')!.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(outEl.textContent || '');
+  });
+
+  document.getElementById('fr-clear')!.addEventListener('click', () => {
+    findIn.value = '';
+    repIn.value = '';
+    srcIn.value = '';
+    update();
+  });
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+  .two-col { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+  @media (min-width: 640px) { .two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .check-row, .btn-row { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .chk { display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 600; min-height: 44px; }
+  .chk input { width: 20px; height: 20px; }
+  .fr-out { margin: 0; white-space: pre-wrap; word-break: break-word; font-family: var(--font-mono); min-height: 3.5rem; }
+</style>

@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+---
+
+<Base
+  title="Terms of Use — QuickTools"
+  description="Plain-language terms for using QuickTools calculators, converters, text tools and generators."
+  canonicalPath="/terms/"
+>
+  <div class="container static-page">
+    <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Terms' }]} />
+
+    <article class="nb-panel stack">
+      <h1>Terms of use</h1>
+      <p>
+        QuickTools provides free browser-based utilities on an as-is basis with no warranty.
+      </p>
+
+      <h2>Educational estimates</h2>
+      <p>
+        Money and health calculators (including loan, mortgage, tax, BMI, calorie, due-date and ovulation tools) provide educational estimates based on standard formulas. They are not financial, tax, legal or medical advice. Always verify critical figures against your lender, tax authority or clinician.
+      </p>
+
+      <h2>Your responsibility</h2>
+      <p>
+        You are responsible for checking any output before relying on it for contracts, filings, printing or publishing.
+      </p>
+
+      <h2>Acceptable use</h2>
+      <p style="margin-bottom: 0;">
+        You may use QuickTools for personal, educational or commercial work at no charge. Do not mirror or scrape the site to republish it as a clone.
+      </p>
+    </article>
+  </div>
+</Base>
+
+<style>
+  .static-page {
+    padding-top: 1.5rem;
+  }
+</style>

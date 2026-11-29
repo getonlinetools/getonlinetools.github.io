@@ -1,0 +1,224 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'compound-interest-calculator')!;
+const steps = [
+  'Enter your starting deposit and optional monthly contribution.',
+  'Set the expected annual return rate and number of years.',
+  'Choose compounding frequency (daily, monthly, quarterly or annually).',
+  'Read the final balance, total contributions, interest earned and year-by-year table.'
+];
+
+const faqs = [
+  {
+    question: 'How does compounding frequency change the final balance?',
+    answer: 'More frequent compounding earns interest on previously credited interest sooner. For example, 6% compounded monthly produces an effective annual yield of 6.17%, slightly higher than 6.00% compounded once a year.'
+  },
+  {
+    question: 'Does this calculator adjust for inflation or taxes?',
+    answer: 'No. The figures show nominal growth before income taxes, account fees and inflation. To estimate purchasing power in today\'s money, subtract expected annual inflation from your return rate.'
+  },
+  {
+    question: 'When are monthly deposits added in the simulation?',
+    answer: 'Each monthly deposit is added at the end of each month after that month\'s interest is applied, matching standard savings-plan projections.'
+  },
+  {
+    question: 'Can I calculate compound interest with zero monthly deposits?',
+    answer: 'Yes. Set Monthly deposit to 0 to project pure lump-sum growth on your starting principal.'
+  },
+  {
+    question: 'Is any savings figure stored on a server?',
+    answer: 'No. All growth projections run locally in your browser tab.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Compound Interest Calculator"
+  promise="Project savings and investment growth with regular monthly deposits, compounding frequency and a yearly breakdown."
+  ymylGap="Assumes a constant annual return and excludes taxes, fund fees and inflation."
+  howToHeading="How to calculate compound interest"
+  steps={steps}
+  limitsHeading="What Compound Interest Calculator leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="nb-well ci-grid">
+      <div>
+        <label for="ci-init" class="field-label">Starting deposit</label>
+        <input id="ci-init" type="number" min="0" step="100" value="5000" />
+      </div>
+      <div>
+        <label for="ci-monthly" class="field-label">Monthly deposit</label>
+        <input id="ci-monthly" type="number" min="0" step="25" value="250" />
+      </div>
+      <div>
+        <label for="ci-rate" class="field-label">Annual rate (%)</label>
+        <input id="ci-rate" type="number" min="0" max="100" step="0.1" value="7" />
+      </div>
+      <div>
+        <label for="ci-years" class="field-label">Years</label>
+        <input id="ci-years" type="number" min="1" max="80" step="1" value="15" />
+      </div>
+      <div>
+        <label for="ci-freq" class="field-label">Compounding</label>
+        <select id="ci-freq">
+          <option value="12" selected>Monthly (12/yr)</option>
+          <option value="365">Daily (365/yr)</option>
+          <option value="4">Quarterly (4/yr)</option>
+          <option value="1">Annually (1/yr)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="result-band" id="ci-band" aria-live="polite">
+      <div class="three-col">
+        <div><span class="muted">Future balance</span><div class="result-number" id="ci-end">93,491.78</div></div>
+        <div><span class="muted">Total contributed</span><div class="result-number" id="ci-contrib">50,000.00</div></div>
+        <div><span class="muted">Total interest</span><div class="result-number" id="ci-int">43,491.78</div></div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="ci-copy">Copy summary</button>
+    </div>
+
+    <details class="nb-well">
+      <summary style="font-weight: 700; cursor: pointer;">Year-by-year growth table</summary>
+      <div class="table-wrap" style="margin-top: 0.75rem;">
+        <table class="ci-table">
+          <thead>
+            <tr>
+              <th>Year</th>
+              <th>Contributions</th>
+              <th>Interest earned</th>
+              <th>Balance</th>
+            </tr>
+          </thead>
+          <tbody id="ci-rows"></tbody>
+        </table>
+      </div>
+    </details>
+  </div>
+
+  <p slot="answer">
+    Compound Interest Calculator projects how an initial deposit and regular monthly contributions grow over time at a chosen annual rate and compounding frequency. It separates total money contributed from compound interest earned and builds a year-by-year table directly in your browser.
+  </p>
+
+  <div slot="example">
+    <p><strong>Input:</strong> 5,000 starting deposit, 250 monthly deposit, 7% annual rate compounded monthly for 15 years.</p>
+    <p><strong>Deposits:</strong> <code>5,000 + (250 * 180 months) = 50,000.00</code> contributed out of pocket.</p>
+    <p style="margin-bottom: 0;"><strong>Growth:</strong> Interest adds <code>43,491.78</code>, bringing the ending balance to <code>93,491.78</code>.</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is compound interest?</h2>
+    <p>
+      Compound interest means earning interest not only on your original deposit, but also on the interest credited in earlier periods. Over short spans of one or two years the difference looks small, but over 15 to 30 years compounding turns steady monthly contributions into the majority of the final balance.
+    </p>
+
+    <h2>Why use QuickTools' Compound Interest Calculator?</h2>
+    <p>
+      This calculator separates your out-of-pocket contributions from compounded interest in the main result band and builds an expandable year-by-year table right below it. You can switch between daily, monthly, quarterly and annual compounding without signing up or sharing financial details.
+    </p>
+
+    <h2>Practical use cases</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Comparing high-yield savings accounts:</strong> Test daily vs monthly compounding on a cash reserve.</li>
+      <li><strong>Planning monthly index contributions:</strong> See how raising a monthly deposit by 100 changes a 20-year balance.</li>
+      <li><strong>Checking lump-sum certificates of deposit (CDs):</strong> Set monthly deposit to 0 to check a fixed-term deposit.</li>
+    </ul>
+  </div>
+
+  <div slot="formula">
+    <h2>Compound growth formula</h2>
+    <p style="margin-bottom: 0;">
+      For lump-sum principal: <code>A = P * (1 + r/n)^(n*t)</code>, where <code>r</code> is the annual rate, <code>n</code> is compounds per year and <code>t</code> is years. Monthly deposits accumulate using the equivalent monthly rate <code>(1 + r/n)^(n/12) - 1</code>, matching standard <a href="https://www.investor.gov/financial-tools-calculators/calculators/compound-interest-calculator" rel="noopener noreferrer">SEC Investor.gov</a> conventions.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      Real investment returns fluctuate year by year rather than compounding smoothly at a fixed rate, and this tool does not deduct capital gains tax or management fees.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Ignoring inflation over long horizons:</strong> Use a real (inflation-adjusted) rate such as 5% instead of 8% when planning decades ahead.</li>
+      <li><strong>Confusing APR with APY:</strong> Enter the nominal annual rate (APR) when selecting monthly or daily compounding.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { calculateCompoundInterest } from '../tools/compound-interest-calculator/tool';
+
+  const initIn = document.getElementById('ci-init') as HTMLInputElement;
+  const monIn = document.getElementById('ci-monthly') as HTMLInputElement;
+  const rateIn = document.getElementById('ci-rate') as HTMLInputElement;
+  const yearsIn = document.getElementById('ci-years') as HTMLInputElement;
+  const freqIn = document.getElementById('ci-freq') as HTMLSelectElement;
+
+  const band = document.getElementById('ci-band')!;
+  const endEl = document.getElementById('ci-end')!;
+  const contribEl = document.getElementById('ci-contrib')!;
+  const intEl = document.getElementById('ci-int')!;
+  const tbody = document.getElementById('ci-rows')!;
+  const fmt = (n: number) => n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  let lastCopy = '';
+
+  function update() {
+    const res = calculateCompoundInterest(
+      Number(initIn.value),
+      Number(monIn.value),
+      Number(rateIn.value),
+      Number(yearsIn.value),
+      Number(freqIn.value)
+    );
+    if (!res.ok) {
+      band.classList.add('is-error');
+      endEl.textContent = res.error;
+      contribEl.textContent = '-';
+      intEl.textContent = '-';
+      tbody.innerHTML = '';
+      lastCopy = res.error;
+      return;
+    }
+    band.classList.remove('is-error');
+    endEl.textContent = fmt(res.endingBalance);
+    contribEl.textContent = fmt(res.totalContributions);
+    intEl.textContent = fmt(res.totalInterest);
+    lastCopy = `Ending balance: ${fmt(res.endingBalance)} | Contributed: ${fmt(res.totalContributions)} | Interest: ${fmt(res.totalInterest)}`;
+
+    tbody.innerHTML = res.rows
+      .map((r) => `<tr><td>${r.year}</td><td>${fmt(r.contributions)}</td><td>${fmt(r.interestEarned)}</td><td>${fmt(r.endingBalance)}</td></tr>`)
+      .join('');
+  }
+
+  update();
+  [initIn, monIn, rateIn, yearsIn, freqIn].forEach((el) => {
+    el.addEventListener('input', update);
+    el.addEventListener('change', update);
+  });
+  document.getElementById('ci-copy')!.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(lastCopy);
+  });
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+  .ci-grid, .three-col { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+  @media (min-width: 640px) {
+    .ci-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .three-col { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (min-width: 900px) { .ci-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  .table-wrap { overflow-x: auto; max-height: 300px; }
+  .ci-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 0.875rem; }
+  .ci-table th, .ci-table td { text-align: right; padding: 0.45rem 0.6rem; border-bottom: 1.5px solid var(--ink); }
+  .ci-table th:first-child, .ci-table td:first-child { text-align: left; }
+</style>

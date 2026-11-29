@@ -1,0 +1,177 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'savings-goal-calculator')!;
+const steps = [
+  'Enter your target savings goal and any starting balance you already have.',
+  'Set your expected annual return rate and target number of years.',
+  'Read the required monthly deposit, total contributions and interest earned.',
+  'Click Copy plan to save the numbers.'
+];
+
+const faqs = [
+  {
+    question: 'How does Savings Goal Calculator compute the monthly deposit?',
+    answer: 'It projects how much your existing starting balance will grow over the target timeframe, subtracts that from your goal, and divides the remaining target by the future-value annuity factor for monthly deposits.'
+  },
+  {
+    question: 'What happens if my starting balance already reaches the goal with interest?',
+    answer: 'When compound interest on your starting deposit alone meets or exceeds your goal by the target year, the required monthly deposit drops to 0.00.'
+  },
+  {
+    question: 'Can I use this for a retirement savings projection?',
+    answer: 'Yes. Enter your target retirement nest egg, current balance, expected real return rate (after inflation, such as 5%), and years until retirement to see the monthly savings pace needed.'
+  },
+  {
+    question: 'Does this account for taxes or inflation?',
+    answer: 'No. Figures are nominal before income tax, capital gains tax and inflation. Subtract expected inflation from your annual return rate if you want to plan in today\'s purchasing power.'
+  },
+  {
+    question: 'Is my savings target stored anywhere?',
+    answer: 'No. All calculations run inside your browser tab.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Savings Goal Calculator"
+  promise="Find the monthly deposit needed to reach any savings or retirement goal by your target year, with compound interest included."
+  ymylGap="Assumes a constant monthly return and excludes taxes, account fees and inflation."
+  howToHeading="How to calculate your monthly savings goal"
+  steps={steps}
+  limitsHeading="What Savings Goal Calculator leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="nb-well four-col">
+      <div>
+        <label for="sg-goal" class="field-label">Savings goal</label>
+        <input id="sg-goal" type="number" min="1" step="500" value="50000" />
+      </div>
+      <div>
+        <label for="sg-start" class="field-label">Starting balance</label>
+        <input id="sg-start" type="number" min="0" step="100" value="10000" />
+      </div>
+      <div>
+        <label for="sg-rate" class="field-label">Annual rate (%)</label>
+        <input id="sg-rate" type="number" min="0" max="50" step="0.1" value="6" />
+      </div>
+      <div>
+        <label for="sg-years" class="field-label">Years to goal</label>
+        <input id="sg-years" type="number" min="1" max="80" step="1" value="5" />
+      </div>
+    </div>
+
+    <div class="result-band" id="sg-band" aria-live="polite">
+      <div class="three-col">
+        <div><span class="muted">Monthly deposit needed</span><div class="result-number" id="sg-monthly">522.71</div></div>
+        <div><span class="muted">Total contributed</span><div class="result-number" id="sg-contrib">41,362.60</div></div>
+        <div><span class="muted">Interest earned</span><div class="result-number" id="sg-int">8,637.40</div></div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="sg-copy">Copy plan</button>
+    </div>
+  </div>
+
+  <p slot="answer">
+    Savings Goal Calculator calculates the exact monthly deposit required to reach a target savings or retirement balance over a set number of years. Enter your goal, current balance and expected annual return to see how much comes from your deposits versus compound interest, locally in your browser.
+  </p>
+
+  <div slot="example">
+    <p><strong>Input:</strong> Goal <code>50,000</code>, starting balance <code>10,000</code>, <code>6%</code> annual rate over <code>5</code> years.</p>
+    <p><strong>Starting balance growth:</strong> <code>10,000 * (1 + 0.005)^60 = 13,488.50</code>.</p>
+    <p style="margin-bottom: 0;"><strong>Monthly deposit needed:</strong> <code>522.71</code>/month (total contributed <code>41,362.60</code>, interest earned <code>8,637.40</code>).</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is a savings goal calculator?</h2>
+    <p>
+      A savings goal calculator works backward from a target amount and deadline to tell you how much you must set aside each month. By factoring in compound interest on both your current balance and future deposits, it turns an abstract target like a house deposit or emergency fund into a concrete monthly number.
+    </p>
+
+    <h2>Why use QuickTools' Savings Goal Calculator?</h2>
+    <p>
+      Unlike generic compound-interest forms where you guess monthly contributions by trial and error, this calculator solves directly for the monthly deposit needed and separates your own cash contributions from interest earned.
+    </p>
+
+    <h2>Practical use cases</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>House down payment planning:</strong> Work out the monthly saving rate needed over 3 to 5 years.</li>
+      <li><strong>Emergency fund targets:</strong> Set rate to 4% and calculate how quickly a 6-month cash buffer fills up.</li>
+      <li><strong>Retirement catch-up checks:</strong> Enter your current portfolio as starting balance and test retirement horizons.</li>
+    </ul>
+  </div>
+
+  <div slot="formula">
+    <h2>Annuity savings formula</h2>
+    <p style="margin-bottom: 0;">
+      <code>PMT = (Goal - Start * (1 + r)^n) * r / ((1 + r)^n - 1)</code>, where <code>r = annualRate / 1200</code> and <code>n = years * 12</code>, matching standard <a href="https://www.investor.gov/financial-tools-calculators/calculators/savings-goal-calculator" rel="noopener noreferrer">SEC Investor.gov</a> savings math.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      Market investments fluctuate rather than paying a steady monthly rate, and bank savings accounts may tax interest annually.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Using gross stock market returns for 20-year goals:</strong> Subtract 2% to 3% for inflation to estimate real purchasing power.</li>
+      <li><strong>Leaving starting balance at 0 when transferring an existing fund:</strong> Including existing savings reduces the required monthly deposit.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { calculateMonthlyDepositForGoal } from '../tools/savings-goal-calculator/tool';
+
+  const goalIn = document.getElementById('sg-goal') as HTMLInputElement;
+  const startIn = document.getElementById('sg-start') as HTMLInputElement;
+  const rateIn = document.getElementById('sg-rate') as HTMLInputElement;
+  const yearsIn = document.getElementById('sg-years') as HTMLInputElement;
+  const band = document.getElementById('sg-band')!;
+  const monEl = document.getElementById('sg-monthly')!;
+  const conEl = document.getElementById('sg-contrib')!;
+  const intEl = document.getElementById('sg-int')!;
+  const fmt = (n: number) => n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  let lastCopy = '';
+
+  function update() {
+    const res = calculateMonthlyDepositForGoal(Number(goalIn.value), Number(startIn.value), Number(rateIn.value), Number(yearsIn.value));
+    if (!res.ok) {
+      band.classList.add('is-error');
+      monEl.textContent = res.error;
+      conEl.textContent = '-';
+      intEl.textContent = '-';
+      lastCopy = res.error;
+      return;
+    }
+    band.classList.remove('is-error');
+    monEl.textContent = fmt(res.monthlyDepositNeeded);
+    conEl.textContent = fmt(res.totalContributions);
+    intEl.textContent = fmt(res.totalInterest);
+    lastCopy = `Monthly deposit: ${fmt(res.monthlyDepositNeeded)} | Contributed: ${fmt(res.totalContributions)} | Interest: ${fmt(res.totalInterest)}`;
+  }
+
+  update();
+  [goalIn, startIn, rateIn, yearsIn].forEach((el) => el.addEventListener('input', update));
+  document.getElementById('sg-copy')!.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(lastCopy);
+  });
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+  .four-col, .three-col { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+  @media (min-width: 640px) {
+    .four-col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .three-col { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (min-width: 900px) { .four-col { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+</style>

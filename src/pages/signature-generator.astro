@@ -1,0 +1,239 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'signature-generator')!;
+const steps = [
+  'Choose Draw signature (with mouse, pen or touch) or Type signature (in a script font).',
+  'Pick your ink colour (black, navy or dark ink).',
+  'Draw on the pad or type your name.',
+  'Click Download transparent PNG to save your signature image.'
+];
+
+const faqs = [
+  {
+    question: 'Does Signature Generator export a transparent background?',
+    answer: 'Yes. The downloaded PNG has a fully transparent alpha channel so your signature sits cleanly over PDF lines and document backgrounds without a white box.'
+  },
+  {
+    question: 'Are drawn or typed signatures uploaded to a server?',
+    answer: 'No. Drawing strokes, font rendering and PNG export all happen on an HTML5 canvas inside your browser tab.'
+  },
+  {
+    question: 'Does drawing work on phones and touchscreens?',
+    answer: 'Yes. The canvas uses Pointer Events with touch-action: none so drawing with a finger, stylus or mouse stays smooth without scrolling the page.'
+  },
+  {
+    question: 'Is a PNG signature legally binding?',
+    answer: 'An image signature pasted into a PDF is commonly accepted for informal forms and receipts, while formal contracts may require a cryptographic digital signature or an e-signature audit trail depending on local law.'
+  },
+  {
+    question: 'How do I clear and redraw my signature?',
+    answer: 'Click Clear pad at any time to wipe the canvas and start a fresh stroke.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Signature Generator"
+  promise="Draw your signature or type it in a script font and download a transparent PNG in your browser."
+  howToHeading="How to create a transparent PNG signature"
+  steps={steps}
+  limitsHeading="What Signature Generator leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="tab-row">
+      <button type="button" class="btn btn-primary btn-sm" id="sig-tab-draw">Draw signature</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="sig-tab-type">Type signature</button>
+    </div>
+
+    <div id="sig-type-box" class="nb-well two-col" hidden>
+      <div>
+        <label for="sig-name" class="field-label">Your name</label>
+        <input id="sig-name" type="text" value="Harsha Zoysa" maxlength="60" />
+      </div>
+      <div>
+        <label for="sig-font" class="field-label">Script style</label>
+        <select id="sig-font">
+          <option value='italic 54px "Brush Script MT", "Segoe Script", cursive'>Brush Script</option>
+          <option value='50px "Lucida Handwriting", "Apple Chancery", cursive'>Classic Script</option>
+          <option value='italic 48px Georgia, "Times New Roman", serif'>Formal Italic</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="nb-well pad-controls">
+      <label class="color-pick">
+        <span>Ink colour:</span>
+        <input id="sig-color" type="color" value="#171412" />
+      </label>
+      <button type="button" class="btn btn-secondary btn-sm" id="sig-clear">Clear pad</button>
+    </div>
+
+    <div class="sig-pad-wrap">
+      <canvas id="sig-canvas" width="680" height="220" aria-label="Signature drawing pad"></canvas>
+    </div>
+
+    <div class="tab-row">
+      <button type="button" class="btn btn-primary" id="sig-dl">Download transparent PNG</button>
+    </div>
+  </div>
+
+  <p slot="answer">
+    Signature Generator lets you draw a signature with a mouse, stylus or finger, or type your name in a script font, and export it as a transparent-background PNG. Everything renders locally on an HTML5 canvas inside your browser without uploading your signature.
+  </p>
+
+  <div slot="example">
+    <p><strong>Typed mode:</strong> <code>Harsha Zoysa</code> rendered in Formal Italic at 48 px ink.</p>
+    <p style="margin-bottom: 0;"><strong>Output:</strong> A <code>680 × 220 px</code> transparent PNG ready to place on a PDF or invoice.</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is an online signature generator?</h2>
+    <p>
+      An online signature generator lets you draw your handwritten signature on a touch or mouse pad, or generate one in a clean script font, and export it as a transparent PNG image you can drop onto PDF forms, invoices and permission slips.
+    </p>
+
+    <h2>Why use QuickTools' Signature Generator?</h2>
+    <p>
+      Your signature never touches a remote server because drawing and PNG export run on an HTML5 canvas inside your browser tab, and exports carry zero watermarks or account walls.
+    </p>
+
+    <h2>Practical use cases</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Signing PDF forms &amp; quotes:</strong> Export a transparent PNG once and place it cleanly over signature lines.</li>
+      <li><strong>Freelance invoices &amp; letters:</strong> Add a neat typed or drawn sign-off without printing and rescanning paper.</li>
+    </ul>
+  </div>
+
+  <div slot="formula">
+    <h2>Transparent PNG export</h2>
+    <p style="margin-bottom: 0;">
+      The canvas background remains transparent (alpha 0) while strokes or text render in your chosen ink colour, exported via <code>canvas.toDataURL('image/png')</code>.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      Produces a raster PNG image rather than a cryptographic X.509 PDF digital certificate.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Using light grey ink:</strong> Keep ink dark (#171412 or navy #1D3557) so signatures stay crisp when printed in black and white.</li>
+      <li><strong>Forgetting to clear before switching modes:</strong> Click Clear pad if you want to switch from drawing to typing cleanly.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { sanitizeSignatureText } from '../tools/signature-generator/tool';
+
+  const tabDraw = document.getElementById('sig-tab-draw')!;
+  const tabType = document.getElementById('sig-tab-type')!;
+  const typeBox = document.getElementById('sig-type-box')!;
+  const nameIn = document.getElementById('sig-name') as HTMLInputElement;
+  const fontIn = document.getElementById('sig-font') as HTMLSelectElement;
+  const colorIn = document.getElementById('sig-color') as HTMLInputElement;
+  const canvas = document.getElementById('sig-canvas') as HTMLCanvasElement;
+  const ctx = canvas.getContext('2d')!;
+
+  let mode: 'draw' | 'type' = 'draw';
+  let drawing = false;
+
+  function clearCanvas() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+
+  function drawTyped() {
+    clearCanvas();
+    const text = sanitizeSignatureText(nameIn.value);
+    if (!text) return;
+    ctx.fillStyle = colorIn.value;
+    ctx.font = fontIn.value;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+  }
+
+  function getPos(e: PointerEvent) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: ((e.clientX - rect.left) / rect.width) * canvas.width,
+      y: ((e.clientY - rect.top) / rect.height) * canvas.height
+    };
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (mode !== 'draw') return;
+    drawing = true;
+    canvas.setPointerCapture(e.pointerId);
+    const p = getPos(e);
+    ctx.strokeStyle = colorIn.value;
+    ctx.lineWidth = 3.5;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!drawing || mode !== 'draw') return;
+    const p = getPos(e);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+  });
+
+  canvas.addEventListener('pointerup', () => { drawing = false; });
+  canvas.addEventListener('pointercancel', () => { drawing = false; });
+
+  tabDraw.addEventListener('click', () => {
+    mode = 'draw';
+    typeBox.hidden = true;
+    tabDraw.classList.replace('btn-secondary', 'btn-primary');
+    tabType.classList.replace('btn-primary', 'btn-secondary');
+    clearCanvas();
+  });
+
+  tabType.addEventListener('click', () => {
+    mode = 'type';
+    typeBox.hidden = false;
+    tabType.classList.replace('btn-secondary', 'btn-primary');
+    tabDraw.classList.replace('btn-primary', 'btn-secondary');
+    drawTyped();
+  });
+
+  [nameIn, fontIn, colorIn].forEach((el) => {
+    el.addEventListener('input', () => { if (mode === 'type') drawTyped(); });
+    el.addEventListener('change', () => { if (mode === 'type') drawTyped(); });
+  });
+
+  document.getElementById('sig-clear')!.addEventListener('click', clearCanvas);
+  document.getElementById('sig-dl')!.addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = 'signature.png';
+    a.click();
+  });
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+  .tab-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .two-col { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+  @media (min-width: 640px) { .two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .pad-controls { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+  .color-pick { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; }
+  .color-pick input { width: 52px; height: 44px; padding: 3px; border: var(--border); border-radius: 8px; background: var(--surface); }
+  .sig-pad-wrap {
+    background: var(--surface);
+    border: var(--border);
+    border-radius: var(--radius-btn);
+    overflow: hidden;
+  }
+  #sig-canvas { width: 100%; height: auto; touch-action: none; cursor: crosshair; }
+</style>

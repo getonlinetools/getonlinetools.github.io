@@ -1,0 +1,161 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'ovulation-calculator')!;
+const steps = [
+  'Enter the first day of your last menstrual period.',
+  'Set your typical cycle length in days (21 to 45 days, default 28).',
+  'Read the estimated fertile window range, likely ovulation day and next period date.',
+  'Note the uncertainty warning printed inside the result.'
+];
+
+const faqs = [
+  {
+    question: 'Why does Ovulation Calculator show a fertile window range instead of one exact day?',
+    answer: 'Sperm can survive in the reproductive tract for up to 5 days and an egg survives roughly 24 hours after release, while natural cycle length varies from month to month. Showing a multi-day window reflects that biological uncertainty.'
+  },
+  {
+    question: 'Can this Ovulation Calculator be used for birth control?',
+    answer: 'No. Calendar-based estimates cannot detect early or late ovulation reliably enough to prevent pregnancy. Consult a healthcare clinician for contraception guidance.'
+  },
+  {
+    question: 'How is the estimated ovulation day calculated?',
+    answer: 'The calculator adds your cycle length to your last period start date to find the expected next period, then subtracts 14 days (the average luteal phase length) to estimate ovulation.'
+  },
+  {
+    question: 'What if my cycles are irregular?',
+    answer: 'Calendar formulas assume predictable cycle lengths. If your cycles vary by more than a few days, ovulation predictor kits (LH strips) or basal body temperature tracking give direct cycle signals.'
+  },
+  {
+    question: 'Are my cycle dates saved anywhere?',
+    answer: 'No. Dates stay inside your browser tab and are never uploaded or logged.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Ovulation Calculator"
+  promise="Estimate your fertile window as a multi-day range and your next expected period from your last period and cycle length."
+  ymylGap="Calendar estimates assume a 14-day luteal phase; real ovulation timing shifts with stress, illness and cycle variation. Not for contraception."
+  howToHeading="How to estimate your fertile window"
+  steps={steps}
+  limitsHeading="What Ovulation Calculator leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="nb-well two-col">
+      <div>
+        <label for="ov-lmp" class="field-label">First day of last period</label>
+        <input id="ov-lmp" type="date" value="2026-11-01" />
+      </div>
+      <div>
+        <label for="ov-cycle" class="field-label">Average cycle length (days)</label>
+        <input id="ov-cycle" type="number" min="21" max="45" value="28" />
+      </div>
+    </div>
+
+    <div class="result-band" id="ov-band" aria-live="polite">
+      <div class="muted">Estimated fertile window (range)</div>
+      <div class="result-number" id="ov-window">2026-11-10 to 2026-11-16</div>
+      <div id="ov-details" style="margin-top: 0.4rem;">Estimated ovulation: 2026-11-15 | Next expected period: 2026-11-29</div>
+      <div class="muted" id="ov-note" style="margin-top: 0.35rem; font-size: 0.875rem;"></div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="ov-copy">Copy dates</button>
+    </div>
+  </div>
+
+  <p slot="answer">
+    Ovulation Calculator estimates your fertile window as a multi-day date range, along with your likely ovulation day and next expected period, from your last menstrual period and average cycle length. It states the 14-day luteal phase assumption and uncertainty directly in the result inside your browser.
+  </p>
+
+  <div slot="example">
+    <p><strong>Input:</strong> Last period <code>2026-11-01</code>, <code>28</code>-day cycle.</p>
+    <p><strong>Step 1 (Next period):</strong> <code>2026-11-01 + 28 days = 2026-11-29</code>.</p>
+    <p><strong>Step 2 (Ovulation estimate):</strong> <code>2026-11-29 - 14 days = 2026-11-15</code>.</p>
+    <p style="margin-bottom: 0;"><strong>Fertile window range:</strong> <code>2026-11-10 to 2026-11-16</code> (5 days before ovulation through 1 day after).</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is an ovulation window?</h2>
+    <p>
+      Ovulation occurs when an ovary releases an egg, which remains viable for roughly 12 to 24 hours. Because sperm can survive in the reproductive tract for up to five days, the fertile window spans approximately six days ending shortly after ovulation.
+    </p>
+
+    <h2>Why use QuickTools' Ovulation Calculator?</h2>
+    <p>
+      Instead of claiming a single guaranteed fertile day, QuickTools prints the full multi-day fertile range alongside the 14-day luteal phase uncertainty note directly in the result, and never logs cycle dates to a server.
+    </p>
+
+    <h2>Practical use cases</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Planning LH test strip timing:</strong> Start testing a few days before the estimated fertile window opens.</li>
+      <li><strong>Tracking next period expectations:</strong> Estimate when your next cycle is likely to begin across 21- to 45-day cycle lengths.</li>
+    </ul>
+  </div>
+
+  <div slot="formula">
+    <h2>Calendar ovulation method</h2>
+    <p style="margin-bottom: 0;">
+      <code>Ovulation = LMP + cycleLength - 14 days</code>, and <code>Fertile Window = [Ovulation - 5 days, Ovulation + 1 day]</code>, consistent with <a href="https://www.acog.org/womens-health/faqs/fertility-awareness-based-methods-of-family-planning" rel="noopener noreferrer">ACOG fertility awareness guidance</a>.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      This calendar estimate does not measure hormone surges (LH) or basal body temperature and is unreliable for irregular cycles or contraception.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Assuming ovulation always falls on day 14:</strong> In a 32-day cycle, ovulation is typically closer to day 18.</li>
+      <li><strong>Relying on calendar dates to avoid pregnancy:</strong> Calendar math cannot predict early ovulation in a given month.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { calculateOvulationWindow } from '../tools/ovulation-calculator/tool';
+
+  const lmpIn = document.getElementById('ov-lmp') as HTMLInputElement;
+  const cycleIn = document.getElementById('ov-cycle') as HTMLInputElement;
+  const band = document.getElementById('ov-band')!;
+  const winEl = document.getElementById('ov-window')!;
+  const detEl = document.getElementById('ov-details')!;
+  const noteEl = document.getElementById('ov-note')!;
+  let lastCopy = '';
+
+  function update() {
+    const res = calculateOvulationWindow(lmpIn.value, Number(cycleIn.value));
+    if (!res.ok) {
+      band.classList.add('is-error');
+      winEl.textContent = res.error;
+      detEl.textContent = '';
+      noteEl.textContent = '';
+      lastCopy = res.error;
+      return;
+    }
+    band.classList.remove('is-error');
+    winEl.textContent = `${res.fertileStartIso} to ${res.fertileEndIso}`;
+    detEl.textContent = `Estimated ovulation: ${res.estimatedOvulationIso} | Next expected period: ${res.nextPeriodIso}`;
+    noteEl.textContent = res.uncertaintyNote;
+    lastCopy = `Fertile window: ${winEl.textContent} | Estimated ovulation: ${res.estimatedOvulationIso}`;
+  }
+
+  update();
+  [lmpIn, cycleIn].forEach((el) => el.addEventListener('input', update));
+  document.getElementById('ov-copy')!.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(lastCopy);
+  });
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+  .two-col { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+  @media (min-width: 640px) { .two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

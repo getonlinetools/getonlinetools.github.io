@@ -1,0 +1,245 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'time-duration-converter')!;
+const steps = [
+  'Use Convert unit to switch between seconds, minutes, hours and days.',
+  'Or switch to Add / Subtract durations to combine two HH:MM:SS time spans.',
+  'Read the converted totals or combined duration immediately.',
+  'Click Copy result to save the figure.'
+];
+
+const faqs = [
+  {
+    question: 'How do I convert decimal hours like 2.75 hours into hours and minutes?',
+    answer: 'Enter 2.75 in Hours under Convert unit to see 165 minutes (or 2 hours and 45 minutes). Multiply the decimal fraction (0.75) by 60 to get the remaining minutes.'
+  },
+  {
+    question: 'Can I add or subtract two video or payroll durations?',
+    answer: 'Yes. Switch to the Add / Subtract durations tab, enter hours, minutes and seconds for both spans, and pick Add or Subtract to see the exact HH:MM:SS result and total seconds.'
+  },
+  {
+    question: 'What happens if subtracting two durations produces a negative time?',
+    answer: 'The calculator displays a leading minus sign before the HH:MM:SS result so you can see the exact negative difference without clamping to zero.'
+  },
+  {
+    question: 'How many seconds are in a day?',
+    answer: 'One standard 24-hour day contains 86,400 seconds (24 × 60 × 60).'
+  },
+  {
+    question: 'Is my timesheet or duration data saved anywhere?',
+    answer: 'No. Everything runs inside your browser tab.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Time Duration Converter"
+  promise="Convert between seconds, minutes, hours and days, or add and subtract HH:MM:SS durations in one tool."
+  howToHeading="How to convert or add time durations"
+  steps={steps}
+  limitsHeading="What Time Duration Converter leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="tab-row">
+      <button type="button" class="btn btn-primary btn-sm" id="td-tab-conv">Convert unit</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="td-tab-math">Add / Subtract durations</button>
+    </div>
+
+    <div id="td-conv-panel" class="tool-stack">
+      <div class="nb-well two-col">
+        <div>
+          <label for="td-val" class="field-label">Duration value</label>
+          <input id="td-val" type="number" step="any" value="2.5" />
+        </div>
+        <div>
+          <label for="td-unit" class="field-label">Unit</label>
+          <select id="td-unit">
+            <option value="seconds">Seconds</option>
+            <option value="minutes">Minutes</option>
+            <option value="hours" selected>Hours</option>
+            <option value="days">Days (24h)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="result-band" aria-live="polite">
+        <div class="four-col">
+          <div><span class="muted">Seconds</span><div class="result-number" id="td-s">9,000</div></div>
+          <div><span class="muted">Minutes</span><div class="result-number" id="td-m">150</div></div>
+          <div><span class="muted">Hours</span><div class="result-number" id="td-h">2.5</div></div>
+          <div><span class="muted">Days</span><div class="result-number" id="td-d">0.1042</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="td-math-panel" class="tool-stack" hidden>
+      <div class="nb-well tool-stack">
+        <div class="three-col">
+          <div><label for="td-h1" class="field-label">Hours 1</label><input id="td-h1" type="number" min="0" value="1" /></div>
+          <div><label for="td-m1" class="field-label">Min 1</label><input id="td-m1" type="number" min="0" value="45" /></div>
+          <div><label for="td-s1" class="field-label">Sec 1</label><input id="td-s1" type="number" min="0" value="30" /></div>
+        </div>
+        <div>
+          <label for="td-op" class="field-label">Operation</label>
+          <select id="td-op">
+            <option value="add" selected>Add (+)</option>
+            <option value="sub">Subtract (-)</option>
+          </select>
+        </div>
+        <div class="three-col">
+          <div><label for="td-h2" class="field-label">Hours 2</label><input id="td-h2" type="number" min="0" value="0" /></div>
+          <div><label for="td-m2" class="field-label">Min 2</label><input id="td-m2" type="number" min="0" value="30" /></div>
+          <div><label for="td-s2" class="field-label">Sec 2</label><input id="td-s2" type="number" min="0" value="45" /></div>
+        </div>
+      </div>
+
+      <div class="result-band" aria-live="polite">
+        <div class="muted" id="td-math-sec">Total: 8,175 seconds</div>
+        <div class="result-number" id="td-math-out">02:16:15</div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="td-copy">Copy result</button>
+    </div>
+  </div>
+
+  <p slot="answer">
+    Time Duration Converter translates values between seconds, minutes, hours and 24-hour days, and includes an Add / Subtract mode for combining HH:MM:SS durations. It is built for payroll sheets, video editing timelines and lab logs inside your browser without sign-up.
+  </p>
+
+  <div slot="example">
+    <p><strong>Convert:</strong> <code>2.5 hours</code> = <code>150 minutes</code> = <code>9,000 seconds</code>.</p>
+    <p style="margin-bottom: 0;"><strong>Add durations:</strong> <code>01:45:30 + 00:30:45</code> = <code>02:16:15</code> (8,175 seconds).</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is a time duration converter?</h2>
+    <p>
+      Time duration tools translate decimal hours (used on payroll sheets) into minutes and seconds, or add and subtract HH:MM:SS timestamps without base-60 arithmetic mistakes.
+    </p>
+
+    <h2>Why use QuickTools' Time Duration Converter?</h2>
+    <p>
+      QuickTools puts unit conversion and HH:MM:SS addition/subtraction in two tabs on the same page, handles negative differences cleanly, and runs offline in your browser.
+    </p>
+
+    <h2>Practical use cases</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Payroll &amp; timesheets:</strong> Convert 3.75 hours into 225 minutes or check shift totals.</li>
+      <li><strong>Video &amp; podcast editing:</strong> Add two segment durations in HH:MM:SS to check total runtime.</li>
+    </ul>
+  </div>
+
+  <div slot="formula">
+    <h2>Base-60 conversion</h2>
+    <p style="margin-bottom: 0;">
+      All units convert through total seconds: <code>1 minute = 60 s</code>, <code>1 hour = 3,600 s</code>, <code>1 day = 86,400 s</code>.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      Days are fixed at 24 hours (86,400 seconds); calendar days across Daylight Saving Time transitions (23 or 25 hours) are handled by our <a href="/date-difference-calculator/">Date Difference Calculator</a>.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Reading 1.30 hours as 1 hour 30 minutes:</strong> 1.30 hours is 1 hour and 18 minutes; 1 hour 30 minutes is 1.50 hours.</li>
+      <li><strong>Adding minutes in base 100:</strong> 45 minutes + 30 minutes is 1 hour 15 minutes, not 75 hundredths.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { convertDuration, addSubtractDurations, type DurationUnit } from '../tools/time-duration-converter/tool';
+
+  const tabConv = document.getElementById('td-tab-conv')!;
+  const tabMath = document.getElementById('td-tab-math')!;
+  const panelConv = document.getElementById('td-conv-panel')!;
+  const panelMath = document.getElementById('td-math-panel')!;
+  let activeTab: 'conv' | 'math' = 'conv';
+
+  const valIn = document.getElementById('td-val') as HTMLInputElement;
+  const unitIn = document.getElementById('td-unit') as HTMLSelectElement;
+  const sEl = document.getElementById('td-s')!;
+  const mEl = document.getElementById('td-m')!;
+  const hEl = document.getElementById('td-h')!;
+  const dEl = document.getElementById('td-d')!;
+
+  const h1 = document.getElementById('td-h1') as HTMLInputElement;
+  const m1 = document.getElementById('td-m1') as HTMLInputElement;
+  const s1 = document.getElementById('td-s1') as HTMLInputElement;
+  const h2 = document.getElementById('td-h2') as HTMLInputElement;
+  const m2 = document.getElementById('td-m2') as HTMLInputElement;
+  const s2 = document.getElementById('td-s2') as HTMLInputElement;
+  const opIn = document.getElementById('td-op') as HTMLSelectElement;
+  const mathOut = document.getElementById('td-math-out')!;
+  const mathSec = document.getElementById('td-math-sec')!;
+
+  function updateConv() {
+    const res = convertDuration(Number(valIn.value), unitIn.value as DurationUnit);
+    if (!res) return;
+    sEl.textContent = res.seconds.toLocaleString();
+    mEl.textContent = res.minutes.toLocaleString();
+    hEl.textContent = res.hours.toLocaleString();
+    dEl.textContent = res.days.toLocaleString();
+  }
+
+  function updateMath() {
+    const res = addSubtractDurations(
+      Number(h1.value), Number(m1.value), Number(s1.value),
+      Number(h2.value), Number(m2.value), Number(s2.value),
+      opIn.value as 'add' | 'sub'
+    );
+    const pad = (n: number) => String(n).padStart(2, '0');
+    mathOut.textContent = `${res.sign}${pad(res.hours)}:${pad(res.minutes)}:${pad(res.seconds)}`;
+    mathSec.textContent = `Total: ${res.totalSeconds.toLocaleString()} seconds`;
+  }
+
+  updateConv();
+  updateMath();
+
+  [valIn, unitIn].forEach((el) => { el.addEventListener('input', updateConv); el.addEventListener('change', updateConv); });
+  [h1, m1, s1, h2, m2, s2, opIn].forEach((el) => { el.addEventListener('input', updateMath); el.addEventListener('change', updateMath); });
+
+  tabConv.addEventListener('click', () => {
+    activeTab = 'conv';
+    panelConv.hidden = false;
+    panelMath.hidden = true;
+    tabConv.classList.replace('btn-secondary', 'btn-primary');
+    tabMath.classList.replace('btn-primary', 'btn-secondary');
+  });
+
+  tabMath.addEventListener('click', () => {
+    activeTab = 'math';
+    panelConv.hidden = true;
+    panelMath.hidden = false;
+    tabMath.classList.replace('btn-secondary', 'btn-primary');
+    tabConv.classList.replace('btn-primary', 'btn-secondary');
+  });
+
+  document.getElementById('td-copy')!.addEventListener('click', async () => {
+    const text = activeTab === 'conv'
+      ? `${sEl.textContent} s | ${mEl.textContent} min | ${hEl.textContent} hr | ${dEl.textContent} days`
+      : mathOut.textContent || '';
+    await navigator.clipboard.writeText(text);
+  });
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+  .tab-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .two-col, .three-col, .four-col { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+  @media (min-width: 640px) {
+    .two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .three-col { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .four-col { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+</style>

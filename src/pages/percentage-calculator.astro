@@ -1,0 +1,374 @@
+---
+import ToolPage from "../layouts/ToolPage.astro";
+import tools from "../data/tools.json";
+
+const tool = tools.find((t) => t.slug === "percentage-calculator")!;
+const steps = [
+  "Pick one of the three percentage modes: X% of Y, X is what % of Y, or percentage change.",
+  "Enter your two numbers into the labelled fields.",
+  "Read the result in the output band as you type.",
+  "Click Copy result to paste the number into your sheet or invoice.",
+];
+
+const faqs = [
+  {
+    question: "How do I calculate X percent of a number?",
+    answer:
+      "Divide the percentage by 100 and multiply by the base number. For example, 18% of 2,450 equals 0.18 multiplied by 2,450, which is 441. Mode 1 in this calculator runs that step automatically as you type.",
+  },
+  {
+    question: "How do I find what percentage one number is of another?",
+    answer:
+      "Divide the part by the whole and multiply by 100. For example, 37 out of 50 is 37 divided by 50 times 100, which equals 74%. The total cannot be zero because division by zero is undefined.",
+  },
+  {
+    question: "How is percentage increase or decrease calculated?",
+    answer:
+      "Subtract the starting value from the ending value, divide by the absolute starting value, and multiply by 100. A positive result shows an increase and a negative result shows a decrease.",
+  },
+  {
+    question: "Does Percentage Calculator round my answer?",
+    answer:
+      "Results round half-up to at most four decimal places so repeating fractions such as 33.3333% stay readable. Trailing zeroes are trimmed automatically for clean numbers.",
+  },
+  {
+    question: "Can I use this calculator for sales tax or discounts?",
+    answer:
+      "Yes, Mode 1 finds the tax or discount amount on a price. If you need stacked discounts or gross-to-net tax removal, use our dedicated Discount Calculator or Tax Calculator for faster multi-step breakdowns.",
+  },
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Percentage Calculator"
+  promise="Work out X% of Y, what percentage X is of Y, and percentage increase or decrease in one tool."
+  ymylGap="Results round to four decimal places and do not include local tax rules or rounding conventions used by specific banks."
+  howToHeading="How to calculate percentages"
+  steps={steps}
+  limitsHeading="What Percentage Calculator leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="mode-tabs" role="tablist" aria-label="Percentage modes">
+      <button type="button" class="btn btn-primary btn-sm" data-pmode="of">
+        X% of Y
+      </button>
+      <button type="button" class="btn btn-secondary btn-sm" data-pmode="what">
+        X is what % of Y
+      </button>
+      <button
+        type="button"
+        class="btn btn-secondary btn-sm"
+        data-pmode="change"
+      >
+        % Change
+      </button>
+    </div>
+
+    <div class="nb-well pct-inputs">
+      <div>
+        <label for="pct-a" class="field-label" id="pct-a-label">
+          Percentage (X%)
+        </label>
+        <input id="pct-a" type="number" step="any" value="18" />
+      </div>
+      <div>
+        <label for="pct-b" class="field-label" id="pct-b-label">
+          Base number (Y)
+        </label>
+        <input id="pct-b" type="number" step="any" value="2450" />
+      </div>
+    </div>
+
+    <div class="result-band" id="pct-band" aria-live="polite">
+      <div class="muted" id="pct-desc">
+        18% of 2450
+      </div>
+      <div class="result-number" id="pct-out">
+        441
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="pct-copy">
+        Copy result
+      </button>
+    </div>
+  </div>
+
+  <p slot="answer">
+    Percentage Calculator solves the three everyday percentage questions in one
+    place: finding X% of Y, finding what percentage X is of Y, and measuring the
+    percentage increase or decrease between two numbers. Enter any two values
+    and the answer updates immediately in your browser without sign-up.
+  </p>
+
+  <div slot="example">
+    <p>
+      <strong>1) X% of Y:</strong> 18% of 2,450 = <code>441</code>.
+    </p>
+    <p>
+      <strong>2) X is what % of Y:</strong> 37 out of 50 = <code>74%</code>.
+    </p>
+    <p style="margin-bottom: 0;">
+      <strong>3) Percentage change:</strong> From 420 to 483 = <code>+15%</code>
+      .
+    </p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is a percentage?</h2>
+    <p>
+      A percentage expresses a ratio as parts per hundred. Instead of comparing
+      awkward fractions such as 37/50 and 19/25, converting both to percentages
+      (74% vs 76%) puts every figure on the same 0 to 100 scale. Businesses,
+      schools, banks and stores rely on percentages to quote interest rates, tax
+      rates, test scores, discounts and period-over-period growth.
+    </p>
+
+    <h2>Why use QuickTools' Percentage Calculator?</h2>
+    <p>
+      Many online percentage sites split X% of Y, X is what % of Y, and
+      percentage change across separate thin pages or surround one input box
+      with pop-up ads. Here all three everyday modes sit in one tab, update as
+      you type, round half-up to four decimal places, and run completely in your
+      browser without tracking the figures you enter.
+    </p>
+
+    <h2>Practical use cases</h2>
+    <ul style="padding-left: 1.25rem;">
+      <li>
+        <strong>Retail &amp; invoice checks:</strong> Verify an 18% service
+        charge or 15% markdown before paying a bill.
+      </li>
+      <li>
+        <strong>Grade &amp; score conversion:</strong> Convert raw quiz marks
+        (such as 43 out of 55) into a percentage score.
+      </li>
+      <li>
+        <strong>Month-over-month reporting:</strong> Measure whether website
+        traffic, expenses or revenue rose or fell in percentage terms.
+      </li>
+    </ul>
+
+    <h2>Quick percentage reference</h2>
+    <table style="width:100%; border-collapse:collapse; font-size:0.95rem;">
+      <thead>
+        <tr>
+          <th style="text-align:left; padding:0.45rem; border-bottom:2px solid var(--ink);">
+            Percentage
+          </th>
+          <th style="text-align:left; padding:0.45rem; border-bottom:2px solid var(--ink);">
+            Fraction
+          </th>
+          <th style="text-align:left; padding:0.45rem; border-bottom:2px solid var(--ink);">
+            Decimal
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="padding:0.45rem; border-bottom:1px solid var(--ink);">
+            5%
+          </td>
+          <td style="padding:0.45rem; border-bottom:1px solid var(--ink);">
+            1/20
+          </td>
+          <td style="padding:0.45rem; border-bottom:1px solid var(--ink);">
+            0.05
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:0.45rem; border-bottom:1px solid var(--ink);">
+            10%
+          </td>
+          <td style="padding:0.45rem; border-bottom:1px solid var(--ink);">
+            1/10
+          </td>
+          <td style="padding:0.45rem; border-bottom:1px solid var(--ink);">
+            0.10
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:0.45rem; border-bottom:1px solid var(--ink);">
+            15%
+          </td>
+          <td style="padding:0.45rem; border-bottom:1px solid var(--ink);">
+            3/20
+          </td>
+          <td style="padding:0.45rem; border-bottom:1px solid var(--ink);">
+            0.15
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:0.45rem; border-bottom:1px solid var(--ink);">
+            25%
+          </td>
+          <td style="padding:0.45rem; border-bottom:1px solid var(--ink);">
+            1/4
+          </td>
+          <td style="padding:0.45rem; border-bottom:1px solid var(--ink);">
+            0.25
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:0.45rem;">50%</td>
+          <td style="padding:0.45rem;">1/2</td>
+          <td style="padding:0.45rem;">0.50</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div slot="formula">
+    <h2>Percentage formulas</h2>
+    <ul style="padding-left: 1.25rem;">
+      <li>
+        <strong>X% of Y:</strong> <code>(X / 100) * Y</code>
+      </li>
+      <li>
+        <strong>X is what % of Y:</strong> <code>(X / Y) * 100</code>
+      </li>
+      <li>
+        <strong>Percentage change:</strong>{" "}
+        <code>((New - Old) / |Old|) * 100</code>
+      </li>
+    </ul>
+    <p style="margin-bottom: 0;">
+      Percent-change definitions follow standard arithmetic conventions
+      documented in{" "}
+      <a
+        href="https://www.nist.gov/pml/owm/metric-si/unit-conversion"
+        rel="noopener noreferrer"
+      >
+        NIST reference guides
+      </a>
+      .
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      Percentage change is undefined when the starting value is zero, and this
+      calculator does not chain multiple sequential discounts or add regional
+      tax rates automatically.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li>
+        <strong>Reversing a percentage increase by the same percentage:</strong>{" "}
+        Raising 100 by 20% gives 120, but cutting 120 by 20% gives 96, not 100.
+      </li>
+      <li>
+        <strong>Confusing percentage points with percent change:</strong> Moving
+        from 10% to 12% is +2 percentage points, which is a +20% relative
+        increase.
+      </li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import {
+    percentOf,
+    whatPercentOf,
+    percentChange,
+  } from "../tools/percentage-calculator/tool";
+
+  let mode: "of" | "what" | "change" = "of";
+  const aInput = document.getElementById("pct-a") as HTMLInputElement;
+  const bInput = document.getElementById("pct-b") as HTMLInputElement;
+  const aLabel = document.getElementById("pct-a-label")!;
+  const bLabel = document.getElementById("pct-b-label")!;
+  const band = document.getElementById("pct-band")!;
+  const desc = document.getElementById("pct-desc")!;
+  const out = document.getElementById("pct-out")!;
+  const modeBtns = document.querySelectorAll<HTMLButtonElement>("[data-pmode]");
+
+  function setLabels() {
+    if (mode === "of") {
+      aLabel.textContent = "Percentage (X%)";
+      bLabel.textContent = "Base number (Y)";
+    } else if (mode === "what") {
+      aLabel.textContent = "Part (X)";
+      bLabel.textContent = "Total (Y)";
+    } else {
+      aLabel.textContent = "Starting value (Old)";
+      bLabel.textContent = "Ending value (New)";
+    }
+  }
+
+  function update() {
+    const a = Number(aInput.value);
+    const b = Number(bInput.value);
+    const res =
+      mode === "of"
+        ? percentOf(a, b)
+        : mode === "what"
+          ? whatPercentOf(a, b)
+          : percentChange(a, b);
+
+    if (!res.ok) {
+      band.classList.add("is-error");
+      desc.textContent = "Check your input";
+      out.textContent = res.error;
+      return;
+    }
+
+    band.classList.remove("is-error");
+    if (mode === "of") desc.textContent = `${a}% of ${b}`;
+    else if (mode === "what") desc.textContent = `${a} out of ${b}`;
+    else desc.textContent = `Change from ${a} to ${b}`;
+    out.textContent = res.formatted;
+  }
+
+  modeBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      mode = btn.dataset.pmode as "of" | "what" | "change";
+      modeBtns.forEach((b) => {
+        b.classList.toggle("btn-primary", b === btn);
+        b.classList.toggle("btn-secondary", b !== btn);
+      });
+      setLabels();
+      update();
+    });
+  });
+
+  aInput.addEventListener("input", update);
+  bInput.addEventListener("input", update);
+
+  document.getElementById("pct-copy")!.addEventListener("click", async () => {
+    await navigator.clipboard.writeText(out.textContent || "");
+  });
+</script>
+
+<style>
+  .tool-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .mode-tabs,
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .pct-inputs {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+  }
+
+  @media (min-width: 640px) {
+    .pct-inputs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

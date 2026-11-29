@@ -1,0 +1,181 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'roman-numeral-converter')!;
+const steps = [
+  'Enter a whole number between 1 and 3999 in the Arabic number box, or type Roman numerals (I, V, X, L, C, D, M) in the Roman box.',
+  'Read the converted value in the opposite box as you type.',
+  'Check the year examples below for common copyright and date formats.',
+  'Click Copy result to save the numeral.'
+];
+
+const faqs = [
+  {
+    question: 'Why does Roman Numeral Converter stop at 3,999?',
+    answer: 'Standard additive and subtractive Roman numerals repeat M up to three times (MMM = 3,000), making 3,999 (MMMCMXCIX) the highest value expressible without overline bar notation (vinculum) for thousands.'
+  },
+  {
+    question: 'Is there a Roman numeral for zero?',
+    answer: 'No. The classical Roman numeral system had no symbol for zero, so valid inputs start at 1 (I).'
+  },
+  {
+    question: 'Why is 4 written as IV instead of IIII?',
+    answer: 'Modern standard subtractive notation writes IV (5 minus 1) for 4 and IX (10 minus 1) for 9 to avoid four identical symbols in a row, though some traditional clock faces still use IIII.'
+  },
+  {
+    question: 'How are years like 2026 written in Roman numerals?',
+    answer: '2026 splits into 2000 (MM) + 20 (XX) + 6 (VI), giving MMXXVI.'
+  },
+  {
+    question: 'Does Roman Numeral Converter work offline?',
+    answer: 'Yes. All conversions run locally inside your browser tab.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Roman Numeral Converter"
+  promise="Convert numbers between 1 and 3,999 into Roman numerals and back in both directions as you type."
+  howToHeading="How to convert Roman numerals"
+  steps={steps}
+  limitsHeading="What Roman Numeral Converter leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="nb-well two-col">
+      <div>
+        <label for="rn-num" class="field-label">Number (1 to 3,999)</label>
+        <input id="rn-num" type="number" min="1" max="3999" step="1" value="2026" />
+      </div>
+      <div>
+        <label for="rn-rom" class="field-label">Roman numeral</label>
+        <input id="rn-rom" type="text" value="MMXXVI" class="mono" />
+      </div>
+    </div>
+
+    <div class="result-band" id="rn-band" aria-live="polite">
+      <div class="muted">Conversion</div>
+      <div class="result-number" id="rn-out">2026 = MMXXVI</div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="rn-copy">Copy result</button>
+    </div>
+  </div>
+
+  <p slot="answer">
+    Roman Numeral Converter translates whole numbers between 1 and 3,999 into standard subtractive Roman numerals (I, V, X, L, C, D, M) and converts Roman numerals back into integers. Type in either field to convert in real time inside your browser without sign-up.
+  </p>
+
+  <div slot="example">
+    <p><strong>Year 1999:</strong> <code>1000 (M) + 900 (CM) + 90 (XC) + 9 (IX) = MCMXCIX</code>.</p>
+    <p style="margin-bottom: 0;"><strong>Year 2026:</strong> <code>2000 (MM) + 20 (XX) + 6 (VI) = MMXXVI</code>.</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What are Roman numerals?</h2>
+    <p>
+      Roman numerals represent numbers using seven Latin letters (I, V, X, L, C, D, M) combined by addition and subtraction. They remain common in copyright notices, book chapters, clock faces, monarch names and sporting event titles.
+    </p>
+
+    <h2>Why use QuickTools' Roman Numeral Converter?</h2>
+    <p>
+      Both fields convert as you type, and invalid sequences such as <code>IIII</code> or <code>VX</code> are caught immediately instead of producing wrong totals.
+    </p>
+
+    <h2>Roman symbol values</h2>
+    <table style="width:100%; border-collapse:collapse; font-size:0.95rem;">
+      <thead>
+        <tr>
+          <th style="text-align:left; padding:0.45rem; border-bottom:2px solid var(--ink);">Symbol</th>
+          <th style="text-align:left; padding:0.45rem; border-bottom:2px solid var(--ink);">I</th>
+          <th style="text-align:left; padding:0.45rem; border-bottom:2px solid var(--ink);">V</th>
+          <th style="text-align:left; padding:0.45rem; border-bottom:2px solid var(--ink);">X</th>
+          <th style="text-align:left; padding:0.45rem; border-bottom:2px solid var(--ink);">L</th>
+          <th style="text-align:left; padding:0.45rem; border-bottom:2px solid var(--ink);">C</th>
+          <th style="text-align:left; padding:0.45rem; border-bottom:2px solid var(--ink);">D</th>
+          <th style="text-align:left; padding:0.45rem; border-bottom:2px solid var(--ink);">M</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="padding:0.45rem;"><strong>Value</strong></td>
+          <td style="padding:0.45rem;">1</td>
+          <td style="padding:0.45rem;">5</td>
+          <td style="padding:0.45rem;">10</td>
+          <td style="padding:0.45rem;">50</td>
+          <td style="padding:0.45rem;">100</td>
+          <td style="padding:0.45rem;">500</td>
+          <td style="padding:0.45rem;">1,000</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div slot="formula">
+    <h2>Subtractive pairs</h2>
+    <p style="margin-bottom: 0;">
+      Standard notation uses six subtractive pairs: <code>IV</code> (4), <code>IX</code> (9), <code>XL</code> (40), <code>XC</code> (90), <code>CD</code> (400), and <code>CM</code> (900). Non-standard forms such as <code>IIII</code> or <code>VX</code> are rejected.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      Supports standard integers 1 to 3,999 only; medieval overline vinculum numerals for 4,000 and above are not included.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Subtracting across more than one place value:</strong> 99 is <code>XCIX</code> (90 + 9), never <code>IC</code>.</li>
+      <li><strong>Repeating V, L or D:</strong> Only I, X, C and M may repeat up to three times.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { toRoman, fromRoman } from '../tools/roman-numeral-converter/tool';
+
+  const numIn = document.getElementById('rn-num') as HTMLInputElement;
+  const romIn = document.getElementById('rn-rom') as HTMLInputElement;
+  const band = document.getElementById('rn-band')!;
+  const outEl = document.getElementById('rn-out')!;
+
+  numIn.addEventListener('input', () => {
+    const n = Number(numIn.value);
+    const res = toRoman(n);
+    if (!res) {
+      band.classList.add('is-error');
+      outEl.textContent = 'Enter a whole number between 1 and 3,999.';
+      return;
+    }
+    band.classList.remove('is-error');
+    romIn.value = res;
+    outEl.textContent = `${n} = ${res}`;
+  });
+
+  romIn.addEventListener('input', () => {
+    const res = fromRoman(romIn.value);
+    if (res === null) {
+      band.classList.add('is-error');
+      outEl.textContent = 'Enter a valid Roman numeral between I and MMMCMXCIX.';
+      return;
+    }
+    band.classList.remove('is-error');
+    numIn.value = String(res);
+    outEl.textContent = `${romIn.value.trim().toUpperCase()} = ${res}`;
+  });
+
+  document.getElementById('rn-copy')!.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(outEl.textContent || '');
+  });
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+  .two-col { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+  @media (min-width: 640px) { .two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

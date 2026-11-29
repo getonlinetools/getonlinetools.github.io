@@ -1,0 +1,179 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'age-calculator')!;
+const steps = [
+  'Select your date of birth.',
+  'Keep today as the target date or pick any past or future date.',
+  'Read your exact age in years, months and days.',
+  'Check total days lived and the countdown to your next birthday.'
+];
+
+const faqs = [
+  {
+    question: 'How does Age Calculator handle months with 28, 30 or 31 days?',
+    answer: 'The calculator uses calendar-month arithmetic rather than dividing total days by 30.44. When borrowing days from the previous month, it uses the exact day count of that calendar month, including 29 days in a leap-year February.'
+  },
+  {
+    question: 'How does it work for someone born on February 29?',
+    answer: 'For leap-day birthdays, the next-birthday countdown targets February 29 in leap years and February 28 in non-leap years so the countdown never skips a year or returns an invalid date.'
+  },
+  {
+    question: 'Can I calculate my age on a future date?',
+    answer: 'Yes. Change the target date field to any future date to see how old you will be on a graduation, retirement or travel date.'
+  },
+  {
+    question: 'Why does total days lived differ from years multiplied by 365?',
+    answer: 'Every four years adds a 366-day leap year, so a 30-year span includes seven or eight extra leap days. Total days lived counts exact UTC calendar days between the two dates.'
+  },
+  {
+    question: 'Is my date of birth saved anywhere?',
+    answer: 'No. Your dates stay inside your browser tab and are never sent to a server or stored.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Age Calculator"
+  promise="Find exact age in years, months and days, plus total days lived and days until the next birthday."
+  howToHeading="How to calculate exact age"
+  steps={steps}
+  limitsHeading="What Age Calculator leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="nb-well two-col">
+      <div>
+        <label for="age-dob" class="field-label">Date of birth</label>
+        <input id="age-dob" type="date" value="1996-05-14" />
+      </div>
+      <div>
+        <label for="age-target" class="field-label">Age at date</label>
+        <input id="age-target" type="date" value="2026-11-29" />
+      </div>
+    </div>
+
+    <div class="result-band" id="age-band" aria-live="polite">
+      <div class="muted" id="age-sub">Exact age</div>
+      <div class="result-number" id="age-main">30 years, 6 months, 15 days</div>
+      <div class="muted" id="age-extra">Total days: 11,156 | Next birthday in 166 days</div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="age-copy">Copy result</button>
+    </div>
+  </div>
+
+  <p slot="answer">
+    Age Calculator computes your exact age in years, months and days between your date of birth and any target date. It accounts for actual calendar month lengths and leap years, and shows both total days lived and the number of days remaining until your next birthday.
+  </p>
+
+  <div slot="example">
+    <p><strong>Input:</strong> Date of birth 1996-05-14, target date 2026-11-29.</p>
+    <p><strong>Years &amp; months:</strong> <code>30 years, 6 months, 15 days</code>.</p>
+    <p style="margin-bottom: 0;"><strong>Totals:</strong> <code>11,156</code> total days lived and <code>166</code> days until the next birthday.</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is an exact age calculator?</h2>
+    <p>
+      An age calculator counts elapsed calendar years, months and days between a birth date and a reference date, accounting for 28-, 29-, 30- and 31-day months as well as leap years.
+    </p>
+
+    <h2>Why use QuickTools' Age Calculator?</h2>
+    <p>
+      Dividing total days by 365.25 drifts around birthdays and February 29 leap dates. QuickTools uses UTC calendar subtraction, handles February 29 birthdays cleanly, and keeps your birth date private inside your browser tab.
+    </p>
+
+    <h2>Practical use cases</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>School &amp; sports age cutoffs:</strong> Change the target date to the league cutoff day to check exact eligibility.</li>
+      <li><strong>Milestone planning:</strong> Find when you cross 10,000 days lived or check days remaining to a milestone birthday.</li>
+    </ul>
+  </div>
+
+  <div slot="formula">
+    <h2>How calendar age is calculated</h2>
+    <p style="margin-bottom: 0;">
+      Year, month and day differences are computed in UTC calendar units. When the target day is smaller than the birth day, one month is borrowed and the exact number of days in the preceding calendar month is added.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      Age Calculator works on whole calendar dates in the Gregorian calendar and does not factor in birth time, hours or time zones.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Approximating months as 30 days:</strong> Dividing total days by 30 drifts by several days over a lifetime; calendar subtraction avoids that error.</li>
+      <li><strong>Putting the birth date after the target date:</strong> Check both date fields if you see an error message.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { calculateAge } from '../tools/age-calculator/tool';
+
+  const dobInput = document.getElementById('age-dob') as HTMLInputElement;
+  const targetInput = document.getElementById('age-target') as HTMLInputElement;
+  const band = document.getElementById('age-band')!;
+  const sub = document.getElementById('age-sub')!;
+  const main = document.getElementById('age-main')!;
+  const extra = document.getElementById('age-extra')!;
+
+  const todayIso = new Date().toISOString().slice(0, 10);
+  targetInput.value = todayIso;
+
+  let lastCopy = '';
+
+  function update() {
+    const res = calculateAge(dobInput.value, targetInput.value);
+    if (!res.ok) {
+      band.classList.add('is-error');
+      sub.textContent = 'Check your dates';
+      main.textContent = res.error;
+      extra.textContent = '';
+      lastCopy = res.error;
+      return;
+    }
+
+    band.classList.remove('is-error');
+    sub.textContent = 'Exact age';
+    main.textContent = `${res.years} years, ${res.months} months, ${res.days} days`;
+    extra.textContent = `Total days: ${res.totalDays.toLocaleString()} | Next birthday in ${res.daysUntilNextBirthday} days`;
+    lastCopy = `${main.textContent} (${extra.textContent})`;
+  }
+
+  update();
+  dobInput.addEventListener('input', update);
+  targetInput.addEventListener('input', update);
+
+  document.getElementById('age-copy')!.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(lastCopy);
+  });
+</script>
+
+<style>
+  .tool-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+  }
+
+  @media (min-width: 640px) {
+    .two-col {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

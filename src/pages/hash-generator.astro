@@ -1,0 +1,206 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'hash-generator')!;
+const steps = [
+  'Paste text into the input box or select a local file to hash.',
+  'Read the SHA-256, SHA-512, SHA-1 and MD5 digests as they compute.',
+  'Optionally paste an expected checksum to compare and verify a match.',
+  'Click Copy next to any hash to copy the hex string.'
+];
+
+const faqs = [
+  {
+    question: 'Why should MD5 and SHA-1 never be used for passwords?',
+    answer: 'MD5 and SHA-1 are cryptographically broken against collision attacks and run far too fast on modern GPUs. Use SHA-256 or SHA-512 for file checksums, and use slow salted algorithms such as Argon2id or bcrypt for password storage.'
+  },
+  {
+    question: 'Are files uploaded to a server when I generate a file hash?',
+    answer: 'No. Files are read into browser memory via File.arrayBuffer() and hashed locally using Web Crypto SubtleCrypto and our local MD5 routine. Nothing leaves your device.'
+  },
+  {
+    question: 'How do I verify a downloaded installer checksum?',
+    answer: 'Select the downloaded file in the file picker, then paste the publisher\'s SHA-256 checksum into the Compare checksum field. A green match confirms the file bytes are identical.'
+  },
+  {
+    question: 'Can a hash be reversed back to the original text?',
+    answer: 'No. Cryptographic hash functions are one-way digests that map any length of input to a fixed-length fingerprint.'
+  },
+  {
+    question: 'What is the maximum file size for browser hashing?',
+    answer: 'Most desktop browsers hash files up to 250 MB in a few seconds; larger multi-gigabyte disk images may exceed tab memory limits.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Hash Generator (SHA-256 / SHA-512 / MD5)"
+  promise="Compute SHA-256, SHA-512, SHA-1 and MD5 checksums for text or local files in your browser. Files are never uploaded."
+  howToHeading="How to generate a file or text hash"
+  steps={steps}
+  limitsHeading="What Hash Generator leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="nb-well tool-stack">
+      <div>
+        <label for="hg-text" class="field-label">Input text</label>
+        <textarea id="hg-text" rows="4" placeholder="Type or paste text to hash...">QuickTools</textarea>
+      </div>
+      <div>
+        <label for="hg-file" class="field-label">Or hash a local file (max 250 MB, stays on device)</label>
+        <input id="hg-file" type="file" />
+      </div>
+      <div>
+        <label for="hg-compare" class="field-label">Compare expected checksum (optional)</label>
+        <input id="hg-compare" type="text" class="mono" placeholder="Paste expected hex hash..." />
+      </div>
+    </div>
+
+    <div class="result-band tool-stack" id="hg-band" aria-live="polite">
+      <div class="muted" id="hg-status">Hashing text input</div>
+      <div class="hash-row"><strong>SHA-256:</strong> <code id="hg-sha256">-</code> <button type="button" class="btn btn-secondary btn-sm" data-copy="hg-sha256">Copy</button></div>
+      <div class="hash-row"><strong>SHA-512:</strong> <code id="hg-sha512">-</code> <button type="button" class="btn btn-secondary btn-sm" data-copy="hg-sha512">Copy</button></div>
+      <div class="hash-row"><strong>SHA-1:</strong> <code id="hg-sha1">-</code> <button type="button" class="btn btn-secondary btn-sm" data-copy="hg-sha1">Copy</button></div>
+      <div class="hash-row"><strong>MD5 (not for passwords):</strong> <code id="hg-md5">-</code> <button type="button" class="btn btn-secondary btn-sm" data-copy="hg-md5">Copy</button></div>
+    </div>
+  </div>
+
+  <p slot="answer">
+    Hash Generator computes SHA-256, SHA-512, SHA-1 and MD5 hexadecimal digests for any text string or local file inside your browser. SHA hashes use the native Web Crypto SubtleCrypto API while MD5 runs in local JavaScript, and MD5 is flagged strictly for legacy checksums rather than passwords.
+  </p>
+
+  <div slot="example">
+    <p><strong>Input:</strong> <code>abc</code></p>
+    <p style="margin-bottom: 0;"><strong>SHA-256:</strong> <code>ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad</code><br /><strong>MD5:</strong> <code>900150983cd24fb0d6963f7d28e17f72</code></p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is a cryptographic hash?</h2>
+    <p>
+      A hash function maps any text or binary file into a fixed-length hexadecimal fingerprint. Changing a single bit in a 100 MB installer alters roughly half of the output bits, making hashes ideal for verifying file integrity.
+    </p>
+
+    <h2>Why use QuickTools' Hash Generator?</h2>
+    <p>
+      QuickTools computes SHA-256, SHA-512, SHA-1 and MD5 together in your browser without uploading files, includes a built-in checksum comparison box, and clearly warns that MD5 is not safe for passwords.
+    </p>
+
+    <h2>Hash algorithm comparison</h2>
+    <table style="width:100%; border-collapse:collapse; font-size:0.95rem;">
+      <thead>
+        <tr>
+          <th style="text-align:left; padding:0.45rem; border-bottom:2px solid var(--ink);">Algorithm</th>
+          <th style="text-align:left; padding:0.45rem; border-bottom:2px solid var(--ink);">Output length</th>
+          <th style="text-align:left; padding:0.45rem; border-bottom:2px solid var(--ink);">Recommended use</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">SHA-256</td><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">64 hex chars (256-bit)</td><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">File checksums &amp; verification</td></tr>
+        <tr><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">SHA-512</td><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">128 hex chars (512-bit)</td><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">High-assurance integrity checks</td></tr>
+        <tr><td style="padding:0.45rem;">MD5 / SHA-1</td><td style="padding:0.45rem;">32 / 40 hex chars</td><td style="padding:0.45rem;">Legacy checksums only (broken for security)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div slot="formula">
+    <h2>Hash algorithms and standards</h2>
+    <p style="margin-bottom: 0;">
+      SHA-256, SHA-512 and SHA-1 follow <a href="https://csrc.nist.gov/publications/detail/fips/180/4/final" rel="noopener noreferrer">NIST FIPS 180-4</a> via <code>crypto.subtle.digest</code>. MD5 follows <a href="https://datatracker.ietf.org/doc/html/rfc1321" rel="noopener noreferrer">RFC 1321</a> for legacy compatibility only.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      MD5 and SHA-1 are vulnerable to practical collision attacks and must not be used for digital signatures, certificates or password hashing.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Including a trailing newline when hashing text:</strong> Pressing Enter adds <code>\n</code>, which changes the entire hash digest.</li>
+      <li><strong>Using MD5 for passwords:</strong> Always use Argon2id, scrypt or bcrypt with a random salt for passwords.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { digestBytes } from '../tools/hash-generator/tool';
+
+  const txtIn = document.getElementById('hg-text') as HTMLTextAreaElement;
+  const fileIn = document.getElementById('hg-file') as HTMLInputElement;
+  const cmpIn = document.getElementById('hg-compare') as HTMLInputElement;
+  const band = document.getElementById('hg-band')!;
+  const statusEl = document.getElementById('hg-status')!;
+
+  const el256 = document.getElementById('hg-sha256')!;
+  const el512 = document.getElementById('hg-sha512')!;
+  const el1 = document.getElementById('hg-sha1')!;
+  const elMd5 = document.getElementById('hg-md5')!;
+
+  let currentHashes: string[] = [];
+
+  function checkCompare() {
+    const target = cmpIn.value.trim().toLowerCase();
+    if (!target) {
+      band.classList.remove('is-error');
+      return;
+    }
+    const matched = currentHashes.includes(target);
+    band.classList.toggle('is-error', !matched);
+    statusEl.textContent = matched ? 'Checksum MATCHED' : 'Checksum does NOT match any digest below';
+  }
+
+  async function hashBytes(bytes: Uint8Array, sourceLabel: string) {
+    statusEl.textContent = `Hashing ${sourceLabel}...`;
+    const [h256, h512, h1, hMd5] = await Promise.all([
+      digestBytes('SHA-256', bytes),
+      digestBytes('SHA-512', bytes),
+      digestBytes('SHA-1', bytes),
+      digestBytes('MD5', bytes)
+    ]);
+    el256.textContent = h256;
+    el512.textContent = h512;
+    el1.textContent = h1;
+    elMd5.textContent = hMd5;
+    currentHashes = [h256, h512, h1, hMd5];
+    statusEl.textContent = `Computed digests for ${sourceLabel}`;
+    checkCompare();
+  }
+
+  hashBytes(new TextEncoder().encode(txtIn.value), 'text input');
+
+  txtIn.addEventListener('input', () => {
+    hashBytes(new TextEncoder().encode(txtIn.value), 'text input');
+  });
+
+  fileIn.addEventListener('change', async () => {
+    const file = fileIn.files?.[0];
+    if (!file) return;
+    if (file.size > 250 * 1024 * 1024) {
+      band.classList.add('is-error');
+      statusEl.textContent = 'File exceeds the 250 MB browser memory limit.';
+      return;
+    }
+    const buf = await file.arrayBuffer();
+    await hashBytes(new Uint8Array(buf), `${file.name} (${(file.size / 1024).toFixed(1)} KB)`);
+  });
+
+  cmpIn.addEventListener('input', checkCompare);
+
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const target = document.getElementById(btn.dataset.copy || '');
+      await navigator.clipboard.writeText(target?.textContent || '');
+    });
+  });
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+  .hash-row { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
+  .hash-row code { word-break: break-all; flex: 1; min-width: 200px; }
+</style>

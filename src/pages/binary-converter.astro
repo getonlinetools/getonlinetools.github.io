@@ -1,0 +1,195 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'binary-converter')!;
+const steps = [
+  'Type or paste into any of the three boxes: Text, Binary (8-bit bytes) or Hexadecimal.',
+  'Watch the other two representations update automatically.',
+  'Fix any invalid byte or odd hex length flagged in the status band.',
+  'Copy the binary, hex or text output.'
+];
+
+const faqs = [
+  {
+    question: 'How does Binary to Text Converter encode letters?',
+    answer: 'It encodes characters into UTF-8 bytes via TextEncoder and formats each byte as an 8-bit binary number (such as 01001000 for H) and a two-digit hexadecimal value (48).'
+  },
+  {
+    question: 'Do binary bytes need spaces between them?',
+    answer: 'Yes, separate each 8-bit byte with a space when pasting binary so the decoder knows where one byte ends and the next begins.'
+  },
+  {
+    question: 'Can I decode hexadecimal strings back to text?',
+    answer: 'Yes. Paste space-separated or continuous pairs of hexadecimal digits (0-9, A-F) into the Hex box and both the readable text and binary bytes update immediately.'
+  },
+  {
+    question: 'Does it support UTF-8 emojis and accented characters?',
+    answer: 'Yes. Multi-byte UTF-8 characters produce 2 to 4 bytes in binary and hex, and decode cleanly back to the original character.'
+  },
+  {
+    question: 'Is my input sent to any server?',
+    answer: 'No. All conversions run locally inside your browser tab.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Binary to Text Converter"
+  promise="Convert between readable UTF-8 text, 8-bit binary and hexadecimal in one three-way interface."
+  howToHeading="How to convert binary, hex and text"
+  steps={steps}
+  limitsHeading="What Binary to Text Converter leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="nb-well tool-stack">
+      <div>
+        <label for="bc-text" class="field-label">Plain text (UTF-8)</label>
+        <textarea id="bc-text" rows="3">QuickTools</textarea>
+      </div>
+      <div>
+        <label for="bc-bin" class="field-label">Binary (8-bit bytes)</label>
+        <textarea id="bc-bin" rows="3" class="mono"></textarea>
+      </div>
+      <div>
+        <label for="bc-hex" class="field-label">Hexadecimal</label>
+        <textarea id="bc-hex" rows="2" class="mono"></textarea>
+      </div>
+    </div>
+
+    <div class="result-band" id="bc-band" aria-live="polite">
+      <div id="bc-status">All three views synced</div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="bc-copy-bin">Copy binary</button>
+      <button type="button" class="btn btn-secondary" id="bc-copy-hex">Copy hex</button>
+      <button type="button" class="btn btn-secondary" id="bc-copy-txt">Copy text</button>
+    </div>
+  </div>
+
+  <p slot="answer">
+    Binary to Text Converter translates UTF-8 text, 8-bit binary bytes and hexadecimal pairs in all three directions simultaneously. Paste into whichever box you have, verify byte alignment in the status band, and copy the binary, hex or text output directly in your browser.
+  </p>
+
+  <div slot="example">
+    <p><strong>Text:</strong> <code>Hi</code></p>
+    <p style="margin-bottom: 0;"><strong>Binary:</strong> <code>01001000 01101001</code> | <strong>Hex:</strong> <code>48 69</code>.</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is binary &amp; hex text encoding?</h2>
+    <p>
+      Computers store text as sequences of 8-bit bytes. Representing each byte in base-2 (binary, eight 0s and 1s) or base-16 (hexadecimal, two characters 0–9 and A–F) lets engineers inspect exact character encodings and non-printable bytes.
+    </p>
+
+    <h2>Why use QuickTools' Binary to Text Converter?</h2>
+    <p>
+      QuickTools syncs Text, Binary and Hexadecimal in all three directions at once, supports full UTF-8 (including accented letters and symbols), and flags odd hex lengths or invalid bit groups with an actionable message.
+    </p>
+
+    <h2>Common ASCII / UTF-8 reference</h2>
+    <table style="width:100%; border-collapse:collapse; font-size:0.95rem;">
+      <thead>
+        <tr>
+          <th style="text-align:left; padding:0.45rem; border-bottom:2px solid var(--ink);">Character</th>
+          <th style="text-align:left; padding:0.45rem; border-bottom:2px solid var(--ink);">Binary</th>
+          <th style="text-align:left; padding:0.45rem; border-bottom:2px solid var(--ink);">Hex</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">A</td><td style="padding:0.45rem; border-bottom:1px solid var(--ink);"><code>01000001</code></td><td style="padding:0.45rem; border-bottom:1px solid var(--ink);"><code>41</code></td></tr>
+        <tr><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">a</td><td style="padding:0.45rem; border-bottom:1px solid var(--ink);"><code>01100001</code></td><td style="padding:0.45rem; border-bottom:1px solid var(--ink);"><code>61</code></td></tr>
+        <tr><td style="padding:0.45rem;">Space</td><td style="padding:0.45rem;"><code>00100000</code></td><td style="padding:0.45rem;"><code>20</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div slot="formula">
+    <h2>UTF-8 byte encoding</h2>
+    <p style="margin-bottom: 0;">
+      Each character is converted to UTF-8 bytes (values 0 to 255). Each byte formats as base-2 padded to 8 bits and base-16 padded to 2 hex digits.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      Converts text encodings (UTF-8) rather than signed/unsigned 64-bit integer arithmetic or IEEE 754 floating-point layouts.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Pasting odd-length hex strings:</strong> Each byte needs two hex characters (00 to FF); pad a leading zero if needed.</li>
+      <li><strong>Omitting spaces in binary:</strong> Keep 8-bit groups separated by spaces so byte boundaries stay clear.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { fromText, fromBinary, fromHex } from '../tools/binary-converter/tool';
+
+  const txtIn = document.getElementById('bc-text') as HTMLTextAreaElement;
+  const binIn = document.getElementById('bc-bin') as HTMLTextAreaElement;
+  const hexIn = document.getElementById('bc-hex') as HTMLTextAreaElement;
+  const band = document.getElementById('bc-band')!;
+  const statusEl = document.getElementById('bc-status')!;
+
+  function syncFromText() {
+    const res = fromText(txtIn.value);
+    if (res.ok) {
+      band.classList.remove('is-error');
+      binIn.value = res.binary;
+      hexIn.value = res.hex;
+      statusEl.textContent = 'All three views synced';
+    }
+  }
+
+  syncFromText();
+
+  txtIn.addEventListener('input', syncFromText);
+
+  binIn.addEventListener('input', () => {
+    const res = fromBinary(binIn.value);
+    if (!res.ok) {
+      band.classList.add('is-error');
+      statusEl.textContent = res.error;
+      return;
+    }
+    band.classList.remove('is-error');
+    txtIn.value = res.text;
+    hexIn.value = res.hex;
+    statusEl.textContent = 'Decoded binary to text and hex';
+  });
+
+  hexIn.addEventListener('input', () => {
+    const res = fromHex(hexIn.value);
+    if (!res.ok) {
+      band.classList.add('is-error');
+      statusEl.textContent = res.error;
+      return;
+    }
+    band.classList.remove('is-error');
+    txtIn.value = res.text;
+    binIn.value = res.binary;
+    statusEl.textContent = 'Decoded hex to text and binary';
+  });
+
+  document.getElementById('bc-copy-bin')!.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(binIn.value);
+  });
+  document.getElementById('bc-copy-hex')!.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(hexIn.value);
+  });
+  document.getElementById('bc-copy-txt')!.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(txtIn.value);
+  });
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+</style>

@@ -1,0 +1,169 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'url-encoder-decoder')!;
+const steps = [
+  'Paste a URL or query parameter string into the input box.',
+  'Choose Component mode (encodeURIComponent) for query values, or Full URL mode (encodeURI) to keep :// and ? intact.',
+  'Click Encode or Decode.',
+  'Copy the result from the output box.'
+];
+
+const faqs = [
+  {
+    question: 'What is the difference between Component and Full URL encoding?',
+    answer: 'Component mode (encodeURIComponent) encodes reserved characters such as &, =, ? and / so a value fits safely inside a query parameter. Full URL mode (encodeURI) leaves URL structure characters intact and encodes only spaces and non-ASCII characters.'
+  },
+  {
+    question: 'Why does a space become %20 instead of +?',
+    answer: 'Standard RFC 3986 percent-encoding represents a space as %20. HTML form submissions (application/x-www-form-urlencoded) often use +, which you can replace with %20 before decoding if needed.'
+  },
+  {
+    question: 'What happens if I decode a broken % sequence?',
+    answer: 'If the input contains an incomplete sequence like %E0%A4%A, the decoder flags a malformed percent-encoding error instead of silently returning corrupt text.'
+  },
+  {
+    question: 'Does URL Encoder send my links to a server?',
+    answer: 'No. Encoding and decoding happen in your browser tab using native JavaScript functions.'
+  },
+  {
+    question: 'Can I encode non-English characters in URLs?',
+    answer: 'Yes. UTF-8 characters are automatically converted into percent-encoded byte sequences.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="URL Encoder & Decoder"
+  promise="Percent-encode or decode URLs and query parameters in your browser, with Component vs Full URL modes."
+  howToHeading="How to encode or decode a URL"
+  steps={steps}
+  limitsHeading="What URL Encoder & Decoder leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="tab-row">
+      <button type="button" class="btn btn-primary btn-sm" id="url-mode-comp">Component (query values)</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="url-mode-full">Full URL (keep :// ? &amp;)</button>
+    </div>
+
+    <div class="nb-well">
+      <label for="url-in" class="field-label">Input URL or text</label>
+      <textarea id="url-in" rows="4" class="mono" placeholder="https://example.com/search?q=hello & world"></textarea>
+    </div>
+
+    <div class="tab-row">
+      <button type="button" class="btn btn-primary" id="url-enc">Encode</button>
+      <button type="button" class="btn btn-secondary" id="url-dec">Decode</button>
+      <button type="button" class="btn btn-secondary" id="url-copy">Copy result</button>
+    </div>
+
+    <div class="result-band" id="url-band" aria-live="polite">
+      <div class="muted" id="url-status">Ready</div>
+      <pre id="url-out" class="url-out"></pre>
+    </div>
+  </div>
+
+  <p slot="answer">
+    URL Encoder &amp; Decoder converts reserved characters and spaces into RFC 3986 percent-encoded sequences and decodes them back to plain text. Choose Component mode (<code>encodeURIComponent</code>) for query parameter values or Full URL mode (<code>encodeURI</code>) to preserve protocol slashes and separators.
+  </p>
+
+  <div slot="example">
+    <p><strong>Component mode:</strong> <code>hello &amp; world</code> → <code>hello%20%26%20world</code>.</p>
+    <p style="margin-bottom: 0;"><strong>Full URL mode:</strong> <code>https://example.com/?q=hello world</code> → <code>https://example.com/?q=hello%20world</code>.</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is URL percent-encoding?</h2>
+    <p>
+      URLs only allow a safe subset of ASCII characters directly; spaces, ampersands, non-English letters and reserved symbols inside query values must be escaped as <code>%XX</code> hexadecimal byte sequences under RFC 3986.
+    </p>
+
+    <h2>Why use QuickTools' URL Encoder &amp; Decoder?</h2>
+    <p>
+      QuickTools separates Component mode (<code>encodeURIComponent</code>) from Full URL mode (<code>encodeURI</code>) with clear labels so you never accidentally break <code>https://</code> links or leave unescaped <code>&amp;</code> characters inside parameters.
+    </p>
+
+    <h2>Practical use cases</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Building UTM &amp; redirect URLs:</strong> Encode nested callback URLs in Component mode before passing them as <code>?next=...</code>.</li>
+      <li><strong>Reading messy analytics URLs:</strong> Paste an encoded query string and decode it in one click.</li>
+    </ul>
+  </div>
+
+  <div slot="formula">
+    <h2>Encoding functions</h2>
+    <p style="margin-bottom: 0;">
+      Uses JavaScript's built-in <code>encodeURIComponent</code> / <code>decodeURIComponent</code> and <code>encodeURI</code> / <code>decodeURI</code> following <a href="https://datatracker.ietf.org/doc/html/rfc3986" rel="noopener noreferrer">RFC 3986</a>.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      Does not convert internationalized domain names (IDN) to Punycode; use Component or Full URL mode for path and query strings.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Using encodeURIComponent on a full URL:</strong> That encodes <code>https://</code> into <code>https%3A%2F%2F</code>, breaking clickable links.</li>
+      <li><strong>Double-encoding an already encoded string:</strong> Check for <code>%25</code> signs, which indicate a percent sign was encoded twice.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { encodeUrlText, decodeUrlText } from '../tools/url-encoder-decoder/tool';
+
+  let mode: 'component' | 'full' = 'component';
+  const compBtn = document.getElementById('url-mode-comp')!;
+  const fullBtn = document.getElementById('url-mode-full')!;
+  const input = document.getElementById('url-in') as HTMLTextAreaElement;
+  const band = document.getElementById('url-band')!;
+  const statusEl = document.getElementById('url-status')!;
+  const outEl = document.getElementById('url-out')!;
+
+  compBtn.addEventListener('click', () => {
+    mode = 'component';
+    compBtn.classList.replace('btn-secondary', 'btn-primary');
+    fullBtn.classList.replace('btn-primary', 'btn-secondary');
+  });
+
+  fullBtn.addEventListener('click', () => {
+    mode = 'full';
+    fullBtn.classList.replace('btn-secondary', 'btn-primary');
+    compBtn.classList.replace('btn-primary', 'btn-secondary');
+  });
+
+  document.getElementById('url-enc')!.addEventListener('click', () => {
+    band.classList.remove('is-error');
+    statusEl.textContent = `Encoded (${mode} mode)`;
+    outEl.textContent = encodeUrlText(input.value, mode);
+  });
+
+  document.getElementById('url-dec')!.addEventListener('click', () => {
+    const res = decodeUrlText(input.value, mode);
+    if (!res.ok) {
+      band.classList.add('is-error');
+      statusEl.textContent = res.error;
+      outEl.textContent = '';
+      return;
+    }
+    band.classList.remove('is-error');
+    statusEl.textContent = `Decoded (${mode} mode)`;
+    outEl.textContent = res.output;
+  });
+
+  document.getElementById('url-copy')!.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(outEl.textContent || '');
+  });
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+  .tab-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .url-out { margin: 0.35rem 0 0; white-space: pre-wrap; word-break: break-all; font-family: var(--font-mono); min-height: 3rem; }
+</style>

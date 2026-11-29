@@ -1,0 +1,246 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'pdf-to-jpg')!;
+const steps = [
+  'Select a PDF file under 25 MB from your device.',
+  'Pick your render DPI (72, 150 or 300) and JPEG quality.',
+  'Wait for your browser to render each page.',
+  'Download individual page JPGs or click Download all (.zip).'
+];
+
+const faqs = [
+  {
+    question: 'Does PDF to JPG upload my PDF to a server?',
+    answer: 'No. Pages are rendered onto HTML5 canvases inside your browser tab using pdfjs-dist loaded only after you choose a PDF file.'
+  },
+  {
+    question: 'Which DPI setting should I pick?',
+    answer: 'Use 150 DPI for crisp screen viewing and slide decks, 72 DPI for small web previews, and 300 DPI only when you need print-grade detail on short documents.'
+  },
+  {
+    question: 'Can I download all pages together as a zip file?',
+    answer: 'Yes. Once rendering finishes, click Download all (.zip) to bundle every page JPG into a single zip archive in browser memory.'
+  },
+  {
+    question: 'What is the file size limit?',
+    answer: 'Files are capped at 25 MB to keep browser canvas rendering fast and prevent tab crashes on mobile devices.'
+  },
+  {
+    question: 'Why do password-protected PDFs fail to render?',
+    answer: 'Encrypted PDFs require unlocking before a browser PDF renderer can draw their pages.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="PDF to JPG"
+  promise="Convert every page of a PDF into JPG images at your chosen DPI and download individually or as a zip. No uploads."
+  howToHeading="How to convert PDF pages to JPG"
+  steps={steps}
+  limitsHeading="What PDF to JPG leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="nb-well tool-stack">
+      <div>
+        <label for="p2j-file" class="field-label">Choose a PDF file (max 25 MB — stays on your device)</label>
+        <input id="p2j-file" type="file" accept="application/pdf,.pdf" />
+      </div>
+      <div class="two-col">
+        <div>
+          <label for="p2j-dpi" class="field-label">Resolution (DPI)</label>
+          <select id="p2j-dpi">
+            <option value="72">72 DPI (Screen / small)</option>
+            <option value="150" selected>150 DPI (Standard)</option>
+            <option value="300">300 DPI (High detail)</option>
+          </select>
+        </div>
+        <div>
+          <label for="p2j-qual" class="field-label">JPEG quality</label>
+          <select id="p2j-qual">
+            <option value="0.75">75% (Smaller file)</option>
+            <option value="0.9" selected>90% (Balanced)</option>
+            <option value="0.98">98% (Maximum)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-band" id="p2j-band" aria-live="polite">
+      <div id="p2j-status">Pick a PDF file above to render its pages as JPGs.</div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="p2j-zip" disabled>Download all (.zip)</button>
+    </div>
+
+    <div id="p2j-grid" class="p2j-grid"></div>
+  </div>
+
+  <p slot="answer">
+    PDF to JPG renders each page of a PDF document into a downloadable JPEG image inside your browser tab using pdf.js. Choose 72, 150 or 300 DPI and JPEG quality, then save single pages or download every page bundled in a zip archive without uploading your PDF.
+  </p>
+
+  <div slot="example">
+    <p><strong>Input:</strong> A 4-page brochure PDF rendered at 150 DPI and 90% JPEG quality.</p>
+    <p style="margin-bottom: 0;"><strong>Output:</strong> Four separate <code>.jpg</code> images plus a combined <code>pdf-pages.zip</code> download.</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is PDF to JPG conversion?</h2>
+    <p>
+      PDF to JPG rasterizes each page of a PDF document into a standalone JPEG image at a chosen DPI resolution so you can drop individual pages into slides, social posts or image editors that do not accept PDFs.
+    </p>
+
+    <h2>Why use QuickTools' PDF to JPG?</h2>
+    <p>
+      Everything renders locally on HTML5 canvases via <code>pdf.js</code> loaded only after you pick a file. You choose 72, 150 or 300 DPI, keep confidential documents off remote servers, and download single pages or a full <code>.zip</code> archive.
+    </p>
+
+    <h2>DPI selection guide</h2>
+    <table style="width:100%; border-collapse:collapse; font-size:0.95rem;">
+      <thead>
+        <tr>
+          <th style="text-align:left; padding:0.45rem; border-bottom:2px solid var(--ink);">Setting</th>
+          <th style="text-align:left; padding:0.45rem; border-bottom:2px solid var(--ink);">Best for</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">72 DPI</td><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">Small web thumbnails and chat previews</td></tr>
+        <tr><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">150 DPI</td><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">Presentations, slides and readable document shares</td></tr>
+        <tr><td style="padding:0.45rem;">300 DPI</td><td style="padding:0.45rem;">High-detail print proofs on short PDFs</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div slot="formula">
+    <h2>DPI to pixel scale</h2>
+    <p style="margin-bottom: 0;">
+      PDF coordinates use 72 points per inch, so <code>scale = DPI / 72</code> (1.0x at 72 DPI, 2.08x at 150 DPI, 4.17x at 300 DPI).
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      Very long PDFs (over 100 pages) rendered at 300 DPI can consume large amounts of browser RAM; use 150 DPI for multi-page documents.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Picking 300 DPI for 50+ pages on a phone:</strong> Lower DPI to 150 or 72 to avoid running out of mobile browser memory.</li>
+      <li><strong>Expecting transparent backgrounds:</strong> JPEG does not support transparency, so transparent PDF pages render on white.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { validatePdfHeader } from '../tools/compress-pdf/tool';
+  import { dpiToScale } from '../tools/pdf-to-jpg/tool';
+
+  const fileIn = document.getElementById('p2j-file') as HTMLInputElement;
+  const dpiIn = document.getElementById('p2j-dpi') as HTMLSelectElement;
+  const qualIn = document.getElementById('p2j-qual') as HTMLSelectElement;
+  const band = document.getElementById('p2j-band')!;
+  const statusEl = document.getElementById('p2j-status')!;
+  const zipBtn = document.getElementById('p2j-zip') as HTMLButtonElement;
+  const grid = document.getElementById('p2j-grid')!;
+
+  let renderedPages: { name: string; blob: Blob }[] = [];
+
+  fileIn.addEventListener('change', async () => {
+    const file = fileIn.files?.[0];
+    if (!file) return;
+    grid.innerHTML = '';
+    renderedPages = [];
+    zipBtn.disabled = true;
+
+    const raw = new Uint8Array(await file.arrayBuffer());
+    const check = validatePdfHeader(raw, file.size);
+    if (!check.ok) {
+      band.classList.add('is-error');
+      statusEl.textContent = check.error;
+      return;
+    }
+
+    band.classList.remove('is-error');
+    statusEl.textContent = 'Loading PDF renderer...';
+
+    try {
+      const pdfjs = await import('pdfjs-dist');
+      pdfjs.GlobalWorkerOptions.workerSrc = new URL(
+        'pdfjs-dist/build/pdf.worker.min.mjs',
+        import.meta.url
+      ).toString();
+
+      const pdf = await pdfjs.getDocument({ data: raw }).promise;
+      const scale = dpiToScale(Number(dpiIn.value));
+      const quality = Number(qualIn.value);
+
+      for (let p = 1; p <= pdf.numPages; p++) {
+        statusEl.textContent = `Rendering page ${p} of ${pdf.numPages}...`;
+        const page = await pdf.getPage(p);
+        const viewport = page.getViewport({ scale });
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(viewport.width);
+        canvas.height = Math.round(viewport.height);
+        const ctx = canvas.getContext('2d')!;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await page.render({ canvasContext: ctx, viewport }).promise;
+
+        const blob = await new Promise<Blob>((resolve) =>
+          canvas.toBlob((b) => resolve(b!), 'image/jpeg', quality)
+        );
+        const pageName = `${file.name.replace(/\.pdf$/i, '')}-page-${p}.jpg`;
+        renderedPages.push({ name: pageName, blob });
+
+        const url = URL.createObjectURL(blob);
+        const card = document.createElement('div');
+        card.className = 'nb-panel';
+        card.innerHTML = `
+          <img src="${url}" alt="Page ${p}" style="width:100%;height:auto;border:2px solid #171412;border-radius:8px;margin-bottom:0.5rem;" />
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+            <strong>Page ${p}</strong>
+            <a href="${url}" download="${pageName}" class="btn btn-secondary btn-sm">Save JPG</a>
+          </div>
+        `;
+        grid.appendChild(card);
+      }
+
+      statusEl.textContent = `Rendered ${pdf.numPages} page${pdf.numPages === 1 ? '' : 's'} as JPG.`;
+      zipBtn.disabled = renderedPages.length === 0;
+    } catch {
+      band.classList.add('is-error');
+      statusEl.textContent = 'Could not render this PDF. It may be encrypted or damaged.';
+    }
+  });
+
+  zipBtn.addEventListener('click', async () => {
+    if (renderedPages.length === 0) return;
+    const { default: JSZip } = await import('jszip');
+    const zip = new JSZip();
+    for (const p of renderedPages) {
+      zip.file(p.name, p.blob);
+    }
+    const zipBlob = await zip.generateAsync({ type: 'blob' });
+    const url = URL.createObjectURL(zipBlob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'pdf-pages.zip';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+  .two-col { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+  @media (min-width: 640px) { .two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .p2j-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+  @media (min-width: 640px) { .p2j-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

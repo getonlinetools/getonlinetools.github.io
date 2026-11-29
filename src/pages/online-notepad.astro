@@ -1,0 +1,313 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'online-notepad')!;
+const steps = [
+  'Open the notepad and start typing in the editor box.',
+  'Use the New note button to keep separate drafts on the same browser.',
+  'Toggle the dark editor mode inside the panel if you write at night.',
+  'Click Export .txt or Export .html to save a copy to your device.'
+];
+
+const faqs = [
+  {
+    question: 'Does Online Notepad save my notes automatically?',
+    answer: 'Yes. Online Notepad saves every keystroke to your browser localStorage on your current device as you type. If you refresh the tab or close the window, your notes stay available when you return on the same browser profile, without creating an account or uploading text.'
+  },
+  {
+    question: 'Can anyone else read the notes I write here?',
+    answer: 'No one on the internet can read your notes because nothing leaves your browser tab. Notes are stored only in localStorage on your device. Anyone who has physical access to the same computer and browser profile could open the page and see them, so clear sensitive text when finished.'
+  },
+  {
+    question: 'What happens if I clear my browser data?',
+    answer: 'Clearing site data or localStorage in your browser deletes saved notes permanently because there is no cloud backup. Export important drafts using the Export .txt or Export .html button before clearing browser history or switching to a different computer.'
+  },
+  {
+    question: 'How many notes can I store in Online Notepad?',
+    answer: 'You can create as many notes as fit within your browser localStorage quota, which is typically around 5 MB per site. That holds roughly 500,000 words of plain text across multiple notes before you need to archive older drafts.'
+  },
+  {
+    question: 'Can I use Online Notepad without an internet connection?',
+    answer: 'Once the page is open in your browser, typing, switching notes, toggling dark editor mode and exporting .txt or .html files all work without an active network connection. You only need internet access to load the page initially.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Online Notepad"
+  promise="Write, switch between multiple notes and export .txt or .html files. Notes save to localStorage on this device only."
+  howToHeading="How to use Online Notepad"
+  steps={steps}
+  limitsHeading="What Online Notepad leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel notepad-panel" id="notepad-root">
+    <div class="notepad-toolbar">
+      <div class="note-tabs" id="note-tabs" role="tablist" aria-label="Saved notes"></div>
+      <div class="toolbar-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-new-note">New note</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-theme">Dark editor</button>
+      </div>
+    </div>
+
+    <div class="nb-well notepad-well" id="notepad-well">
+      <label for="note-title" class="field-label">Note title</label>
+      <input id="note-title" type="text" value="Untitled note" maxlength="120" />
+      <label for="note-body" class="field-label" style="margin-top: 0.75rem;">Your note</label>
+      <textarea id="note-body" rows="10" placeholder="Start typing your note here..."></textarea>
+    </div>
+
+    <div class="result-band notepad-status" aria-live="polite">
+      <span id="note-stats">0 words, 0 characters, 0 lines</span>
+      <span class="muted" id="note-saved">Saved locally in this browser</span>
+    </div>
+
+    <div class="action-row">
+      <button type="button" class="btn btn-primary" id="btn-copy-note">Copy note</button>
+      <button type="button" class="btn btn-secondary" id="btn-export-txt">Export .txt</button>
+      <button type="button" class="btn btn-secondary" id="btn-export-html">Export .html</button>
+      <button type="button" class="btn btn-secondary" id="btn-delete-note">Delete note</button>
+    </div>
+  </div>
+
+  <p slot="answer">
+    Online Notepad is a browser-based plain-text editor that saves your drafts automatically in localStorage on your device. You can keep multiple notes, switch to a dark editor surface for night writing, check live word and character counts, and export any note as a .txt or .html file without signing up.
+  </p>
+
+  <div slot="example">
+    <p><strong>Sample draft:</strong> "Call supplier at 10:30 AM. Confirm 40 units of packaging tape and ask for invoice #418."</p>
+    <p style="margin-bottom: 0;"><strong>Live status:</strong> 16 words, 95 characters, 1 line. Saved in <code>localStorage</code> under key <code>qt_notes_v1</code> and exported as <code>call-supplier.txt</code>.</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is an online notepad?</h2>
+    <p>
+      An online notepad is a fast browser scratchpad for jotting down meeting notes, pasting snippets, or drafting text without opening a heavy desktop word processor or logging into a cloud drive.
+    </p>
+
+    <h2>Why use QuickTools' Online Notepad?</h2>
+    <p>
+      Unlike cloud note apps that force account creation or sync your drafts to remote servers, QuickTools stores your notes solely inside your browser's <code>localStorage</code>, supports multiple named tabs, includes a night-friendly dark editor toggle, and exports clean <code>.txt</code> or <code>.html</code> files in one click.
+    </p>
+
+    <h2>Practical use cases</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Call &amp; meeting scratchpad:</strong> Keep a dedicated tab for action items and export it as <code>.txt</code> when the call ends.</li>
+      <li><strong>Stripping rich formatting:</strong> Paste formatted web text here to clean it down to plain text before copying into an email.</li>
+      <li><strong>Offline travel &amp; field notes:</strong> Keep writing even if Wi-Fi drops, then export your note locally.</li>
+    </ul>
+  </div>
+
+  <div slot="formula">
+    <h2>How local storage and export work</h2>
+    <p style="margin-bottom: 0;">
+      Each note is stored as a JSON object (<code>id</code>, <code>title</code>, <code>content</code>, <code>updatedAt</code>) inside <code>window.localStorage</code>. Exporting builds a Blob in browser memory and triggers a local download link without touching a server.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      Online Notepad is a plain-text scratchpad. It does not sync across devices, does not support rich-text formatting such as bold or tables, and cannot recover notes if you clear browser site storage before exporting.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Writing in a private window:</strong> Incognito or private tabs erase localStorage as soon as you close the window. Export your text before closing.</li>
+      <li><strong>Switching browsers:</strong> Notes saved in Chrome are not visible in Firefox on the same machine because each browser keeps separate storage.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { countNoteStats, sanitizeNoteTitle, buildNoteHtml, type NoteItem } from '../tools/online-notepad/tool';
+
+  const STORAGE_KEY = 'qt_notes_v1';
+  const tabsEl = document.getElementById('note-tabs')!;
+  const titleInput = document.getElementById('note-title') as HTMLInputElement;
+  const bodyInput = document.getElementById('note-body') as HTMLTextAreaElement;
+  const statsEl = document.getElementById('note-stats')!;
+  const savedEl = document.getElementById('note-saved')!;
+  const wellEl = document.getElementById('notepad-well')!;
+  const themeBtn = document.getElementById('btn-toggle-theme')!;
+
+  let notes: NoteItem[] = [];
+  let activeId = '';
+
+  function loadNotes() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) notes = JSON.parse(raw);
+    } catch {
+      notes = [];
+    }
+    if (!Array.isArray(notes) || notes.length === 0) {
+      notes = [{ id: crypto.randomUUID(), title: 'Untitled note', content: '', updatedAt: new Date().toISOString() }];
+    }
+    activeId = notes[0].id;
+  }
+
+  function persist() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+      savedEl.textContent = `Saved locally at ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+    } catch {
+      savedEl.textContent = 'Storage full: export your note to save it.';
+    }
+  }
+
+  function getActive(): NoteItem {
+    return notes.find((n) => n.id === activeId) || notes[0];
+  }
+
+  function renderTabs() {
+    tabsEl.innerHTML = '';
+    for (const note of notes) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `btn btn-sm ${note.id === activeId ? 'btn-primary' : 'btn-secondary'}`;
+      btn.textContent = note.title || 'Untitled note';
+      btn.addEventListener('click', () => {
+        activeId = note.id;
+        syncEditor();
+      });
+      tabsEl.appendChild(btn);
+    }
+  }
+
+  function syncStats(text: string) {
+    const s = countNoteStats(text);
+    statsEl.textContent = `${s.words} words, ${s.characters} characters, ${s.lines} lines`;
+  }
+
+  function syncEditor() {
+    const curr = getActive();
+    titleInput.value = curr.title;
+    bodyInput.value = curr.content;
+    syncStats(curr.content);
+    renderTabs();
+  }
+
+  function triggerDownload(filename: string, content: string, mime: string) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  loadNotes();
+  syncEditor();
+
+  titleInput.addEventListener('input', () => {
+    const curr = getActive();
+    curr.title = titleInput.value;
+    curr.updatedAt = new Date().toISOString();
+    persist();
+    renderTabs();
+  });
+
+  bodyInput.addEventListener('input', () => {
+    const curr = getActive();
+    curr.content = bodyInput.value;
+    curr.updatedAt = new Date().toISOString();
+    syncStats(curr.content);
+    persist();
+  });
+
+  document.getElementById('btn-new-note')!.addEventListener('click', () => {
+    const next: NoteItem = {
+      id: crypto.randomUUID(),
+      title: `Note ${notes.length + 1}`,
+      content: '',
+      updatedAt: new Date().toISOString()
+    };
+    notes.push(next);
+    activeId = next.id;
+    persist();
+    syncEditor();
+    bodyInput.focus();
+  });
+
+  document.getElementById('btn-delete-note')!.addEventListener('click', () => {
+    if (notes.length === 1) {
+      notes[0].title = 'Untitled note';
+      notes[0].content = '';
+    } else {
+      notes = notes.filter((n) => n.id !== activeId);
+      activeId = notes[0].id;
+    }
+    persist();
+    syncEditor();
+  });
+
+  document.getElementById('btn-copy-note')!.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(bodyInput.value);
+    savedEl.textContent = 'Copied note to clipboard';
+  });
+
+  document.getElementById('btn-export-txt')!.addEventListener('click', () => {
+    const curr = getActive();
+    triggerDownload(`${sanitizeNoteTitle(curr.title)}.txt`, curr.content, 'text/plain;charset=utf-8');
+  });
+
+  document.getElementById('btn-export-html')!.addEventListener('click', () => {
+    const curr = getActive();
+    triggerDownload(`${sanitizeNoteTitle(curr.title)}.html`, buildNoteHtml(curr.title, curr.content), 'text/html;charset=utf-8');
+  });
+
+  themeBtn.addEventListener('click', () => {
+    const isDark = wellEl.classList.toggle('editor-dark');
+    themeBtn.textContent = isDark ? 'Light editor' : 'Dark editor';
+  });
+</script>
+
+<style>
+  .notepad-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .notepad-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  .note-tabs,
+  .toolbar-actions,
+  .action-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .notepad-status {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 56px;
+  }
+
+  .notepad-well.editor-dark {
+    background: #1E1B18;
+    color: #FFF6E9;
+  }
+
+  .notepad-well.editor-dark input,
+  .notepad-well.editor-dark textarea {
+    background: #171412;
+    color: #FFF6E9;
+    border-color: #FFF6E9;
+  }
+</style>

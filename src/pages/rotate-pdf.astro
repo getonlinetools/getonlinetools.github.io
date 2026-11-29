@@ -1,0 +1,218 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'rotate-pdf')!;
+const steps = [
+  'Select a PDF file under 25 MB from your device.',
+  'Rotate all pages or individual pages by 90°, 180° or 270°.',
+  'Check the updated page rotation angle on each page card.',
+  'Click Download rotated PDF to save the fixed file.'
+];
+
+const faqs = [
+  {
+    question: 'Does Rotate PDF permanently save the new page orientation?',
+    answer: 'Yes. It updates each page rotation metadata in the PDF file via pdf-lib and exports a new PDF so every viewer opens pages upright.'
+  },
+  {
+    question: 'Can I rotate just one upside-down page without rotating the whole PDF?',
+    answer: 'Yes. Each page lists its own Rotate +90° button alongside a Rotate all +90° control at the top.'
+  },
+  {
+    question: 'Does rotating pages reduce text sharpness or image quality?',
+    answer: 'No. Rotating PDF pages adjusts the page rotation flag without re-encoding text, fonts or embedded images.'
+  },
+  {
+    question: 'Are my PDFs uploaded anywhere?',
+    answer: 'No. Files stay in memory inside your browser tab from start to finish.'
+  },
+  {
+    question: 'What is the file size limit?',
+    answer: 'Rotate PDF supports files up to 25 MB so browser memory stays fast.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Rotate PDF"
+  promise="Rotate single pages or an entire PDF by 90°, 180° or 270° locally in your browser. Max 25 MB."
+  howToHeading="How to rotate PDF pages"
+  steps={steps}
+  limitsHeading="What Rotate PDF leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="nb-well">
+      <label for="rpdf-file" class="field-label">Choose a PDF file (max 25 MB — stays on your device)</label>
+      <input id="rpdf-file" type="file" accept="application/pdf,.pdf" />
+    </div>
+
+    <div class="tab-row">
+      <button type="button" class="btn btn-secondary btn-sm" id="rpdf-all-90" disabled>Rotate all +90°</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="rpdf-all-180" disabled>Rotate all 180°</button>
+      <button type="button" class="btn btn-primary" id="rpdf-dl" disabled>Download rotated PDF</button>
+    </div>
+
+    <div class="result-band" id="rpdf-band" aria-live="polite">
+      <div id="rpdf-status">Pick a PDF file above to adjust page rotations.</div>
+    </div>
+
+    <div id="rpdf-pages" class="rpdf-grid"></div>
+  </div>
+
+  <p slot="answer">
+    Rotate PDF turns individual pages or an entire PDF document by 90°, 180° or 270° directly inside your browser. Rotation updates the PDF page orientation flags losslessly via pdf-lib without re-encoding text or images, and keeps files up to 25 MB on your device.
+  </p>
+
+  <div slot="example">
+    <p><strong>Input:</strong> A 5-page scanned contract where page 3 was scanned sideways.</p>
+    <p style="margin-bottom: 0;"><strong>Output:</strong> Rotate page 3 by <code>+90°</code> and save a new PDF with all 5 pages upright.</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is lossless PDF rotation?</h2>
+    <p>
+      Lossless PDF rotation updates the internal <code>/Rotate</code> metadata on selected pages by 90°, 180° or 270° without re-rendering text or images, fixing upside-down or landscape scans permanently across every PDF reader.
+    </p>
+
+    <h2>Why use QuickTools' Rotate PDF?</h2>
+    <p>
+      QuickTools lets you rotate individual pages or the entire document in your browser tab, keeps private contracts and scanned forms on your device, and exports a clean PDF with zero watermarks or sign-up.
+    </p>
+
+    <h2>Practical use cases</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Fixing sideways scanner feeds:</strong> Turn a single landscape page upright inside a portrait contract.</li>
+      <li><strong>Flipping upside-down forms:</strong> Rotate all pages 180° in one click before emailing.</li>
+    </ul>
+  </div>
+
+  <div slot="formula">
+    <h2>Lossless PDF rotation</h2>
+    <p style="margin-bottom: 0;">
+      Each PDF page stores a <code>/Rotate</code> integer (<code>0</code>, <code>90</code>, <code>180</code>, <code>270</code>). Adding multiples of 90° modulo 360° fixes orientation without touching page content streams.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      Encrypted PDFs with owner/user passwords cannot be modified until unlocked, and files over 25 MB are blocked to protect browser memory.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Rotating in a viewer without saving:</strong> Many browser PDF viewers only rotate the view temporarily; saving here writes the rotation into the file.</li>
+      <li><strong>Over-rotating:</strong> Watch the angle badge on each page card (0°, 90°, 180°, 270°) before downloading.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { validatePdfHeader } from '../tools/compress-pdf/tool';
+  import { normalizeRotation } from '../tools/rotate-pdf/tool';
+
+  const fileIn = document.getElementById('rpdf-file') as HTMLInputElement;
+  const all90Btn = document.getElementById('rpdf-all-90') as HTMLButtonElement;
+  const all180Btn = document.getElementById('rpdf-all-180') as HTMLButtonElement;
+  const dlBtn = document.getElementById('rpdf-dl') as HTMLButtonElement;
+  const band = document.getElementById('rpdf-band')!;
+  const statusEl = document.getElementById('rpdf-status')!;
+  const pagesEl = document.getElementById('rpdf-pages')!;
+
+  let rawBytes: Uint8Array | null = null;
+  let fileName = 'rotated.pdf';
+  let pageRotations: number[] = [];
+
+  function renderPageCards() {
+    pagesEl.innerHTML = '';
+    pageRotations.forEach((deg, idx) => {
+      const card = document.createElement('div');
+      card.className = 'nb-well rpdf-card';
+      card.innerHTML = `
+        <div><strong>Page ${idx + 1}</strong><div class="muted">Rotation: ${deg}°</div></div>
+        <button type="button" class="btn btn-secondary btn-sm">+90°</button>
+      `;
+      card.querySelector('button')!.addEventListener('click', () => {
+        pageRotations[idx] = normalizeRotation(pageRotations[idx], 90);
+        renderPageCards();
+      });
+      pagesEl.appendChild(card);
+    });
+  }
+
+  fileIn.addEventListener('change', async () => {
+    const file = fileIn.files?.[0];
+    if (!file) return;
+    pagesEl.innerHTML = '';
+    all90Btn.disabled = true;
+    all180Btn.disabled = true;
+    dlBtn.disabled = true;
+
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const check = validatePdfHeader(bytes, file.size);
+    if (!check.ok) {
+      band.classList.add('is-error');
+      statusEl.textContent = check.error;
+      return;
+    }
+
+    try {
+      const { PDFDocument } = await import('pdf-lib');
+      const doc = await PDFDocument.load(bytes);
+      rawBytes = bytes;
+      fileName = file.name.replace(/\.pdf$/i, '') + '-rotated.pdf';
+      pageRotations = doc.getPages().map((p) => p.getRotation().angle);
+      band.classList.remove('is-error');
+      statusEl.textContent = `Loaded ${pageRotations.length} pages. Adjust rotations below.`;
+      all90Btn.disabled = false;
+      all180Btn.disabled = false;
+      dlBtn.disabled = false;
+      renderPageCards();
+    } catch {
+      band.classList.add('is-error');
+      statusEl.textContent = 'Could not open this PDF. It may be encrypted or damaged.';
+    }
+  });
+
+  all90Btn.addEventListener('click', () => {
+    pageRotations = pageRotations.map((r) => normalizeRotation(r, 90));
+    renderPageCards();
+  });
+
+  all180Btn.addEventListener('click', () => {
+    pageRotations = pageRotations.map((r) => normalizeRotation(r, 180));
+    renderPageCards();
+  });
+
+  dlBtn.addEventListener('click', async () => {
+    if (!rawBytes) return;
+    const { PDFDocument, degrees } = await import('pdf-lib');
+    const doc = await PDFDocument.load(rawBytes);
+    doc.getPages().forEach((page, idx) => {
+      page.setRotation(degrees(pageRotations[idx]));
+    });
+    const out = await doc.save();
+    const copy = new Uint8Array(out.byteLength);
+    copy.set(out);
+    const blob = new Blob([copy], { type: 'application/pdf' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+  .tab-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+  .rpdf-grid { display: grid; grid-template-columns: 1fr; gap: 0.65rem; }
+  @media (min-width: 640px) { .rpdf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 900px) { .rpdf-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .rpdf-grid :global(.rpdf-card) { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+</style>

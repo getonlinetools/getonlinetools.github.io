@@ -1,0 +1,223 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'jpg-to-pdf')!;
+const steps = [
+  'Select one or more JPG or PNG images from your device (max 25 MB total).',
+  'Choose page size (A4, US Letter or Fit to image), orientation and margin.',
+  'Click Build PDF to combine the images in your browser.',
+  'Click Download PDF to save the finished file.'
+];
+
+const faqs = [
+  {
+    question: 'Are my photos uploaded to a server when converting JPG to PDF?',
+    answer: 'No. Images are read into browser memory and embedded into a PDF locally using pdf-lib loaded only after you pick your files.'
+  },
+  {
+    question: 'Can I combine both JPG and PNG images into one PDF?',
+    answer: 'Yes. You can select multiple JPG and PNG files at once, and each image becomes one page in the generated PDF in the selected order.'
+  },
+  {
+    question: 'What is the difference between A4, US Letter and Fit to image?',
+    answer: 'A4 and US Letter place each photo centered inside standard print paper dimensions, whereas Fit to image sizes every PDF page to match the exact pixel dimensions of that image.'
+  },
+  {
+    question: 'Does JPG to PDF re-compress my JPEG photos?',
+    answer: 'No. JPEG streams are embedded directly into the PDF without lossy re-encoding, preserving original image sharpness.'
+  },
+  {
+    question: 'What is the file size limit?',
+    answer: 'Keep total selected images under 25 MB so the browser tab can build and export the PDF without running out of memory.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="JPG to PDF"
+  promise="Combine JPG and PNG images into one PDF with page size, orientation and margin controls. Nothing is uploaded."
+  howToHeading="How to convert JPG to PDF"
+  steps={steps}
+  limitsHeading="What JPG to PDF leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="nb-well tool-stack">
+      <div>
+        <label for="j2p-files" class="field-label">Select JPG or PNG images (max 25 MB total — stays on device)</label>
+        <input id="j2p-files" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" multiple />
+      </div>
+      <div class="three-col">
+        <div>
+          <label for="j2p-size" class="field-label">Page size</label>
+          <select id="j2p-size">
+            <option value="A4" selected>A4</option>
+            <option value="LETTER">US Letter</option>
+            <option value="FIT">Fit to image</option>
+          </select>
+        </div>
+        <div>
+          <label for="j2p-orient" class="field-label">Orientation</label>
+          <select id="j2p-orient">
+            <option value="portrait" selected>Portrait</option>
+            <option value="landscape">Landscape</option>
+          </select>
+        </div>
+        <div>
+          <label for="j2p-margin" class="field-label">Margin (pt)</label>
+          <input id="j2p-margin" type="number" min="0" max="100" value="24" />
+        </div>
+      </div>
+    </div>
+
+    <div class="result-band" id="j2p-band" aria-live="polite">
+      <div id="j2p-status">Pick one or more JPG/PNG images above.</div>
+    </div>
+
+    <div class="tab-row">
+      <button type="button" class="btn btn-primary" id="j2p-build" disabled>Build PDF</button>
+      <button type="button" class="btn btn-secondary" id="j2p-dl" disabled>Download PDF</button>
+    </div>
+  </div>
+
+  <p slot="answer">
+    JPG to PDF combines one or more JPG and PNG images into a single PDF document inside your browser. Choose A4, US Letter or Fit-to-image page sizing, portrait or landscape orientation and page margins, then download the resulting PDF without uploading your photos.
+  </p>
+
+  <div slot="example">
+    <p><strong>Input:</strong> 3 scanned receipt JPGs, A4 Portrait, 24 pt margin.</p>
+    <p style="margin-bottom: 0;"><strong>Output:</strong> A 3-page A4 PDF with each receipt scaled proportionally and centered inside the margins.</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is JPG to PDF conversion?</h2>
+    <p>
+      JPG to PDF packages one or more standalone image files into a single multi-page PDF document with consistent page dimensions and margins, making receipts, ID scans and photo portfolios easy to email or print.
+    </p>
+
+    <h2>Why use QuickTools' JPG to PDF?</h2>
+    <p>
+      QuickTools embeds your JPEG bytes directly into the PDF inside your browser without uploading personal scans, adds no watermarks or page limits, and lets you switch between A4, US Letter and Fit-to-image sizing.
+    </p>
+
+    <h2>Practical use cases</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Expense &amp; tax receipts:</strong> Combine phone photos of paper receipts into one A4 PDF for accounting.</li>
+      <li><strong>Application packets:</strong> Bundle scanned certificates and ID photos into a single submission file.</li>
+    </ul>
+  </div>
+
+  <div slot="formula">
+    <h2>Page scaling math</h2>
+    <p style="margin-bottom: 0;">
+      Each image scales by <code>min(availWidth / imgWidth, availHeight / imgHeight)</code> so aspect ratios never stretch or crop.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      Supports JPG and PNG images up to 25 MB total; WebP or HEIC photos should be converted to PNG or JPG first.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Putting wide landscape photos on Portrait pages:</strong> Switch Orientation to Landscape or choose Fit to image to avoid tiny thumbnails.</li>
+      <li><strong>Mixing huge 20 MP camera RAW exports:</strong> Resize multi-megabyte photos slightly if combining dozens of pages.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { computeImagePlacement, type PageSizeChoice, type OrientationChoice } from '../tools/jpg-to-pdf/tool';
+
+  const filesIn = document.getElementById('j2p-files') as HTMLInputElement;
+  const sizeIn = document.getElementById('j2p-size') as HTMLSelectElement;
+  const orientIn = document.getElementById('j2p-orient') as HTMLSelectElement;
+  const marginIn = document.getElementById('j2p-margin') as HTMLInputElement;
+  const band = document.getElementById('j2p-band')!;
+  const statusEl = document.getElementById('j2p-status')!;
+  const buildBtn = document.getElementById('j2p-build') as HTMLButtonElement;
+  const dlBtn = document.getElementById('j2p-dl') as HTMLButtonElement;
+
+  let selectedFiles: File[] = [];
+  let pdfBytes: Uint8Array | null = null;
+
+  filesIn.addEventListener('change', () => {
+    const list = Array.from(filesIn.files || []);
+    const total = list.reduce((sum, f) => sum + f.size, 0);
+    pdfBytes = null;
+    dlBtn.disabled = true;
+
+    if (list.length === 0) {
+      buildBtn.disabled = true;
+      return;
+    }
+    if (total > 25 * 1024 * 1024) {
+      band.classList.add('is-error');
+      statusEl.textContent = 'Total image size exceeds 25 MB. Pick fewer or smaller images.';
+      buildBtn.disabled = true;
+      return;
+    }
+    band.classList.remove('is-error');
+    selectedFiles = list;
+    statusEl.textContent = `${list.length} image${list.length === 1 ? '' : 's'} ready (${(total / 1024 / 1024).toFixed(2)} MB)`;
+    buildBtn.disabled = false;
+  });
+
+  buildBtn.addEventListener('click', async () => {
+    if (selectedFiles.length === 0) return;
+    statusEl.textContent = 'Building PDF in your browser...';
+    buildBtn.disabled = true;
+
+    try {
+      const { PDFDocument } = await import('pdf-lib');
+      const pdf = await PDFDocument.create();
+      const sizeChoice = sizeIn.value as PageSizeChoice;
+      const orient = orientIn.value as OrientationChoice;
+      const margin = Math.max(0, Number(marginIn.value) || 0);
+
+      for (const file of selectedFiles) {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const isPng = file.type === 'image/png' || /\.png$/i.test(file.name);
+        const img = isPng ? await pdf.embedPng(bytes) : await pdf.embedJpg(bytes);
+        const box = computeImagePlacement(img.width, img.height, sizeChoice, orient, margin);
+        const page = pdf.addPage([box.pageW, box.pageH]);
+        page.drawImage(img, { x: box.x, y: box.y, width: box.drawW, height: box.drawH });
+      }
+
+      pdfBytes = await pdf.save();
+      band.classList.remove('is-error');
+      statusEl.textContent = `Built ${selectedFiles.length}-page PDF (${(pdfBytes.byteLength / 1024).toFixed(1)} KB)`;
+      dlBtn.disabled = false;
+    } catch {
+      band.classList.add('is-error');
+      statusEl.textContent = 'Could not embed one of the images. Ensure all files are valid JPG or PNG images.';
+    } finally {
+      buildBtn.disabled = false;
+    }
+  });
+
+  dlBtn.addEventListener('click', () => {
+    if (!pdfBytes) return;
+    const copy = new Uint8Array(pdfBytes.byteLength);
+    copy.set(pdfBytes);
+    const blob = new Blob([copy], { type: 'application/pdf' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'images.pdf';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+  .three-col { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+  @media (min-width: 640px) { .three-col { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .tab-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+</style>

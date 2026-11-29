@@ -1,0 +1,255 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'bmi-calculator')!;
+const steps = [
+  'Choose Metric (kg and cm) or Imperial (lbs, feet and inches).',
+  'Enter your weight and height.',
+  'Read your BMI number and the matching World Health Organization adult band.',
+  'Check the reference healthy weight range for your height.'
+];
+
+const faqs = [
+  {
+    question: 'What are the standard WHO BMI categories for adults?',
+    answer: 'The World Health Organization classifies adult BMI below 18.5 as Underweight, 18.5 to 24.9 as Healthy weight, 25.0 to 29.9 as Overweight, and 30.0 or higher as Obesity. These cutoffs apply to adults aged 20 and older.'
+  },
+  {
+    question: 'Is BMI a medical diagnosis?',
+    answer: 'No. BMI is a simple screening ratio of weight to height squared, not a diagnosis of body fatness or health. Athletes with high muscle mass, older adults and pregnant people can fall outside typical interpretations, so consult a clinician for personal health advice.'
+  },
+  {
+    question: 'Can I use this BMI Calculator for children or teenagers?',
+    answer: 'No. Children and teenagers under 20 require age- and sex-specific BMI-for-age percentile charts rather than fixed adult cutoffs. Use pediatric growth charts from your healthcare provider or public health agency.'
+  },
+  {
+    question: 'Why does BMI use height squared instead of height?',
+    answer: 'Squaring height scales weight roughly in proportion to body frame across average adult heights, keeping the index comparable between shorter and taller adults without needing complex body-volume measurements.'
+  },
+  {
+    question: 'Does this BMI Calculator store my height or weight?',
+    answer: 'No. All calculations run locally in your browser tab and nothing is recorded or transmitted.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="BMI Calculator"
+  promise="Check your Body Mass Index in metric or imperial units against World Health Organization adult bands."
+  ymylGap="BMI is a screening ratio, not a medical diagnosis, and does not distinguish between muscle and body fat."
+  howToHeading="How to calculate your BMI"
+  steps={steps}
+  limitsHeading="What BMI Calculator leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="unit-tabs">
+      <button type="button" class="btn btn-primary btn-sm" id="bmi-tab-metric">Metric (kg / cm)</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="bmi-tab-imperial">Imperial (lbs / ft-in)</button>
+    </div>
+
+    <div class="nb-well" id="bmi-metric-fields">
+      <div class="two-col">
+        <div>
+          <label for="bmi-kg" class="field-label">Weight (kg)</label>
+          <input id="bmi-kg" type="number" min="1" max="500" step="0.1" value="72" />
+        </div>
+        <div>
+          <label for="bmi-cm" class="field-label">Height (cm)</label>
+          <input id="bmi-cm" type="number" min="50" max="280" step="0.1" value="175" />
+        </div>
+      </div>
+    </div>
+
+    <div class="nb-well" id="bmi-imperial-fields" hidden>
+      <div class="three-col">
+        <div>
+          <label for="bmi-lbs" class="field-label">Weight (lbs)</label>
+          <input id="bmi-lbs" type="number" min="1" max="1100" step="0.1" value="160" />
+        </div>
+        <div>
+          <label for="bmi-ft" class="field-label">Height (ft)</label>
+          <input id="bmi-ft" type="number" min="1" max="9" step="1" value="5" />
+        </div>
+        <div>
+          <label for="bmi-in" class="field-label">Inches</label>
+          <input id="bmi-in" type="number" min="0" max="11.9" step="0.1" value="9" />
+        </div>
+      </div>
+    </div>
+
+    <div class="result-band" id="bmi-band" aria-live="polite">
+      <div class="muted" id="bmi-category">WHO band: Healthy weight</div>
+      <div class="result-number" id="bmi-value">23.5</div>
+      <div class="muted" id="bmi-range">Healthy weight range for your height: 56.7 to 76.3 kg</div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="bmi-copy">Copy result</button>
+    </div>
+  </div>
+
+  <p slot="answer">
+    BMI Calculator computes your Body Mass Index from your weight and height in either metric (kilograms and centimetres) or imperial (pounds, feet and inches) units. It matches your score against World Health Organization adult categories and shows the 18.5 to 24.9 healthy weight range for your height.
+  </p>
+
+  <div slot="example">
+    <p><strong>Input:</strong> Weight 72 kg, height 175 cm (1.75 m).</p>
+    <p><strong>Step 1 (Square height):</strong> <code>1.75 * 1.75 = 3.0625 m²</code>.</p>
+    <p style="margin-bottom: 0;"><strong>Step 2 (Divide):</strong> <code>72 / 3.0625 = 23.5</code>, which falls in the <strong>Healthy weight</strong> band (18.5 to 24.9).</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is Body Mass Index (BMI)?</h2>
+    <p>
+      Body Mass Index is a height-adjusted weight ratio created for population health screening. It divides body mass in kilograms by height in metres squared so doctors and public health agencies can group adults into broad weight bands using two simple measurements.
+    </p>
+
+    <h2>Why use QuickTools' BMI Calculator?</h2>
+    <p>
+      QuickTools supports both metric (kg/cm) and imperial (lbs/ft-in) inputs, calculates the healthy weight range in kilograms for your exact height, cites the World Health Organization adult bands directly, and never logs your personal measurements.
+    </p>
+
+    <h2>WHO adult BMI classification</h2>
+    <table style="width:100%; border-collapse:collapse; font-size:0.95rem;">
+      <thead>
+        <tr>
+          <th style="text-align:left; padding:0.45rem; border-bottom:2px solid var(--ink);">BMI range</th>
+          <th style="text-align:left; padding:0.45rem; border-bottom:2px solid var(--ink);">WHO classification</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">Below 18.5</td><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">Underweight</td></tr>
+        <tr><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">18.5 – 24.9</td><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">Healthy weight</td></tr>
+        <tr><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">25.0 – 29.9</td><td style="padding:0.45rem; border-bottom:1px solid var(--ink);">Overweight</td></tr>
+        <tr><td style="padding:0.45rem;">30.0 and above</td><td style="padding:0.45rem;">Obesity</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div slot="formula">
+    <h2>BMI formula and WHO bands</h2>
+    <p>
+      <code>BMI = weight (kg) / height (m)^2</code>
+    </p>
+    <p style="margin-bottom: 0;">
+      Adult cutoffs follow the <a href="https://www.who.int/data/gho/data/themes/topics/topic-details/GHO/body-mass-index" rel="noopener noreferrer">World Health Organization</a>: Underweight (&lt; 18.5), Healthy weight (18.5 to 24.9), Overweight (25.0 to 29.9), and Obesity (30.0 or above).
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      BMI does not measure body fat percentage, waist circumference or muscle mass, and adult cutoffs do not apply to children, teenagers or pregnancy.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Entering height in metres into the centimetres box:</strong> Enter 175 for 1.75 m, not 1.75.</li>
+      <li><strong>Using adult bands for children:</strong> Anyone under 20 needs age- and sex-adjusted percentile charts instead.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { calculateBmiMetric, calculateBmiImperial } from '../tools/bmi-calculator/tool';
+
+  let unit: 'metric' | 'imperial' = 'metric';
+  const metricTab = document.getElementById('bmi-tab-metric')!;
+  const impTab = document.getElementById('bmi-tab-imperial')!;
+  const metricBox = document.getElementById('bmi-metric-fields')!;
+  const impBox = document.getElementById('bmi-imperial-fields')!;
+
+  const kgIn = document.getElementById('bmi-kg') as HTMLInputElement;
+  const cmIn = document.getElementById('bmi-cm') as HTMLInputElement;
+  const lbsIn = document.getElementById('bmi-lbs') as HTMLInputElement;
+  const ftIn = document.getElementById('bmi-ft') as HTMLInputElement;
+  const inIn = document.getElementById('bmi-in') as HTMLInputElement;
+
+  const bandBox = document.getElementById('bmi-band')!;
+  const catEl = document.getElementById('bmi-category')!;
+  const valEl = document.getElementById('bmi-value')!;
+  const rangeEl = document.getElementById('bmi-range')!;
+
+  let lastCopy = '';
+
+  function update() {
+    const res =
+      unit === 'metric'
+        ? calculateBmiMetric(Number(kgIn.value), Number(cmIn.value))
+        : calculateBmiImperial(Number(lbsIn.value), Number(ftIn.value), Number(inIn.value));
+
+    if (!res.ok) {
+      bandBox.classList.add('is-error');
+      catEl.textContent = 'Check your input';
+      valEl.textContent = res.error;
+      rangeEl.textContent = '';
+      lastCopy = res.error;
+      return;
+    }
+
+    bandBox.classList.remove('is-error');
+    catEl.textContent = `WHO band: ${res.band}`;
+    valEl.textContent = res.bmi.toFixed(1);
+    rangeEl.textContent = `Healthy weight range for your height: ${res.healthyRangeKg[0]} to ${res.healthyRangeKg[1]} kg`;
+    lastCopy = `BMI: ${res.bmi.toFixed(1)} (${res.band})`;
+  }
+
+  metricTab.addEventListener('click', () => {
+    unit = 'metric';
+    metricBox.hidden = false;
+    impBox.hidden = true;
+    metricTab.classList.replace('btn-secondary', 'btn-primary');
+    impTab.classList.replace('btn-primary', 'btn-secondary');
+    update();
+  });
+
+  impTab.addEventListener('click', () => {
+    unit = 'imperial';
+    metricBox.hidden = true;
+    impBox.hidden = false;
+    impTab.classList.replace('btn-secondary', 'btn-primary');
+    metricTab.classList.replace('btn-primary', 'btn-secondary');
+    update();
+  });
+
+  [kgIn, cmIn, lbsIn, ftIn, inIn].forEach((el) => el.addEventListener('input', update));
+
+  document.getElementById('bmi-copy')!.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(lastCopy);
+  });
+</script>
+
+<style>
+  .tool-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .unit-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .two-col,
+  .three-col {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+  }
+
+  @media (min-width: 640px) {
+    .two-col {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .three-col {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

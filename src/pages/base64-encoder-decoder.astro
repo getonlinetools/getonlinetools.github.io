@@ -1,0 +1,184 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'base64-encoder-decoder')!;
+const steps = [
+  'Paste plain text or a Base64 string into the input box (or pick a file to encode).',
+  'Toggle URL-safe Base64 if you are passing the result inside a URL or JWT.',
+  'Click Encode to Base64 or Decode from Base64.',
+  'Copy the result from the output band.'
+];
+
+const faqs = [
+  {
+    question: 'Does Base64 Encoder support UTF-8 characters and emojis?',
+    answer: 'Yes. The encoder converts text through TextEncoder into UTF-8 bytes before encoding to Base64, so accented letters, non-Latin scripts and symbols round-trip without throwing InvalidCharacterError.'
+  },
+  {
+    question: 'What is URL-safe Base64?',
+    answer: 'URL-safe Base64 (RFC 4648 Section 5) replaces + with - and / with _ and strips trailing = padding so the string can sit inside query parameters and filenames without percent-encoding.'
+  },
+  {
+    question: 'Is Base64 encryption?',
+    answer: 'No. Base64 is a reversible text encoding, not encryption or hashing. Anyone can decode a Base64 string back to its original bytes, so never use it to hide secrets.'
+  },
+  {
+    question: 'Can I encode a local file to Base64?',
+    answer: 'Yes. Use the file picker inside the tool to read any small file (under 10 MB) in browser memory and output its Base64 string.'
+  },
+  {
+    question: 'Are my strings or files uploaded anywhere?',
+    answer: 'No. Encoding and decoding happen inside your browser tab.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Base64 Encoder & Decoder"
+  promise="Encode UTF-8 text or files to Base64 and decode Base64 strings back in your browser, with a URL-safe option."
+  howToHeading="How to encode or decode Base64"
+  steps={steps}
+  limitsHeading="What Base64 Encoder & Decoder leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="nb-well tool-stack">
+      <div>
+        <label for="b64-in" class="field-label">Text or Base64 input</label>
+        <textarea id="b64-in" rows="5" class="mono" placeholder="Paste text or Base64 here..."></textarea>
+      </div>
+      <div class="b64-controls">
+        <label class="chk"><input type="checkbox" id="b64-urlsafe" /> <span>URL-safe (- and _, no =)</span></label>
+        <div>
+          <label for="b64-file" class="field-label">Or encode a file (max 10 MB)</label>
+          <input id="b64-file" type="file" />
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="b64-enc">Encode to Base64</button>
+      <button type="button" class="btn btn-secondary" id="b64-dec">Decode from Base64</button>
+      <button type="button" class="btn btn-secondary" id="b64-copy">Copy result</button>
+    </div>
+
+    <div class="result-band" id="b64-band" aria-live="polite">
+      <div class="muted" id="b64-status">Ready</div>
+      <pre id="b64-out" class="b64-out"></pre>
+    </div>
+  </div>
+
+  <p slot="answer">
+    Base64 Encoder &amp; Decoder converts UTF-8 text and local files into Base64 strings and decodes standard or URL-safe Base64 back into readable text. Because encoding runs in your browser tab via TextEncoder and FileReader, tokens and payloads stay on your device.
+  </p>
+
+  <div slot="example">
+    <p><strong>Input:</strong> <code>Hello QuickTools</code></p>
+    <p style="margin-bottom: 0;"><strong>Base64 output:</strong> <code>SGVsbG8gUXVpY2tUb29scw==</code></p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is Base64 encoding?</h2>
+    <p>
+      Base64 represents arbitrary binary bytes using 64 printable ASCII characters so images, tokens and UTF-8 strings travel safely through text-only channels such as JSON payloads, HTTP headers and HTML data URLs.
+    </p>
+
+    <h2>Why use QuickTools' Base64 Encoder &amp; Decoder?</h2>
+    <p>
+      QuickTools encodes text via <code>TextEncoder</code> so emojis and non-ASCII characters never fail, offers a one-click URL-safe toggle for JWTs and query strings, supports local file encoding up to 10 MB, and never sends your tokens to a server.
+    </p>
+
+    <h2>Practical use cases</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Inspecting JWT headers &amp; payloads:</strong> Paste a URL-safe Base64 segment to read its UTF-8 JSON content.</li>
+      <li><strong>Embedding small icons:</strong> Convert a small PNG or SVG under 10 MB into Base64 for CSS data URIs.</li>
+    </ul>
+  </div>
+
+  <div slot="formula">
+    <h2>How Base64 encoding works</h2>
+    <p style="margin-bottom: 0;">
+      Base64 groups every 3 bytes (24 bits) into four 6-bit characters from the 64-character ASCII alphabet (<code>A-Z</code>, <code>a-z</code>, <code>0-9</code>, <code>+</code>, <code>/</code>), increasing text size by roughly 33%.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      File encoding is capped at 10 MB in the browser to avoid freezing the tab when rendering multi-megabyte Base64 text strings.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Decoding binary files as UTF-8 text:</strong> Decoding an image's Base64 string as text will fail UTF-8 validation because raw binary bytes are not text.</li>
+      <li><strong>Treating Base64 as security:</strong> Never store passwords or API secrets in Base64 expecting secrecy.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { encodeBase64Utf8, decodeBase64Utf8 } from '../tools/base64-encoder-decoder/tool';
+
+  const input = document.getElementById('b64-in') as HTMLTextAreaElement;
+  const urlSafeIn = document.getElementById('b64-urlsafe') as HTMLInputElement;
+  const fileIn = document.getElementById('b64-file') as HTMLInputElement;
+  const band = document.getElementById('b64-band')!;
+  const statusEl = document.getElementById('b64-status')!;
+  const outEl = document.getElementById('b64-out')!;
+
+  document.getElementById('b64-enc')!.addEventListener('click', () => {
+    band.classList.remove('is-error');
+    const out = encodeBase64Utf8(input.value, urlSafeIn.checked);
+    statusEl.textContent = `Encoded (${out.length} characters)`;
+    outEl.textContent = out;
+  });
+
+  document.getElementById('b64-dec')!.addEventListener('click', () => {
+    const res = decodeBase64Utf8(input.value);
+    if (!res.ok) {
+      band.classList.add('is-error');
+      statusEl.textContent = res.error;
+      outEl.textContent = '';
+      return;
+    }
+    band.classList.remove('is-error');
+    statusEl.textContent = 'Decoded UTF-8 text';
+    outEl.textContent = res.output;
+  });
+
+  fileIn.addEventListener('change', () => {
+    const file = fileIn.files?.[0];
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) {
+      band.classList.add('is-error');
+      statusEl.textContent = 'File exceeds the 10 MB browser limit for Base64 text rendering.';
+      outEl.textContent = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result || '');
+      const b64 = dataUrl.split(',')[1] || '';
+      band.classList.remove('is-error');
+      statusEl.textContent = `Encoded file ${file.name} (${b64.length} chars)`;
+      outEl.textContent = urlSafeIn.checked ? b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : b64;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById('b64-copy')!.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(outEl.textContent || '');
+  });
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+  .b64-controls { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; align-items: center; }
+  .chk { display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 600; min-height: 44px; }
+  .chk input { width: 20px; height: 20px; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .b64-out { margin: 0.35rem 0 0; white-space: pre-wrap; word-break: break-all; font-family: var(--font-mono); max-height: 260px; overflow: auto; }
+</style>

@@ -1,0 +1,152 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'number-to-words')!;
+const steps = [
+  'Enter any whole or decimal number (up to 999 trillion).',
+  'Choose Plain number, US Dollars (dollars and cents) or Indian Rupees (rupees and paise).',
+  'Read the spelled-out words immediately.',
+  'Click Copy words to paste onto a cheque, invoice or form.'
+];
+
+const faqs = [
+  {
+    question: 'How do I write a cheque amount in words?',
+    answer: 'Select US Dollars or Indian Rupees, type the exact amount (such as 2450.75), and copy the spelled-out words onto the cheque line. Whole currency amounts automatically append "only" at the end.'
+  },
+  {
+    question: 'Does Number to Words handle decimal numbers?',
+    answer: 'Yes. In Plain number mode, digits after the decimal point are read digit by digit after "point" (for example, 42.05 becomes "forty-two point zero five"). In currency modes, two decimal places are read as cents or paise.'
+  },
+  {
+    question: 'What is the largest number supported?',
+    answer: 'Number to Words converts numbers up to 999,999,999,999,999 (just under one quadrillion) using the short-scale English system (thousand, million, billion, trillion).'
+  },
+  {
+    question: 'Are hyphens placed between tens and ones?',
+    answer: 'Yes. Compound numbers from 21 to 99 such as forty-five or seventy-two are hyphenated following standard English style guides.'
+  },
+  {
+    question: 'Is my invoice or cheque amount saved anywhere?',
+    answer: 'No. Everything runs locally inside your browser tab.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Number to Words Converter"
+  promise="Turn numbers into English words for cheques, invoices and legal forms, with currency modes for dollars and rupees."
+  howToHeading="How to convert numbers to words"
+  steps={steps}
+  limitsHeading="What Number to Words Converter leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="nb-well two-col">
+      <div>
+        <label for="nw-in" class="field-label">Number or amount</label>
+        <input id="nw-in" type="text" value="2450.75" placeholder="Enter a number..." />
+      </div>
+      <div>
+        <label for="nw-curr" class="field-label">Format</label>
+        <select id="nw-curr">
+          <option value="none">Plain number</option>
+          <option value="usd" selected>US Dollars (dollars &amp; cents)</option>
+          <option value="inr">Indian Rupees (rupees &amp; paise)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="result-band" id="nw-band" aria-live="polite">
+      <div class="muted">In words</div>
+      <div id="nw-out" style="font-weight:700; font-size:1.2rem; margin-top:0.25rem;">two thousand four hundred fifty dollars and seventy-five cents</div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="nw-copy">Copy words</button>
+    </div>
+  </div>
+
+  <p slot="answer">
+    Number to Words Converter spells out integers, decimals and currency amounts in English words for cheques, invoices and contracts. Switch between plain numbers, US dollars and cents, or Indian rupees and paise directly in your browser without storing financial figures.
+  </p>
+
+  <div slot="example">
+    <p><strong>Cheque example (USD):</strong> <code>2,450.75</code> → <code>two thousand four hundred fifty dollars and seventy-five cents</code>.</p>
+    <p style="margin-bottom: 0;"><strong>Plain number:</strong> <code>1,245</code> → <code>one thousand two hundred forty-five</code>.</p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is a number to words converter?</h2>
+    <p>
+      A number to words converter spells out numeric digits into formal English words, including hyphenated tens and currency subunits, so written amounts on cheques, legal contracts and invoices match the numeric box without spelling errors.
+    </p>
+
+    <h2>Why use QuickTools' Number to Words Converter?</h2>
+    <p>
+      QuickTools includes dedicated US Dollars and Indian Rupees cheque modes that append "only" on whole amounts, handles numbers up to 999 trillion, and keeps your invoice or cheque amounts inside your browser tab.
+    </p>
+
+    <h2>Practical use cases</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Writing paper cheques:</strong> Verify hyphenation and cents wording before writing in ink.</li>
+      <li><strong>Legal &amp; property deeds:</strong> Spell out large contract sums cleanly without typos.</li>
+    </ul>
+  </div>
+
+  <div slot="formula">
+    <h2>Short-scale grouping</h2>
+    <p style="margin-bottom: 0;">
+      Digits are grouped into 3-digit chunks from right to left (ones, thousands, millions, billions, trillions), converting each chunk into hundreds, tens and ones.
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      Uses international short-scale groupings (thousand, million, billion) rather than South Asian lakh/crore grouping, even when Rupees is selected as the currency unit.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Writing "and" between hundreds and tens on cheques:</strong> Standard US cheque style reserves "and" for separating dollars from cents.</li>
+      <li><strong>Rounding cents before converting:</strong> Enter exact two-decimal figures on invoices so cents match the numeric box.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { convertNumberToWords, type CurrencyChoice } from '../tools/number-to-words/tool';
+
+  const numIn = document.getElementById('nw-in') as HTMLInputElement;
+  const currIn = document.getElementById('nw-curr') as HTMLSelectElement;
+  const band = document.getElementById('nw-band')!;
+  const outEl = document.getElementById('nw-out')!;
+
+  function update() {
+    const res = convertNumberToWords(numIn.value, currIn.value as CurrencyChoice);
+    if (res === null) {
+      band.classList.add('is-error');
+      outEl.textContent = 'Enter a valid number under 1 quadrillion (for example, 2450.75).';
+      return;
+    }
+    band.classList.remove('is-error');
+    outEl.textContent = res;
+  }
+
+  update();
+  numIn.addEventListener('input', update);
+  currIn.addEventListener('change', update);
+  document.getElementById('nw-copy')!.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(outEl.textContent || '');
+  });
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+  .two-col { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+  @media (min-width: 640px) { .two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

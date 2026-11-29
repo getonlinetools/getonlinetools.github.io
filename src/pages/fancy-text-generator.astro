@@ -1,0 +1,146 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import tools from '../data/tools.json';
+
+const tool = tools.find((t) => t.slug === 'fancy-text-generator')!;
+const steps = [
+  'Type or paste your bio, username or caption into the input box.',
+  'Preview seven Unicode text styles below.',
+  'Click Copy next to any style you want to use.',
+  'Paste the copied text into Instagram, TikTok, Discord or X.'
+];
+
+const faqs = [
+  {
+    question: 'Why do fancy text styles work on Instagram, TikTok and Discord?',
+    answer: 'They use standard Unicode Mathematical Alphanumeric Symbols and Small Caps characters rather than custom CSS fonts, so social apps treat them as plain text characters that survive copy and paste.'
+  },
+  {
+    question: 'Do screen readers read fancy Unicode text properly?',
+    answer: 'Often no. Screen readers may announce mathematical bold or script characters as "mathematical bold capital A" or skip them altogether, so use fancy Unicode styles sparingly for short bios or decorative headings rather than full paragraphs.'
+  },
+  {
+    question: 'Why do numbers or punctuation stay plain in some styles?',
+    answer: 'The Unicode standard defines mathematical bold, sans-serif and monospace digits, but does not define italic or script digits, so numbers remain in normal ASCII digits for those styles.'
+  },
+  {
+    question: 'Is my bio or text saved anywhere?',
+    answer: 'No. Character mapping runs inside your browser tab.'
+  },
+  {
+    question: 'What if a style shows blank boxes on an older device?',
+    answer: 'Older Android or Windows systems without full Unicode font coverage may render rare math symbols as tofu boxes. Bold sans and Monospace have the widest support across devices.'
+  }
+];
+---
+
+<ToolPage
+  tool={tool}
+  h1="Fancy Text Generator"
+  promise="Convert plain text into copy-ready Unicode font styles for Instagram, TikTok and Discord bios in one tap."
+  howToHeading="How to generate fancy Unicode text"
+  steps={steps}
+  limitsHeading="What Fancy Text Generator leaves out"
+  faqs={faqs}
+>
+  <div slot="tool" class="nb-panel tool-stack">
+    <div class="nb-well">
+      <label for="ft-in" class="field-label">Your text</label>
+      <input id="ft-in" type="text" value="QuickTools" placeholder="Type your bio or heading..." />
+    </div>
+
+    <div id="ft-list" class="ft-list" aria-live="polite"></div>
+  </div>
+
+  <p slot="answer">
+    Fancy Text Generator maps standard Latin letters and digits to Unicode Mathematical Alphanumeric Symbols, Small Caps and Fullwidth characters so you can copy styled text into Instagram, TikTok, Discord and X bios. Everything runs locally in your browser with one-tap copy buttons per style.
+  </p>
+
+  <div slot="example">
+    <p><strong>Input:</strong> <code>QuickTools</code></p>
+    <p style="margin-bottom: 0;"><strong>Bold sans:</strong> <code>𝗤𝘂𝗶𝗰𝗸𝗧𝗼𝗼𝗹𝘀</code> | <strong>Small caps:</strong> <code>ǫᴜɪᴄᴋᴛᴏᴏʟs</code> | <strong>Monospace:</strong> <code>𝚀𝚞𝚒𝚌𝚔𝚃𝚘𝚘𝚕𝚜</code></p>
+  </div>
+
+  <div slot="guide">
+    <h2>What is a Unicode fancy text generator?</h2>
+    <p>
+      A fancy text generator swaps plain ASCII letters for styled Unicode characters from the Mathematical Alphanumeric Symbols and Small Caps blocks. Because these are standard text characters rather than HTML styling, they keep their look when pasted into plain-text social bios.
+    </p>
+
+    <h2>Why use QuickTools' Fancy Text Generator?</h2>
+    <p>
+      QuickTools previews seven readable styles side by side with one-tap Copy buttons, runs in your browser without tracking what you type, and includes an honest note on screen-reader accessibility so you know where to avoid overusing styled characters.
+    </p>
+
+    <h2>Practical use cases</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Instagram &amp; TikTok bio headings:</strong> Highlight a short role or tagline while keeping searchable keywords in plain text.</li>
+      <li><strong>Discord channel labels:</strong> Style short server headers cleanly with Bold sans or Small caps.</li>
+    </ul>
+  </div>
+
+  <div slot="formula">
+    <h2>How Unicode mapping works</h2>
+    <p style="margin-bottom: 0;">
+      Each ASCII letter (<code>A-Z</code>, <code>a-z</code>) shifts by a fixed Unicode code-point offset into the Mathematical Alphanumeric Symbols block (<code>U+1D400</code> to <code>U+1D7FF</code>).
+    </p>
+  </div>
+
+  <div slot="limits">
+    <p style="margin-bottom: 0;">
+      Unicode mathematical characters can hurt accessibility for screen-reader users and may not match search queries on platforms that index plain ASCII text only.
+    </p>
+  </div>
+
+  <div slot="mistakes">
+    <h2>Common mistakes</h2>
+    <ul style="margin-bottom: 0; padding-left: 1.25rem;">
+      <li><strong>Styling your entire bio or username:</strong> Keep searchable keywords in plain ASCII so people can still find your profile.</li>
+      <li><strong>Using mathematical fonts in long captions:</strong> Stick to one short line for readability.</li>
+    </ul>
+  </div>
+</ToolPage>
+
+<script>
+  import { generateFancyStyles } from '../tools/fancy-text-generator/tool';
+
+  const input = document.getElementById('ft-in') as HTMLInputElement;
+  const listEl = document.getElementById('ft-list')!;
+
+  function render() {
+    const styles = generateFancyStyles(input.value);
+    listEl.innerHTML = '';
+    for (const s of styles) {
+      const row = document.createElement('div');
+      row.className = 'nb-well ft-row';
+
+      const info = document.createElement('div');
+      info.innerHTML = `<div class="muted" style="font-size:0.85rem;">${s.label}</div><div class="ft-sample"></div>`;
+      info.querySelector('.ft-sample')!.textContent = s.text;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn btn-secondary btn-sm';
+      btn.textContent = 'Copy';
+      btn.addEventListener('click', async () => {
+        await navigator.clipboard.writeText(s.text);
+        btn.textContent = 'Copied';
+        setTimeout(() => (btn.textContent = 'Copy'), 1200);
+      });
+
+      row.appendChild(info);
+      row.appendChild(btn);
+      listEl.appendChild(row);
+    }
+  }
+
+  render();
+  input.addEventListener('input', render);
+</script>
+
+<style>
+  .tool-stack { display: flex; flex-direction: column; gap: 1rem; }
+  .ft-list { display: flex; flex-direction: column; gap: 0.65rem; }
+  .ft-list :global(.ft-row) { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+  .ft-list :global(.ft-sample) { font-size: 1.15rem; word-break: break-word; }
+</style>

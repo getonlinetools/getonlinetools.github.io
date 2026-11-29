@@ -1,0 +1,64 @@
+slug,name,category,difficulty,wave,ymyl,primary_keyword,url
+online-notepad,Online Notepad,text-tools,M,1,false,online notepad,https://quicktools.github.io/online-notepad/
+word-counter,Word Counter,text-tools,S,1,false,word counter,https://quicktools.github.io/word-counter/
+character-counter,Character Counter,text-tools,S,1,false,character counter,https://quicktools.github.io/character-counter/
+case-converter,Case Converter,text-tools,S,1,false,case converter,https://quicktools.github.io/case-converter/
+find-and-replace,Find & Replace Online,text-tools,S,2,false,find and replace online,https://quicktools.github.io/find-and-replace/
+lorem-ipsum-generator,Lorem Ipsum Generator,text-tools,S,2,false,lorem ipsum generator,https://quicktools.github.io/lorem-ipsum-generator/
+sentence-counter,Sentence / Paragraph Counter,text-tools,S,2,false,sentence counter,https://quicktools.github.io/sentence-counter/
+compress-pdf,Compress PDF,file-tools,L,3,false,compress pdf,https://quicktools.github.io/compress-pdf/
+jpg-to-pdf,JPG to PDF,file-tools,M,3,false,jpg to pdf,https://quicktools.github.io/jpg-to-pdf/
+pdf-to-jpg,PDF to JPG,file-tools,L,3,false,pdf to jpg,https://quicktools.github.io/pdf-to-jpg/
+rotate-pdf,Rotate PDF,file-tools,M,3,false,rotate pdf,https://quicktools.github.io/rotate-pdf/
+color-picker-from-image,Color Picker From Image,file-tools,M,2,false,color picker from image,https://quicktools.github.io/color-picker-from-image/
+favicon-generator,Favicon Generator,file-tools,M,2,false,favicon generator,https://quicktools.github.io/favicon-generator/
+youtube-thumbnail-downloader,YouTube Thumbnail Downloader,file-tools,S,2,false,youtube thumbnail downloader,https://quicktools.github.io/youtube-thumbnail-downloader/
+gif-maker,GIF Maker From Video,file-tools,L,4,false,gif maker,https://quicktools.github.io/gif-maker/
+percentage-calculator,Percentage Calculator,money-calculators,S,1,true,percentage calculator,https://quicktools.github.io/percentage-calculator/
+loan-calculator,EMI / Loan Calculator,money-calculators,M,1,true,loan calculator,https://quicktools.github.io/loan-calculator/
+mortgage-calculator,Mortgage Calculator,money-calculators,M,2,true,mortgage calculator,https://quicktools.github.io/mortgage-calculator/
+compound-interest-calculator,Compound Interest Calculator,money-calculators,M,2,true,compound interest calculator,https://quicktools.github.io/compound-interest-calculator/
+salary-to-hourly-calculator,Salary to Hourly Converter,money-calculators,S,2,true,salary to hourly calculator,https://quicktools.github.io/salary-to-hourly-calculator/
+tip-calculator,Tip Calculator,money-calculators,S,1,true,tip calculator,https://quicktools.github.io/tip-calculator/
+discount-calculator,Discount / Sale Price Calculator,money-calculators,S,1,true,discount calculator,https://quicktools.github.io/discount-calculator/
+tax-calculator,GST / VAT / Sales Tax Calculator,money-calculators,M,2,true,gst calculator,https://quicktools.github.io/tax-calculator/
+savings-goal-calculator,Savings Goal / Retirement Calculator,money-calculators,M,3,true,savings goal calculator,https://quicktools.github.io/savings-goal-calculator/
+break-even-calculator,Break-Even Calculator,money-calculators,M,3,true,break even calculator,https://quicktools.github.io/break-even-calculator/
+bmi-calculator,BMI Calculator,date-time-calculators,S,1,true,bmi calculator,https://quicktools.github.io/bmi-calculator/
+calorie-calculator,Calorie / TDEE Calculator,date-time-calculators,M,2,true,calorie calculator,https://quicktools.github.io/calorie-calculator/
+due-date-calculator,Pregnancy Due Date Calculator,date-time-calculators,M,3,true,due date calculator,https://quicktools.github.io/due-date-calculator/
+ovulation-calculator,Ovulation Calculator,date-time-calculators,M,3,true,ovulation calculator,https://quicktools.github.io/ovulation-calculator/
+age-calculator,Age Calculator,date-time-calculators,S,1,false,age calculator,https://quicktools.github.io/age-calculator/
+date-difference-calculator,Date Difference Calculator,date-time-calculators,S,2,false,date difference calculator,https://quicktools.github.io/date-difference-calculator/
+days-until-calculator,Days Until / Countdown Creator,date-time-calculators,M,2,false,days until calculator,https://quicktools.github.io/days-until-calculator/
+time-zone-converter,Time Zone Converter,date-time-calculators,M,2,false,time zone converter,https://quicktools.github.io/time-zone-converter/
+online-timer,Online Timer / Stopwatch,date-time-calculators,M,1,false,online timer,https://quicktools.github.io/online-timer/
+pomodoro-timer,Pomodoro Timer,date-time-calculators,M,2,false,pomodoro timer,https://quicktools.github.io/pomodoro-timer/
+unit-converter,Universal Unit Converter,converters,M,1,false,unit converter,https://quicktools.github.io/unit-converter/
+celsius-to-fahrenheit,Celsius to Fahrenheit Converter,converters,S,2,false,celsius to fahrenheit,https://quicktools.github.io/celsius-to-fahrenheit/
+kg-to-lbs,Kg to Lbs Converter,converters,S,2,false,kg to lbs,https://quicktools.github.io/kg-to-lbs/
+miles-to-km,Miles to Km Converter,converters,S,2,false,miles to km,https://quicktools.github.io/miles-to-km/
+number-to-words,Number to Words Converter,converters,M,3,false,number to words,https://quicktools.github.io/number-to-words/
+roman-numeral-converter,Roman Numeral Converter,converters,S,3,false,roman numeral converter,https://quicktools.github.io/roman-numeral-converter/
+binary-converter,Binary to Text Converter,converters,M,3,false,binary to text converter,https://quicktools.github.io/binary-converter/
+cooking-converter,Cooking Measurement Converter,converters,M,3,false,cups to grams,https://quicktools.github.io/cooking-converter/
+time-duration-converter,Time Duration Converter,converters,S,3,false,time duration converter,https://quicktools.github.io/time-duration-converter/
+json-formatter,JSON Formatter / Validator,generators,M,1,false,json formatter,https://quicktools.github.io/json-formatter/
+base64-encoder-decoder,Base64 Encoder / Decoder,generators,S,2,false,base64 encoder,https://quicktools.github.io/base64-encoder-decoder/
+url-encoder-decoder,URL Encoder / Decoder,generators,S,2,false,url encoder,https://quicktools.github.io/url-encoder-decoder/
+password-generator,Password Generator,generators,M,1,false,password generator,https://quicktools.github.io/password-generator/
+uuid-generator,UUID Generator,generators,S,2,false,uuid generator,https://quicktools.github.io/uuid-generator/
+hash-generator,Hash Generator (MD5 / SHA),generators,M,3,false,hash generator,https://quicktools.github.io/hash-generator/
+random-number-generator,Random Number Generator,generators,S,1,false,random number generator,https://quicktools.github.io/random-number-generator/
+dice-roller,Dice Roller / Coin Flip,generators,M,2,false,dice roller,https://quicktools.github.io/dice-roller/
+username-generator,Username Generator,generators,M,4,false,username generator,https://quicktools.github.io/username-generator/
+online-whiteboard,Online Whiteboard / Drawing Pad,generators,M,4,false,online whiteboard,https://quicktools.github.io/online-whiteboard/
+typing-speed-test,Typing Speed Test,generators,M,4,false,typing speed test,https://quicktools.github.io/typing-speed-test/
+qr-code-generator,QR Code Generator,generators,M,1,false,qr code generator,https://quicktools.github.io/qr-code-generator/
+business-name-generator,Business Name Generator,generators,M,4,false,business name generator,https://quicktools.github.io/business-name-generator/
+fancy-text-generator,Fancy Text Generator,generators,M,2,false,fancy text generator,https://quicktools.github.io/fancy-text-generator/
+hashtag-generator,Hashtag Generator,generators,M,4,false,hashtag generator,https://quicktools.github.io/hashtag-generator/
+signature-generator,Signature Generator,generators,M,3,false,signature generator,https://quicktools.github.io/signature-generator/
+barcode-generator,Barcode Generator,generators,M,3,false,barcode generator,https://quicktools.github.io/barcode-generator/
+email-signature-generator,Email Signature Generator,generators,M,4,false,email signature generator,https://quicktools.github.io/email-signature-generator/
+wheel-of-names,Wheel of Names / Random Picker,generators,M,2,false,wheel of names,https://quicktools.github.io/wheel-of-names/
